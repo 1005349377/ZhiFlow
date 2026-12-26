@@ -37,6 +37,7 @@ class DatabaseSeeder extends Seeder
             'service-items.view', 'service-items.manage',
             'contracts.view', 'contracts.create', 'contracts.update', 'contracts.status', 'contracts.attachments',
             'orders.view', 'orders.create', 'orders.update', 'orders.status', 'orders.generate_cases',
+            'ip-cases.view', 'ip-cases.create', 'ip-cases.update', 'ip-cases.status', 'ip-cases.events', 'ip-cases.attachments',
         ],
         '销售人员' => [
             'dashboard.view',
@@ -51,14 +52,21 @@ class DatabaseSeeder extends Seeder
             'service-items.view',
             'contracts.view', 'contracts.create', 'contracts.update', 'contracts.status', 'contracts.attachments',
             'orders.view', 'orders.create', 'orders.update', 'orders.status', 'orders.generate_cases',
+            'ip-cases.view', 'ip-cases.create', 'ip-cases.update', 'ip-cases.status', 'ip-cases.events', 'ip-cases.attachments',
         ],
-        '案件主管' => ['dashboard.view'],
-        '案件经办人' => ['dashboard.view'],
+        '案件主管' => [
+            'dashboard.view', 'customers.view', 'orders.view',
+            'ip-cases.view', 'ip-cases.create', 'ip-cases.update', 'ip-cases.status', 'ip-cases.events', 'ip-cases.attachments',
+        ],
+        '案件经办人' => [
+            'dashboard.view', 'customers.view', 'orders.view',
+            'ip-cases.view', 'ip-cases.update', 'ip-cases.status', 'ip-cases.events', 'ip-cases.attachments',
+        ],
         '财务人员' => ['dashboard.view'],
         '只读审计人员' => [
             'dashboard.view', 'audit-logs.view', 'customers.view', 'leads.view', 'follow-ups.view',
             'opportunities.view', 'opportunity-stages.view', 'quotes.view',
-            'service-items.view', 'contracts.view', 'orders.view',
+            'service-items.view', 'contracts.view', 'orders.view', 'ip-cases.view',
         ],
     ];
 

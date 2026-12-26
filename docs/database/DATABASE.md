@@ -62,6 +62,19 @@
 | `order_items` | 订单明细 | `tenant_id`、`order_id`、`service_item_id`（可空）、`item_name`(200)、`quantity` decimal(10,2)、`unit_price` decimal(12,2)、`amount` decimal(12,2)、`service_category`(trademark/patent/copyright/other)、`delivery_note`；索引 `(tenant_id, order_id)`；`order_id` 级联删除 |
 | `ip_cases` | 知识产权案件（Phase 4 最小表，Phase 5 完善） | `tenant_id`、`case_no`（唯一 `(tenant_id, case_no)`，`AJ-YYYY-NNNN`）、`case_type`、`customer_id`、`order_id`（可空）、`order_item_id`（可空）、`case_name`(200)、`applicant_name`、`application_no`、`category_or_class`、`jurisdiction`、`filing_date`、`status`(draft/preparing/submitted/in_review/completed/rejected/withdrawn)、`handler_user_id`、`owner_user_id`、`next_deadline_at`、`remark`、`created_by`、`updated_by`、软删除 `deleted_at`；唯一 `(tenant_id, order_item_id)` 保证订单明细生成案件幂等；索引 customer/order/case_type/status/owner；外键 tenant/customer/order(nullOnDelete) |
 
+## 已建表（Phase 5）
+| 表 | 说明 | 关键字段与约束 |
+|---|---|---|
+| `ip_cases`（扩展） | 案件补充部门与期限索引 | 新增 `department_id`（可空）；索引 `(tenant_id, handler_user_id)`、`(tenant_id, department_id)`、`(tenant_id, next_deadline_at)`；迁移回填 `department_id` 取负责人所在部门 |
+| `ip_case_parties` | 案件主体 | `tenant_id`、`ip_case_id`、`party_type`(applicant/right_holder/agent/inventor/author/other)、`name`、`identifier`、`contact_info`、`remark`、`created_by`、`updated_by`、timestamps；索引 `(tenant_id, ip_case_id)`；外键 tenant、`ip_case_id` 级联删除 |
+| `ip_case_events` | 案件进度事件 | `tenant_id`、`ip_case_id`、`event_type`(submission/acceptance/office_action/publication/registration/rejection/withdrawal/other)、`event_date`、`title`、`content`、`operator_user_id`、`next_deadline_at`（可空）、timestamps；索引 `(tenant_id, ip_case_id)`、`(tenant_id, event_date)`、`(tenant_id, next_deadline_at)`；外键 tenant、`ip_case_id` 级联删除 |
+| `ip_case_attachments` | 案件附件元数据 | `tenant_id`、`ip_case_id`、`file_name`(255)、`file_path`(500，私有磁盘相对路径)、`file_size`、`mime_type`、`uploaded_by`、timestamps；索引 `(tenant_id, ip_case_id)`；外键 tenant、`ip_case_id` 级联删除；接口不输出 `file_path` |
+
+### Phase 5 说明
+- 案件主体、进度事件、附件均独立成表并保留 `tenant_id`，统一由 `BelongsToTenant` 全局作用域隔离。
+- 案件下一期限 `next_deadline_at` 仅通过专用期限接口或登记事件同步变更，并写审计 `ip_case.deadline_changed`。
+- 案件附件使用 `local` 私有磁盘 `cases/{tenant_id}/{case_id}/`，删除附件记录时同步删除文件。
+
 ## 租户隔离实现
 - 模型层：`App\Models\Concerns\BelongsToTenant` 全局作用域自动追加 `tenant_id` 条件，创建时自动填充 `tenant_id`。
 - 请求层：`SetTenantContext` 中间件在认证后注入租户上下文，并设置 Spatie 团队 ID。
@@ -72,7 +85,7 @@
 |---|---|---|
 | CRM 与销售 | opportunities, opportunity_stages, quotes, quote_items | 已完成（Phase 3） |
 | 合同/订单/案件 | service_items, contracts, contract_items, contract_attachments, orders, order_items, ip_cases | 已完成（Phase 4 最小表） |
-| 案件完善 | ip_case_events, ip_case_parties, ip_case_attachments | Phase 5 |
+| 案件完善 | ip_case_parties, ip_case_events, ip_case_attachments（及 ip_cases.department_id 扩展） | 已完成（Phase 5） |
 | 财务 | payments, refunds | Phase 6 |
 
 ## 关系完整性

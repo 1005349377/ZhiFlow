@@ -8,6 +8,8 @@ import {
   BookOpen,
   Building2,
   ChevronDown,
+  Briefcase,
+  CalendarClock,
   Circle,
   ClipboardList,
   FileCheck,
@@ -49,6 +51,8 @@ const ICONS: Record<string, LucideIcon> = {
   FileCheck,
   Receipt,
   Package,
+  Briefcase,
+  CalendarClock,
 }
 
 function MenuIcon({ name, className }: { name: string; className?: string }) {

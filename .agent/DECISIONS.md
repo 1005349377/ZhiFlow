@@ -2,6 +2,14 @@
 
 按时间倒序记录影响架构、数据模型、权限边界或业务流程的决策。
 
+## D-020 Phase 5 知识产权案件关键业务规则
+- 日期：2026-12-26
+- 状态机：`draft → preparing → submitted → in_review → completed / rejected`，进行中状态均可 `withdrawn`；终态 `completed / rejected / withdrawn`；非法流转 422 `CASE_STATUS_INVALID`。
+- 期限变更：`next_deadline_at` 仅创建时可传入，后续通过 `PATCH /ip-cases/{id}/deadline`（可清除）或登记进度事件同步更新，并写审计 `ip_case.deadline_changed`。
+- 期限提醒：`GET /ip-case-deadlines`，`days` 1–90 默认 7，排除终态案件，返回 `reminder_status`、`days_left` 与 `meta{total,overdue,upcoming,days}`。
+- 案件主体、进度事件、附件独立成表；事件只增不改不删；主体审计快照不记录 `identifier`/`contact_info`；附件复用私有磁盘模式 `cases/{tenant_id}/{case_id}/`。
+- 订单生成案件补充写入 `department_id`，保证案件数据范围按负责人/部门生效；生成后案件可在案件模块继续维护。
+
 ## D-019 Phase 4 合同与订单关键业务规则
 - 日期：2026-12-26
 - 背景：需要落地服务项目、合同及附件、订单及明细、订单生成案件入口，并保证金额与状态流转由后端可信执行。

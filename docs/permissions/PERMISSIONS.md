@@ -12,23 +12,26 @@
 超级管理员、企业管理员、销售经理、销售人员、案件主管、案件经办人、财务人员、只读审计人员。
 业务代码不硬编码角色名称；`config/permissions.php` 的 `protected_roles` 控制不可删除的预置角色（当前：超级管理员）。
 
-## 权限点（Phase 1–4，来源 `config/permissions.php`）
+## 权限点（Phase 1–5，来源 `config/permissions.php`）
 | 分组 | 权限点 |
 |---|---|
 | 工作台 | `dashboard.view` |
 | 客户管理 | `customers.view` `customers.create` `customers.update` `customers.status` `customers.assign`；`contacts.view` `contacts.create` `contacts.update` `contacts.delete`；`customer-tags.view` `customer-tags.manage` |
 | 销售管理 | `leads.view` `leads.create` `leads.update` `leads.assign` `leads.status` `leads.convert`；`follow-ups.view` `follow-ups.create`；`opportunities.view` `opportunities.create` `opportunities.update` `opportunities.stage`；`opportunity-stages.view` `opportunity-stages.manage`；`quotes.view` `quotes.create` `quotes.update` `quotes.status` |
 | 合同与订单 | `service-items.view` `service-items.manage`；`contracts.view` `contracts.create` `contracts.update` `contracts.status` `contracts.attachments`；`orders.view` `orders.create` `orders.update` `orders.status` `orders.generate_cases` |
+| 案件管理 | `ip-cases.view` `ip-cases.create` `ip-cases.update` `ip-cases.status` `ip-cases.events` `ip-cases.attachments` |
 | 组织与权限 | `users.view` `users.create` `users.update` `users.status`；`departments.view` `departments.create` `departments.update`；`roles.view` `roles.create` `roles.update` `roles.delete`；`permissions.view` |
 | 数据字典 | `dictionaries.view` `dictionaries.manage` |
 | 操作审计 | `audit-logs.view` |
 
 ### 预置角色默认授权（`DatabaseSeeder::ROLE_MATRIX`）
 - 超级管理员 / 企业管理员：全部权限（`*`）。
-- 销售经理：工作台 + 客户/联系人/标签（含 `customer-tags.manage`）+ 线索 + 跟进 + 商机（含阶段变更）+ 商机阶段维护（含 `opportunity-stages.manage`）+ 报价全部权限 + 服务项目维护（`service-items.view/manage`）+ 合同全部权限 + 订单全部权限（含 `orders.generate_cases`）。
-- 销售人员：工作台 + 客户/联系人/标签查看与维护（不含 `customer-tags.manage`）+ 线索与跟进 + 商机（含阶段变更）+ 商机阶段查看 + 报价全部权限（不含 `opportunity-stages.manage`）+ 服务项目查看 + 合同/订单全部业务权限（含附件管理与生成案件，不含服务项目维护）。
-- 只读审计人员：工作台、操作审计、客户/线索/跟进/商机/商机阶段/报价/服务项目/合同/订单查看。
-- 案件主管 / 案件经办人 / 财务人员：当前仅 `dashboard.view`（后续 Phase 补充）。
+- 销售经理：工作台 + 客户/联系人/标签（含 `customer-tags.manage`）+ 线索 + 跟进 + 商机（含阶段变更）+ 商机阶段维护（含 `opportunity-stages.manage`）+ 报价全部权限 + 服务项目维护（`service-items.view/manage`）+ 合同全部权限 + 订单全部权限（含 `orders.generate_cases`）+ 案件全部权限（`ip-cases.*`）。
+- 销售人员：工作台 + 客户/联系人/标签查看与维护（不含 `customer-tags.manage`）+ 线索与跟进 + 商机（含阶段变更）+ 商机阶段查看 + 报价全部权限（不含 `opportunity-stages.manage`）+ 服务项目查看 + 合同/订单全部业务权限（含附件管理与生成案件，不含服务项目维护）+ 案件全部权限（`ip-cases.*`）。
+- 案件主管：工作台 + 客户查看 + 订单查看 + 案件全部权限（`ip-cases.view/create/update/status/events/attachments`）。
+- 案件经办人：工作台 + 客户查看 + 订单查看 + 案件查看/编辑/状态/进度事件/附件（不含 `ip-cases.create`）。
+- 只读审计人员：工作台、操作审计、客户/线索/跟进/商机/商机阶段/报价/服务项目/合同/订单/案件查看。
+- 财务人员：当前仅 `dashboard.view`（后续 Phase 补充）。
 
 - 命名规范：`{资源}.{动作}`（view / create / update / delete / status / export / assign / approve 等）。
 - 接口层用路由中间件 `can:{permission}` 校验功能权限；菜单由 `config/menus.php` 按权限过滤后随 `/auth/me` 下发。
@@ -42,7 +45,7 @@
 | `department` | 所属部门 | 本部门人员（不含下级部门） |
 | `company` | 全公司 | 租户内全部数据 |
 
-实现：`App\Services\DataScopeService` 解析可见用户/部门 ID；业务模型使用 `App\Models\Concerns\ScopesByDataScope` 的 `visibleTo($user)` 作用域过滤。Phase 2 已应用于客户（负责人/部门）、线索（负责人/部门，且创建人始终可见自己创建的线索）及跟进记录（按关联客户/线索可见性过滤）；Phase 3 扩展至商机（负责人/部门）、商机跟进（按关联客户/线索/商机任一可见）与报价单（按客户或商机任一可见）；Phase 4 扩展至合同、订单（负责人/部门），Policy 与列表查询均执行同一可见性判断，订单生成案件同样受订单数据范围约束。已有测试覆盖（`DataScopeTest`、`CustomerTest`、`ContactAndTagTest`、`LeadTest`、`FollowUpTest`、`OpportunityTest`、`QuoteTest`、`FollowUpReminderTest`、`ContractTest`、`OrderTest`）。
+实现：`App\Services\DataScopeService` 解析可见用户/部门 ID；业务模型使用 `App\Models\Concerns\ScopesByDataScope` 的 `visibleTo($user)` 作用域过滤。Phase 2 已应用于客户（负责人/部门）、线索（负责人/部门，且创建人始终可见自己创建的线索）及跟进记录（按关联客户/线索可见性过滤）；Phase 3 扩展至商机（负责人/部门）、商机跟进（按关联客户/线索/商机任一可见）与报价单（按客户或商机任一可见）；Phase 4 扩展至合同、订单（负责人/部门），Policy 与列表查询均执行同一可见性判断，订单生成案件同样受订单数据范围约束；Phase 5 扩展至案件（负责人/部门），案件详情、主体、进度事件、期限与附件操作均受 `IpCasePolicy` 数据范围校验。已有测试覆盖（`DataScopeTest`、`CustomerTest`、`ContactAndTagTest`、`LeadTest`、`FollowUpTest`、`OpportunityTest`、`QuoteTest`、`FollowUpReminderTest`、`ContractTest`、`OrderTest`、`IpCaseTest`）。
 
 ## 租户隔离
 - 单公司部署，核心业务表保留 `tenant_id`，首版不做租户注册/套餐/计费。
@@ -55,12 +58,13 @@
 - Phase 2 新增：`customer.created`、`customer.updated`、`customer.owner_changed`、`customer.status_changed`、`customer.tags_synced`、`contact.created`、`contact.updated`、`contact.deleted`、`customer_tag.created`、`customer_tag.updated`、`customer_tag.deleted`、`lead.created`、`lead.updated`、`lead.assigned`、`lead.transferred`、`lead.returned`、`lead.status_changed`、`lead.converted`、`follow_up.created`。
 - Phase 3 新增：`opportunity.created`、`opportunity.updated`、`opportunity.stage_changed`、`opportunity_stage.created`、`opportunity_stage.updated`、`opportunity_stage.deleted`、`quote.created`、`quote.updated`、`quote.status_changed`。
 - Phase 4 新增：`service_item.created`、`service_item.updated`、`contract.created`、`contract.updated`、`contract.status_changed`、`contract.attachment_uploaded`、`contract.attachment_deleted`、`order.created`、`order.updated`、`order.status_changed`、`order.cases_generated`。
+- Phase 5 新增：`ip_case.created`、`ip_case.updated`、`ip_case.status_changed`、`ip_case.deadline_changed`、`ip_case.party_created`、`ip_case.party_updated`、`ip_case.party_deleted`、`ip_case.event_created`、`ip_case.attachment_uploaded`、`ip_case.attachment_deleted`；案件主体审计快照不记录 `identifier` 与 `contact_info`。
 - `AuditLogger` 自动剔除敏感字段（password、token、remember_token 等）。
 - 审计日志仅可查询，无修改/删除接口。
 
-## 文件访问安全（Phase 4）
-- 合同附件存储于 `local` 私有磁盘（`storage/app/private`），不生成公开 URL。
-- 下载必须携带登录 Token 并通过 `contracts.view` 权限与合同数据范围校验；上传/删除需 `contracts.attachments`。
+## 文件访问安全（Phase 4–5）
+- 合同附件与案件附件均存储于 `local` 私有磁盘（`storage/app/private`），不生成公开 URL。
+- 合同附件下载必须携带登录 Token 并通过 `contracts.view` 权限与合同数据范围校验，上传/删除需 `contracts.attachments`；案件附件下载需 `ip-cases.view` 与案件数据范围校验，上传/删除需 `ip-cases.attachments`。
 - 跨租户访问附件按 404 处理；接口响应不输出服务器存储路径。
 
 ## 待补充（后续 Phase）

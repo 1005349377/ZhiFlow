@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DepartmentController;
 use App\Http\Controllers\Api\V1\DictionaryController;
 use App\Http\Controllers\Api\V1\FollowUpController;
+use App\Http\Controllers\Api\V1\IpCaseController;
 use App\Http\Controllers\Api\V1\LeadAssignmentController;
 use App\Http\Controllers\Api\V1\LeadController;
 use App\Http\Controllers\Api\V1\OpportunityController;
@@ -117,6 +118,23 @@ Route::prefix('v1')->group(function () {
         Route::put('orders/{order}', [OrderController::class, 'update'])->middleware('can:orders.update');
         Route::patch('orders/{order}/status', [OrderController::class, 'status'])->middleware('can:orders.status');
         Route::post('orders/{order}/generate-cases', [OrderController::class, 'generateCases'])->middleware('can:orders.generate_cases');
+
+        // 案件管理
+        Route::get('ip-cases', [IpCaseController::class, 'index'])->middleware('can:ip-cases.view');
+        Route::post('ip-cases', [IpCaseController::class, 'store'])->middleware('can:ip-cases.create');
+        Route::get('ip-cases/{ipCase}', [IpCaseController::class, 'show'])->middleware('can:ip-cases.view');
+        Route::put('ip-cases/{ipCase}', [IpCaseController::class, 'update'])->middleware('can:ip-cases.update');
+        Route::patch('ip-cases/{ipCase}/status', [IpCaseController::class, 'status'])->middleware('can:ip-cases.status');
+        Route::patch('ip-cases/{ipCase}/deadline', [IpCaseController::class, 'deadline'])->middleware('can:ip-cases.update');
+        Route::post('ip-cases/{ipCase}/parties', [IpCaseController::class, 'storeParty'])->middleware('can:ip-cases.update');
+        Route::put('ip-cases/{ipCase}/parties/{party}', [IpCaseController::class, 'updateParty'])->middleware('can:ip-cases.update');
+        Route::delete('ip-cases/{ipCase}/parties/{party}', [IpCaseController::class, 'deleteParty'])->middleware('can:ip-cases.update');
+        Route::get('ip-cases/{ipCase}/events', [IpCaseController::class, 'events'])->middleware('can:ip-cases.view');
+        Route::post('ip-cases/{ipCase}/events', [IpCaseController::class, 'storeEvent'])->middleware('can:ip-cases.events');
+        Route::post('ip-cases/{ipCase}/attachments', [IpCaseController::class, 'uploadAttachment'])->middleware('can:ip-cases.attachments');
+        Route::delete('ip-cases/{ipCase}/attachments/{attachment}', [IpCaseController::class, 'deleteAttachment'])->middleware('can:ip-cases.attachments');
+        Route::get('ip-cases/{ipCase}/attachments/{attachment}/download', [IpCaseController::class, 'downloadAttachment'])->middleware('can:ip-cases.view');
+        Route::get('ip-case-deadlines', [IpCaseController::class, 'deadlines'])->middleware('can:ip-cases.view');
 
         // 部门
         Route::get('departments', [DepartmentController::class, 'index'])->middleware('can:departments.view');

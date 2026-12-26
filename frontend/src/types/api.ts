@@ -464,22 +464,83 @@ export interface OrderItem {
   cases_count?: number
 }
 
+export interface IpCaseParty {
+  id: number
+  ip_case_id: number
+  party_type: string
+  party_type_label: string
+  name: string
+  identifier: string | null
+  contact_info: string | null
+  remark: string | null
+  created_at: string | null
+  updated_at: string | null
+}
+
+export interface IpCaseEvent {
+  id: number
+  ip_case_id: number
+  event_type: string
+  event_type_label: string
+  event_date: string
+  title: string
+  content: string | null
+  operator_user_id: number | null
+  operator?: { id: number; name: string } | null
+  next_deadline_at: string | null
+  created_at: string | null
+}
+
+export interface IpCaseAttachment {
+  id: number
+  ip_case_id: number
+  file_name: string
+  file_size: number
+  mime_type: string | null
+  uploader?: { id: number; name: string } | null
+  created_at: string | null
+}
+
 export interface IpCase {
   id: number
+  tenant_id: number
   case_no: string
   case_type: string
   case_type_label: string
   customer_id: number
+  customer?: { id: number; name: string; customer_no: string } | null
   order_id: number | null
+  order?: { id: number; order_no: string; order_date?: string | null } | null
   order_item_id: number | null
+  order_item?: { id: number; item_name: string } | null
   case_name: string
   applicant_name: string | null
+  application_no: string | null
+  category_or_class: string | null
+  jurisdiction: string | null
+  filing_date: string | null
   status: string
   status_label: string
   handler_user_id: number | null
+  handler?: { id: number; name: string } | null
   owner_user_id: number | null
+  owner?: { id: number; name: string } | null
+  department_id: number | null
+  department?: { id: number; name: string } | null
   next_deadline_at: string | null
+  remark: string | null
+  creator?: { id: number; name: string } | null
+  parties?: IpCaseParty[]
+  events?: IpCaseEvent[]
+  attachments?: IpCaseAttachment[]
   created_at: string | null
+  updated_at: string | null
+}
+
+export interface IpCaseDeadlineItem extends IpCase {
+  reminder_status: "overdue" | "upcoming"
+  reminder_status_label: string
+  days_left: number | null
 }
 
 export interface Order {

@@ -7,6 +7,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { ArrowLeftIcon, PlusIcon } from "lucide-react"
 import { toast } from "sonner"
 
+import { CaseDetailSheet } from "@/components/cases/case-detail-sheet"
+import { CaseFormSheet } from "@/components/cases/case-form-sheet"
 import { ContactFormSheet } from "@/components/customers/contact-form-sheet"
 import { CustomerFormSheet } from "@/components/customers/customer-form-sheet"
 import { ContractDetailSheet } from "@/components/contracts/contract-detail-sheet"
@@ -25,6 +27,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useAuth } from "@/hooks/use-auth"
 import { ApiError } from "@/lib/api"
 import {
+  CASE_STATUS_OPTIONS,
   CONTRACT_STATUS_OPTIONS,
   CUSTOMER_STATUS_OPTIONS,
   OPPORTUNITY_STATUS_OPTIONS,
@@ -38,6 +41,7 @@ import { deleteContact } from "@/services/contacts"
 import { fetchContracts } from "@/services/contracts"
 import { fetchCustomer, updateCustomerStatus } from "@/services/customers"
 import { fetchFollowUps } from "@/services/follow-ups"
+import { fetchIpCases } from "@/services/ip-cases"
 import { fetchOpportunities } from "@/services/opportunities"
 import { fetchOptions } from "@/services/options"
 import { fetchOrders } from "@/services/orders"
@@ -62,6 +66,9 @@ export default function CustomerDetailPage() {
   const [orderContractId, setOrderContractId] = React.useState<number | undefined>(undefined)
   const [detailOrderId, setDetailOrderId] = React.useState<number | null>(null)
   const [orderDetailOpen, setOrderDetailOpen] = React.useState(false)
+  const [caseOpen, setCaseOpen] = React.useState(false)
+  const [detailCaseId, setDetailCaseId] = React.useState<number | null>(null)
+  const [caseDetailOpen, setCaseDetailOpen] = React.useState(false)
   const [statusOpen, setStatusOpen] = React.useState(false)
 
   const customerQuery = useQuery({
@@ -99,6 +106,12 @@ export default function CustomerDetailPage() {
     enabled: Number.isFinite(customerId) && can("orders.view"),
   })
 
+  const casesQuery = useQuery({
+    queryKey: ["ip-cases", { customer_id: customerId }],
+    queryFn: () => fetchIpCases({ customer_id: customerId, per_page: 50 }),
+    enabled: Number.isFinite(customerId) && can("ip-cases.view"),
+  })
+
   const statusMutation = useMutation({
     mutationFn: (status: "active" | "inactive") => updateCustomerStatus(customerId, status),
     onSuccess: () => {
@@ -131,6 +144,7 @@ export default function CustomerDetailPage() {
   const opportunities = opportunitiesQuery.data?.items ?? []
   const contracts = contractsQuery.data?.items ?? []
   const orders = ordersQuery.data?.items ?? []
+  const cases = casesQuery.data?.items ?? []
   const levelOptions = optionsQuery.data?.dictionaries.customer_level ?? []
   const sourceOptions = optionsQuery.data?.dictionaries.customer_source ?? []
   const levelLabel =
@@ -672,7 +686,77 @@ export default function CustomerDetailPage() {
           )}
         </TabsContent>
         <TabsContent value="cases">
-          <EmptyState title="案件" description="案件管理将在 Phase 5 开放" />
+          {!can("ip-cases.view") ? (
+            <EmptyState title="无查看案件权限" />
+          ) : (
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-muted-foreground">共 {cases.length} 个案件</p>
+                {can("ip-cases.create") && (
+                  <Button type="button" size="sm" onClick={() => setCaseOpen(true)}>
+                    <PlusIcon data-icon="inline-start" />
+                    新增案件
+                  </Button>
+                )}
+              </div>
+              {casesQuery.isLoading ? (
+                <LoadingState />
+              ) : casesQuery.isError ? (
+                <EmptyState
+                  title="案件加载失败"
+                  description={
+                    casesQuery.error instanceof Error
+                      ? casesQuery.error.message
+                      : undefined
+                  }
+                  action={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void casesQuery.refetch()}
+                    >
+                      重试
+                    </Button>
+                  }
+                />
+              ) : cases.length === 0 ? (
+                <EmptyState title="暂无案件" description="点击「新增案件」为该客户创建案件" />
+              ) : (
+                <div className="flex flex-col gap-3">
+                  {cases.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="rounded-xl border bg-card p-4 text-left text-sm transition-colors hover:bg-muted/40"
+                      onClick={() => {
+                        setDetailCaseId(item.id)
+                        setCaseDetailOpen(true)
+                      }}
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium">{item.case_no}</span>
+                        <span>{item.case_name}</span>
+                        <StatusBadge status={item.status} options={CASE_STATUS_OPTIONS} />
+                        <StatusBadge label={item.case_type_label} tone="info" />
+                        <span className="ml-auto text-xs text-muted-foreground">
+                          {item.next_deadline_at
+                            ? `下一期限：${formatDate(item.next_deadline_at)}`
+                            : "暂无期限"}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                        <span>申请主体：{item.applicant_name || "-"}</span>
+                        <span>申请号：{item.application_no || "-"}</span>
+                        <span>经办人：{item.handler?.name ?? "-"}</span>
+                        <span>创建时间：{formatDateTime(item.created_at)}</span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </TabsContent>
       </Tabs>
 
@@ -734,6 +818,19 @@ export default function CustomerDetailPage() {
         open={orderDetailOpen}
         onOpenChange={setOrderDetailOpen}
         orderId={detailOrderId}
+      />
+
+      <CaseFormSheet
+        open={caseOpen}
+        onOpenChange={setCaseOpen}
+        customerId={customer.id}
+        customerLabel={customer.name}
+      />
+
+      <CaseDetailSheet
+        open={caseDetailOpen}
+        onOpenChange={setCaseDetailOpen}
+        caseId={detailCaseId}
       />
 
       <ConfirmDialog

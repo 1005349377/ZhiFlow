@@ -12,6 +12,7 @@ return [
         'customer' => '客户管理',
         'sales' => '销售管理',
         'contract' => '合同与订单',
+        'case' => '案件管理',
         'system' => '组织与权限',
         'audit' => '操作审计',
         'dictionary' => '数据字典',
@@ -74,6 +75,13 @@ return [
         'orders.update' => ['label' => '编辑订单', 'group' => 'contract'],
         'orders.status' => ['label' => '变更订单状态', 'group' => 'contract'],
         'orders.generate_cases' => ['label' => '订单生成案件', 'group' => 'contract'],
+
+        'ip-cases.view' => ['label' => '查看案件', 'group' => 'case'],
+        'ip-cases.create' => ['label' => '新增案件', 'group' => 'case'],
+        'ip-cases.update' => ['label' => '编辑案件', 'group' => 'case'],
+        'ip-cases.status' => ['label' => '变更案件状态', 'group' => 'case'],
+        'ip-cases.events' => ['label' => '登记案件进度', 'group' => 'case'],
+        'ip-cases.attachments' => ['label' => '管理案件附件', 'group' => 'case'],
 
         'users.view' => ['label' => '查看员工', 'group' => 'system'],
         'users.create' => ['label' => '新增员工', 'group' => 'system'],

@@ -109,6 +109,29 @@ return [
         ],
     ],
     [
+        'key' => 'cases',
+        'label' => '案件管理',
+        'icon' => 'Briefcase',
+        'path' => null,
+        'permission' => null,
+        'children' => [
+            [
+                'key' => 'cases',
+                'label' => '案件列表',
+                'icon' => 'Briefcase',
+                'path' => '/cases',
+                'permission' => 'ip-cases.view',
+            ],
+            [
+                'key' => 'case-deadlines',
+                'label' => '期限提醒',
+                'icon' => 'CalendarClock',
+                'path' => '/case-deadlines',
+                'permission' => 'ip-cases.view',
+            ],
+        ],
+    ],
+    [
         'key' => 'system',
         'label' => '系统设置',
         'icon' => 'Settings',

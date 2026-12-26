@@ -96,6 +96,59 @@ export const REMINDER_STATUS_OPTIONS = {
   upcoming: { label: "即将到期", tone: "warning" as const },
 }
 
+export function caseTypeFieldLabels(caseType: string): {
+  applicationNo: string
+  categoryOrClass: string
+  jurisdiction: string
+} {
+  switch (caseType) {
+    case "trademark":
+      return {
+        applicationNo: "商标申请号",
+        categoryOrClass: "类别/分类（如第 35 类）",
+        jurisdiction: "受理机关",
+      }
+    case "patent":
+      return {
+        applicationNo: "专利申请号",
+        categoryOrClass: "专利类型（发明/实用新型/外观设计）",
+        jurisdiction: "受理机关",
+      }
+    case "copyright":
+      return {
+        applicationNo: "登记号",
+        categoryOrClass: "作品/登记类别",
+        jurisdiction: "登记机关",
+      }
+    default:
+      return {
+        applicationNo: "申请号/登记号",
+        categoryOrClass: "类别/分类",
+        jurisdiction: "受理机关",
+      }
+  }
+}
+
+export const PARTY_TYPE_OPTIONS: { value: string; label: string }[] = [
+  { value: "applicant", label: "申请人" },
+  { value: "right_holder", label: "权利人" },
+  { value: "agent", label: "代理机构" },
+  { value: "inventor", label: "发明人" },
+  { value: "author", label: "作者" },
+  { value: "other", label: "其他" },
+]
+
+export const EVENT_TYPE_OPTIONS: { value: string; label: string }[] = [
+  { value: "submission", label: "提交申请" },
+  { value: "acceptance", label: "受理" },
+  { value: "office_action", label: "审查意见" },
+  { value: "publication", label: "公告" },
+  { value: "registration", label: "核准/登记" },
+  { value: "rejection", label: "驳回" },
+  { value: "withdrawal", label: "撤回" },
+  { value: "other", label: "其他" },
+]
+
 export const TAG_COLOR_OPTIONS: { value: string; label: string; tone: "primary" | "info" | "success" | "warning" | "danger" | "neutral" }[] = [
   { value: "primary", label: "主题蓝", tone: "primary" },
   { value: "info", label: "天蓝", tone: "info" },
@@ -164,6 +217,16 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   "order.updated": "编辑订单",
   "order.status_changed": "变更订单状态",
   "order.cases_generated": "订单生成案件",
+  "ip_case.created": "新增案件",
+  "ip_case.updated": "编辑案件",
+  "ip_case.status_changed": "变更案件状态",
+  "ip_case.deadline_changed": "变更案件期限",
+  "ip_case.party_created": "新增案件主体",
+  "ip_case.party_updated": "编辑案件主体",
+  "ip_case.party_deleted": "删除案件主体",
+  "ip_case.event_created": "登记案件进度",
+  "ip_case.attachment_uploaded": "上传案件附件",
+  "ip_case.attachment_deleted": "删除案件附件",
 }
 
 export const AUDIT_ACTION_OPTIONS = Object.entries(AUDIT_ACTION_LABELS).map(([value, label]) => ({
@@ -230,6 +293,9 @@ export const SUBJECT_TYPE_LABELS: Record<string, string> = {
   "App\\Models\\Order": "订单",
   "App\\Models\\OrderItem": "订单明细",
   "App\\Models\\IpCase": "案件",
+  "App\\Models\\IpCaseParty": "案件主体",
+  "App\\Models\\IpCaseEvent": "案件进度",
+  "App\\Models\\IpCaseAttachment": "案件附件",
 }
 
 export function subjectTypeLabel(type: string | null): string {

@@ -8,6 +8,7 @@ use App\Models\Concerns\BelongsToTenant;
 use App\Models\Concerns\ScopesByDataScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class IpCase extends Model
@@ -30,6 +31,7 @@ class IpCase extends Model
         'status',
         'handler_user_id',
         'owner_user_id',
+        'department_id',
         'next_deadline_at',
         'remark',
         'created_by',
@@ -69,5 +71,30 @@ class IpCase extends Model
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_user_id');
+    }
+
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function parties(): HasMany
+    {
+        return $this->hasMany(IpCaseParty::class)->orderBy('id');
+    }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(IpCaseEvent::class)->orderByDesc('event_date')->orderByDesc('id');
+    }
+
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(IpCaseAttachment::class)->orderBy('id');
     }
 }

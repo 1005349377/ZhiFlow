@@ -210,6 +210,7 @@ class OrderService
                     'case_name' => $caseName,
                     'status' => IpCaseStatus::Draft,
                     'owner_user_id' => $locked->owner_user_id,
+                    'department_id' => $locked->department_id,
                     'created_by' => $actor->id,
                     'updated_by' => $actor->id,
                 ]);

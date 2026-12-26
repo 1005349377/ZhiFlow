@@ -223,10 +223,41 @@
 ### 通用选项扩展
 - `GET /options` 新增返回当前租户启用状态的服务项目 `service_items`（id/code/name/category/default_price），供合同、订单表单使用。
 
+## Phase 5 已实现端点
+
+### 案件
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/ip-cases` | `ip-cases.view` | 分页列表（数据范围过滤）；筛选 `keyword`（编号/名称/申请主体/申请号/客户名）、`case_type`、`status`、`customer_id`、`order_id`、`handler_user_id`、`owner_user_id`、`department_id`、`deadline_from/to`、`filing_date_from/to`、`created_from/to`；排序 `sort_by`（created_at/updated_at/filing_date/next_deadline_at）、`sort_dir` |
+| POST | `/ip-cases` | `ip-cases.create` | 新增案件；自动生成 `case_no`（`AJ-YYYY-NNNN`）；校验客户可见；可空 `order_id`/`order_item_id` 须归属一致（422 `ORDER_CUSTOMER_MISMATCH` / `ORDER_ITEM_MISMATCH`）；支持类型、申请主体、申请号、类别、受理机关、申请日、经办/负责人/部门、下一期限、备注 |
+| GET | `/ip-cases/{id}` | `ip-cases.view` | 详情（含客户、订单/明细、经办、负责人、部门、创建人、主体 `parties`、事件 `events`、附件 `attachments`） |
+| PUT | `/ip-cases/{id}` | `ip-cases.update` | 编辑基础信息与经办/负责人/部门（不修改来源订单与下一期限） |
+| PATCH | `/ip-cases/{id}/status` | `ip-cases.status` | 状态流转：`draft→preparing/withdrawn`，`preparing→submitted/withdrawn`，`submitted→in_review/rejected/withdrawn`，`in_review→completed/rejected/withdrawn`；非法流转 422 `CASE_STATUS_INVALID` |
+| PATCH | `/ip-cases/{id}/deadline` | `ip-cases.update` | 调整/清除下一期限；`next_deadline_at` 可空；写审计 `ip_case.deadline_changed` |
+| GET | `/ip-case-deadlines` | `ip-cases.view` | 期限提醒（数据范围过滤，排除终态）；`days`（1–90，默认 7）、`status`（overdue/upcoming）；返回 `reminder_status`、`days_left` 与 `meta{total,overdue,upcoming,days}` |
+
+### 案件主体
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| POST | `/ip-cases/{id}/parties` | `ip-cases.update` | 新增案件主体；`party_type`（applicant/right_holder/agent/inventor/author/other）、`name` 必填，`identifier`、`contact_info`、`remark` 可选 |
+| PUT | `/ip-cases/{id}/parties/{partyId}` | `ip-cases.update` | 编辑案件主体 |
+| DELETE | `/ip-cases/{id}/parties/{partyId}` | `ip-cases.update` | 删除案件主体 |
+
+### 案件进度事件
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/ip-cases/{id}/events` | `ip-cases.events` | 案件进度事件列表（按事件日期倒序） |
+| POST | `/ip-cases/{id}/events` | `ip-cases.events` | 登记进度事件（不可改删）；`event_type`、`event_date`、`title` 必填；传 `next_deadline_at` 时同步更新案件下一期限并写期限审计 |
+
+### 案件附件
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| POST | `/ip-cases/{id}/attachments` | `ip-cases.attachments` | 上传案件附件（multipart `file`，≤10MB，pdf/office/图片/zip）；私有 `local` 磁盘存储 |
+| DELETE | `/ip-cases/{id}/attachments/{attachmentId}` | `ip-cases.attachments` | 删除附件并清理私有文件 |
+| GET | `/ip-cases/{id}/attachments/{attachmentId}/download` | `ip-cases.view` | 鉴权下载附件（流式响应，不暴露存储路径） |
+
 ## 后续 Phase 端点（规划）
 ```
-/api/v1/ip-cases
-/api/v1/ip-cases/{id}/events
 /api/v1/payments
 /api/v1/refunds
 /api/v1/reports
