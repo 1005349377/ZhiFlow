@@ -1,0 +1,204 @@
+# API 规范
+
+> 基线：`PROJECT_SPEC.md` 第 6 节。已实现端点按 Phase 逐步补充。
+
+## 基础约定
+- 前缀：`/api/v1`
+- JSON 请求与响应；认证：Bearer Token（Sanctum）
+- 分页默认 20 条，最大 100 条；分页参数 `page`（从 1 开始）、`per_page`
+- 金额以字符串传输（后端计算）；时间 ISO 8601（UTC 存储，前端按 Asia/Shanghai 展示）
+- 写操作经 FormRequest 校验；输出经 API Resource
+
+## 统一响应
+成功：
+```json
+{ "success": true, "message": "操作成功", "data": {}, "meta": { "current_page": 1, "per_page": 20, "total": 0, "last_page": 1 } }
+```
+错误：
+```json
+{ "success": false, "message": "参数校验失败", "code": "VALIDATION_ERROR", "errors": { "field": ["错误信息"] } }
+```
+
+### 错误码
+| HTTP | code | 说明 |
+|---|---|---|
+| 401 | `UNAUTHENTICATED` | 未登录或 Token 失效 |
+| 401 | `INVALID_CREDENTIALS` | 账号或密码错误 |
+| 403 | `FORBIDDEN` | 无功能权限（`can:` 中间件 / Gate 拒绝） |
+| 403 | `ACCOUNT_DISABLED` | 账号已停用（登录或已有 Token 请求） |
+| 403 | `TENANT_DISABLED` | 企业已停用 |
+| 404 | `NOT_FOUND` | 资源不存在或不属于当前租户 |
+| 405 | `METHOD_NOT_ALLOWED` | 方法不支持 |
+| 422 | `VALIDATION_ERROR` | 参数校验失败（带 `errors`） |
+| 422 | `SELF_OPERATION_NOT_ALLOWED` | 不能停用当前登录账号 |
+| 422 | `DEPARTMENT_PARENT_INVALID` | 上级部门不能是自身或其下级 |
+| 422 | `ROLE_PROTECTED` | 系统预置角色不可删除 |
+| 422 | `ROLE_IN_USE` | 角色下仍有员工，不可删除 |
+| 422 | `LEAD_CONVERTED` | 已转化的线索不能编辑、变更负责人或状态 |
+| 422 | `LEAD_NOT_ASSIGNED` | 线索未分配，无法转派/退回/标记跟进中 |
+| 422 | `LEAD_ALREADY_ASSIGNED` | 线索已有负责人，应使用转派 |
+| 422 | `LEAD_OWNER_UNCHANGED` | 线索负责人未发生变化 |
+| 422 | `LEAD_INVALID` | 无效线索不能转化为客户 |
+| 422 | `LEAD_ASSIGNEE_INVALID` | 目标负责人不存在或已停用 |
+| 422 | `STAGE_NOT_FOUND` | 所选商机阶段不存在或已停用 |
+| 422 | `STAGE_NOT_CONFIGURED` | 尚未配置可用商机阶段 |
+| 422 | `STAGE_IN_USE` | 商机阶段已被商机使用，不能删除 |
+| 422 | `LOST_REASON_REQUIRED` | 变更为输单阶段必须填写输单原因 |
+| 422 | `OPPORTUNITY_CUSTOMER_MISMATCH` | 报价关联商机不属于所选客户 |
+| 422 | `QUOTE_ITEM_AMOUNT_INVALID` | 报价明细折扣超过数量×单价 |
+| 422 | `QUOTE_DISCOUNT_EXCEEDED` | 整单折扣超过明细合计 |
+| 422 | `QUOTE_NOT_EDITABLE` | 仅草稿状态的报价单可编辑 |
+| 422 | `QUOTE_STATUS_INVALID` | 报价状态流转不合法 |
+| 429 | `TOO_MANY_REQUESTS` | 请求过于频繁（登录限流 10 次/分钟/IP） |
+
+## Phase 1 已实现端点
+
+### 认证
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| POST | `/auth/login` | 公开（throttle 10/min） | 入参 `account`（邮箱或手机号）、`password`、可选 `tenant_code`；返回 `token`、`user`、`roles`、`permissions`、`menus` |
+| POST | `/auth/logout` | 登录 | 注销当前 Token |
+| GET | `/auth/me` | 登录 | 当前用户、角色、权限、菜单 |
+
+### 工作台
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/dashboard/summary` | `dashboard.view` | 员工/部门/角色/字典数量统计 |
+
+### 员工
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/users` | `users.view` | 分页列表；筛选 `keyword`、`department_id`、`status`、`role_id`；排序 `sort_by`（created_at/name/last_login_at）、`sort_dir` |
+| POST | `/users` | `users.create` | 新增员工（含 `role_ids`、`data_scope`） |
+| GET | `/users/{id}` | `users.view` | 员工详情（跨租户返回 404） |
+| PUT | `/users/{id}` | `users.update` | 编辑员工；`password` 留空不修改 |
+| PATCH | `/users/{id}/status` | `users.status` | 启用/停用；停用后立即失效该员工全部 Token；不能停用自己 |
+
+### 部门
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/departments` | `departments.view` | 返回部门树（含负责人、人数） |
+| POST | `/departments` | `departments.create` | 新增部门；`code` 租户内唯一 |
+| PUT | `/departments/{id}` | `departments.update` | 编辑部门；上级部门不能是自身或下级 |
+
+### 角色与权限
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/permissions` | `permissions.view` | 权限点分组列表（来源 `config/permissions.php`） |
+| GET | `/roles` | `roles.view` | 角色列表（含权限、员工数、`is_protected`） |
+| POST | `/roles` | `roles.create` | 新增角色并同步权限 |
+| PUT | `/roles/{id}` | `roles.update` | 编辑角色名称与权限 |
+| DELETE | `/roles/{id}` | `roles.delete` | 删除角色（预置角色、有员工使用的角色不可删） |
+
+### 字典
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/dictionaries` | `dictionaries.view` | 字典及字典项；筛选 `code`、`keyword`、`status` |
+| POST | `/dictionaries` | `dictionaries.manage` | 新增字典；`code` 租户内唯一、小写字母开头 |
+| PUT | `/dictionaries/{id}` | `dictionaries.manage` | 编辑名称/状态/备注（`code` 不可改） |
+| PUT | `/dictionaries/{id}/items` | `dictionaries.manage` | 全量同步字典项（按 `value` 增删改） |
+
+### 操作日志
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/audit-logs` | `audit-logs.view` | 分页列表；筛选 `keyword`、`action`、`user_id`、`date_from`、`date_to` |
+
+## Phase 2 已实现端点
+
+### 通用选项
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/options` | 登录 | 返回当前租户启用的 `users`（id/name/department_id）、`departments`（id/name/parent_id）、`dictionaries`（code → [{value,label}]），供业务表单与筛选项使用 |
+
+### 客户
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/customers` | `customers.view` | 分页列表（数据范围过滤）；筛选 `keyword`（名称/编号/电话/联系人）、`customer_type`、`source`、`level`、`status`、`owner_user_id`、`department_id`、`created_from`、`created_to`；排序 `sort_by`（created_at/updated_at/name/customer_no）、`sort_dir` |
+| POST | `/customers` | `customers.create` | 新增客户；自动生成 `customer_no`（`KH-YYYY-NNNN`）；同名客户不阻止创建，`meta.duplicate_name` / `meta.duplicate_count` 返回重复提醒；支持 `tag_ids` |
+| GET | `/customers/{id}` | `customers.view` | 详情（含联系人、标签、最近跟进时间、负责人变更历史 `owner_histories`）；无权数据范围返回 403，跨租户 404 |
+| PUT | `/customers/{id}` | `customers.update` | 编辑客户；变更负责人需额外具备 `customers.assign`，并写入 `customer.owner_changed` 历史 |
+| PATCH | `/customers/{id}/status` | `customers.status` | 启用/停用（`active` / `inactive`） |
+| PUT | `/customers/{id}/tags` | `customers.update` | 全量同步客户标签 `tag_ids` |
+
+### 联系人
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/contacts` | `contacts.view` | 分页列表（仅可见客户下的联系人）；筛选 `customer_id`、`keyword` |
+| POST | `/contacts` | `contacts.create` | 新增联系人；`is_primary=true` 时自动取消同客户其他主要联系人 |
+| GET | `/contacts/{id}` | `contacts.view` | 联系人详情 |
+| PUT | `/contacts/{id}` | `contacts.update` | 编辑联系人（含主要联系人标记） |
+| DELETE | `/contacts/{id}` | `contacts.delete` | 删除联系人 |
+
+### 客户标签
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/customer-tags` | `customer-tags.view` | 标签列表（含 `customers_count`）；筛选 `keyword`、`status` |
+| POST | `/customer-tags` | `customer-tags.manage` | 新增标签；`name` 租户内唯一；`color` 取值 primary/info/success/warning/danger/neutral |
+| PUT | `/customer-tags/{id}` | `customer-tags.manage` | 编辑标签 |
+| DELETE | `/customer-tags/{id}` | `customer-tags.manage` | 删除标签并解除客户关联 |
+
+### 线索
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/leads` | `leads.view` | 分页列表（数据范围过滤 + 创建人可见自己创建的线索）；筛选 `keyword`（名称/联系人/电话/编号）、`status`、`source`、`owner_user_id`、`department_id`、`created_from`、`created_to`；排序 `sort_by`（created_at/updated_at/company_name/lead_no） |
+| POST | `/leads` | `leads.create` | 新增线索；自动生成 `lead_no`（`XS-YYYY-NNNN`）；指定负责人时状态为 `assigned` 并写入分配记录，`owner_user_id=null` 时为 `new` |
+| GET | `/leads/{id}` | `leads.view` | 详情（含 `assignments` 分配历史） |
+| PUT | `/leads/{id}` | `leads.update` | 编辑基础信息；已转化线索返回 422 `LEAD_CONVERTED` |
+| POST | `/leads/{id}/assign` | `leads.assign` | 分配/转派/退回：`action` 为 `assign` / `transfer` / `return`，`to_user_id`（assign/transfer 必填）、`reason` 可选；写入 `lead_assignments` 与审计 |
+| PATCH | `/leads/{id}/status` | `leads.status` | 标记 `following`（需已分配）或 `invalid`；已转化返回 422 |
+| POST | `/leads/{id}/convert` | `leads.convert` | 线索转客户（事务 + 幂等）；首次 201 返回新客户，重复请求 200 返回已有客户且 `meta.already_converted=true` |
+
+### 线索分配历史
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/lead-assignments` | `leads.view` | 分页列表（仅可见线索）；筛选 `lead_id`；按时间倒序 |
+
+### 跟进记录与提醒
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/follow-ups` | `follow-ups.view` | 分页列表（按关联客户/线索/商机的数据范围过滤）；筛选 `customer_id`、`lead_id`、`opportunity_id`、`user_id`、`type`、`keyword`（内容/结果） |
+| POST | `/follow-ups` | `follow-ups.create` | 新增跟进；`customer_id`、`lead_id`、`opportunity_id` 至少一个；关联商机且未传客户时自动取商机所属客户；`contact_id` 必须属于有效客户；`type` 为 call/visit/wechat/email/other；支持 `next_follow_at`、`result` |
+| GET | `/follow-up-reminders` | `follow-ups.view` | 销售跟进提醒；`days`（1–90，默认 7）；按每个目标（商机优先，其次客户，其次线索）最新一条跟进记录计算：最新记录无 `next_follow_at` 则清除提醒；返回 `reminder_status`（`overdue` / `upcoming`）与 `meta{total,overdue,upcoming,days}`，按下次跟进时间升序 |
+| GET | `/follow-ups/{id}` | `follow-ups.view` | 跟进详情 |
+
+## Phase 3 已实现端点
+
+### 商机阶段
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/opportunity-stages` | `opportunity-stages.view` | 阶段列表（按 `sort`、`id` 升序）；筛选 `status` |
+| POST | `/opportunity-stages` | `opportunity-stages.manage` | 新增阶段；`code`（小写字母/数字/下划线，租户内唯一）、`name`（租户内唯一）、`sort`、`is_won`、`is_lost`（不可同时为 true）、`status` |
+| PUT | `/opportunity-stages/{id}` | `opportunity-stages.manage` | 编辑阶段（`code` 不可修改） |
+| DELETE | `/opportunity-stages/{id}` | `opportunity-stages.manage` | 删除阶段；已被商机使用返回 422 `STAGE_IN_USE` |
+
+### 商机
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/opportunities` | `opportunities.view` | 分页列表（数据范围过滤）；筛选 `keyword`（名称/编号/客户名）、`stage`、`status`、`service_type`、`customer_id`、`owner_user_id`、`department_id`、`expected_close_from/to`、`created_from/to`；排序 `sort_by`（created_at/updated_at/amount/expected_close_date/probability） |
+| POST | `/opportunities` | `opportunities.create` | 新增商机；自动生成 `opportunity_no`（`SJ-YYYY-NNNN`）；校验客户可见、联系人归属客户；默认阶段为第一个启用阶段；阶段为赢单/输单时同步状态与概率；输单必须 `lost_reason` |
+| GET | `/opportunities/{id}` | `opportunities.view` | 详情（含客户、联系人、负责人、部门、阶段配置与报价数量） |
+| PUT | `/opportunities/{id}` | `opportunities.update` | 编辑基础信息（阶段变更使用专用接口）；负责人变更同步部门 |
+| PATCH | `/opportunities/{id}/stage` | `opportunities.stage` | 变更阶段；赢单→`status=won`、概率 100、清空输单原因；输单→`status=lost`、概率 0、必须填写 `lost_reason`；其他→`status=open` |
+
+### 报价单
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/quotes` | `quotes.view` | 分页列表（按客户或商机可见性过滤）；筛选 `keyword`（单号/客户/商机）、`status`、`customer_id`、`opportunity_id`、`quote_date_from/to`、`created_from/to`；排序 `sort_by`（created_at/updated_at/quote_date/total_amount） |
+| POST | `/quotes` | `quotes.create` | 新增报价单；自动生成 `quote_no`（`BJ-YYYY-NNNN`）；校验客户与商机可见且商机属于该客户；后端计算明细金额、小计、整单折扣与总金额（忽略前端合计）；明细至少 1 条、最多 100 条 |
+| GET | `/quotes/{id}` | `quotes.view` | 详情（含明细 `items`、客户、商机、创建人） |
+| PUT | `/quotes/{id}` | `quotes.update` | 编辑报价单；仅 `draft` 可编辑（否则 422 `QUOTE_NOT_EDITABLE`），明细整体替换并重新计算金额 |
+| PATCH | `/quotes/{id}/status` | `quotes.status` | 状态流转：`draft → sent`，`sent → accepted / rejected / expired`；其他流转返回 422 `QUOTE_STATUS_INVALID` |
+
+## 后续 Phase 端点（规划）
+```
+/api/v1/service-items
+/api/v1/contracts
+/api/v1/orders
+/api/v1/ip-cases
+/api/v1/ip-cases/{id}/events
+/api/v1/payments
+/api/v1/refunds
+/api/v1/attachments
+/api/v1/reports
+```
+按 Phase 落地后逐个补充。

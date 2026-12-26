@@ -1,0 +1,85 @@
+# TASKS
+
+状态说明：`[ ]` 待办、`[~]` 进行中、`[x]` 已完成。
+
+## Phase 0：仓库与环境初始化（已完成）
+- [x] 检查开发环境版本（PHP / Composer / Node / MySQL / Redis / Git）
+- [x] 检查现有仓库和 Git 状态（仅 PROJECT_SPEC.md，无代码）
+- [x] 建立前后端目录与 deploy 目录
+- [x] 创建 Agent 上下文文件（AGENTS.md、.agent/*）
+- [x] 建立架构、数据库、API、业务、权限文档骨架
+- [x] 确认本地启动方式和环境变量模板（README.md、*.env.example）
+
+## Phase 0.5：前端框架与共享组件库（已完成）
+- [x] Next.js 16 初始化（App Router + TypeScript + Tailwind v4 + shadcn/ui）
+- [x] 全局 Provider（TanStack Query、Tooltip、Sonner Toaster）与中文布局
+- [x] 基础组件 ui/*（Button、Input、Textarea、Select、DropdownMenu、Dialog、Sheet、Table、Badge、Card、Tabs、Alert、Checkbox、Switch、Calendar、Popover、Skeleton、Sonner、Tooltip、Separator、Field、Empty、Pagination）
+- [x] 共享组件 shared/*（DataTable、Pagination、SearchForm、FilterBar、DatePicker、ConfirmDialog、StatusBadge、EmptyState、LoadingState）
+- [x] 组件登记表 docs/frontend/COMPONENT_REGISTRY.md
+- [x] 类型检查、ESLint、生产构建与浏览器交互验证
+
+## Phase 1：基础框架与权限（已完成）
+- [x] Laravel API 初始化（Laravel 12，`/api/v1` 前缀）
+- [x] Next.js 管理端初始化（基座与共享组件 + 登录页/后台布局/业务页面）
+- [x] 数据库连接与迁移（tenants、departments、users、dictionaries、audit_logs、权限表）
+- [x] Redis 连接（缓存/队列，配置完成）
+- [x] 登录、退出、当前用户信息（Sanctum，含登录限流与 Token 注销）
+- [x] 部门与员工基础管理
+- [x] 角色、权限、菜单（Spatie 团队模式 + config/menus.php 按权限下发）
+- [x] 数据权限中间层/Policy（DataScopeService + ScopesByDataScope + Policy + ensureTenant）
+- [x] 操作审计基础能力（AuditLogger + 操作日志查询页面）
+- [x] 字典管理（Phase 1 一并交付）
+- [x] 后端 Feature Tests（30 个通过）与浏览器联调验证
+
+## Phase 2：客户与线索（已完成）
+- [x] 客户列表、新增、编辑、详情（含负责人变更历史、状态启用/停用）
+- [x] 联系人管理（含主要联系人唯一）
+- [x] 客户标签（标签定义维护 + 客户标签同步）
+- [x] 线索管理（列表/新增/编辑/分配/转派/退回/跟进中/无效）
+- [x] 线索分配历史（lead_assignments + 详情/列表接口）
+- [x] 线索转客户（事务 + 幂等保护）
+- [x] 跟进记录（客户/线索关联、联系人校验、下次跟进时间）
+- [x] 后端 Feature Tests（46 个通过）与真实接口/浏览器联调验证
+
+## Phase 3：销售管理（已完成）
+- [x] 商机管理（列表/筛选/排序、新增、编辑、详情、阶段变更、数据范围与审计）
+- [x] 商机阶段配置（默认阶段、CRUD、赢单/输单互斥、使用中不可删除）
+- [x] 报价单与报价明细（编号、后端金额计算、草稿编辑、状态流转）
+- [x] 销售跟进提醒（逾期/即将到期、按目标最新跟进计算、商机关联跟进）
+- [x] 客户详情商机 Tab 接入真实数据
+- [x] 后端 Feature Tests（56 个通过）与真实接口/浏览器联调验证
+
+## Phase 4：合同与订单
+- [ ] 服务项目管理
+- [ ] 合同管理
+- [ ] 合同附件
+- [ ] 订单管理
+- [ ] 订单明细
+- [ ] 订单生成案件入口
+
+## Phase 5：知识产权案件
+- [ ] 案件列表和详情
+- [ ] 商标案件类型
+- [ ] 专利案件类型
+- [ ] 版权案件类型
+- [ ] 案件主体
+- [ ] 案件进度事件
+- [ ] 期限提醒
+- [ ] 案件附件
+
+## Phase 6：财务与报表
+- [ ] 收款登记
+- [ ] 退款申请与审批状态
+- [ ] 收款退款汇总
+- [ ] 客户、销售、合同、订单、案件统计
+- [ ] 权限范围内的数据导出
+
+## Phase 7：稳定性与部署
+- [ ] 关键流程 Feature Tests
+- [ ] 租户隔离测试
+- [ ] 数据权限测试
+- [ ] 文件访问安全测试
+- [ ] 慢查询和索引检查
+- [ ] 生产环境配置与部署文档
+- [ ] 数据备份与恢复演练
+- [ ] 发布检查清单

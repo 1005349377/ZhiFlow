@@ -1,0 +1,62 @@
+# 权限与数据安全
+
+> 基线：`PROJECT_SPEC.md` 第 5 节。Phase 1–3 已落地内容见下。
+
+## 认证
+- 密码 Laravel Hash（bcrypt）；API 认证 Sanctum Bearer Token。
+- 登录支持邮箱或手机号（`account`）+ 密码；多租户同账号时可用 `tenant_code` 指定企业。
+- 登录限流：10 次/分钟/IP（`throttle:10,1`），超限返回 429。
+- 停用员工时立即删除其全部 Token；中间件对停用账号/停用企业返回 403。
+
+## 角色（首版预置，仅作权限集合）
+超级管理员、企业管理员、销售经理、销售人员、案件主管、案件经办人、财务人员、只读审计人员。
+业务代码不硬编码角色名称；`config/permissions.php` 的 `protected_roles` 控制不可删除的预置角色（当前：超级管理员）。
+
+## 权限点（Phase 1–3，来源 `config/permissions.php`）
+| 分组 | 权限点 |
+|---|---|
+| 工作台 | `dashboard.view` |
+| 客户管理 | `customers.view` `customers.create` `customers.update` `customers.status` `customers.assign`；`contacts.view` `contacts.create` `contacts.update` `contacts.delete`；`customer-tags.view` `customer-tags.manage` |
+| 销售管理 | `leads.view` `leads.create` `leads.update` `leads.assign` `leads.status` `leads.convert`；`follow-ups.view` `follow-ups.create`；`opportunities.view` `opportunities.create` `opportunities.update` `opportunities.stage`；`opportunity-stages.view` `opportunity-stages.manage`；`quotes.view` `quotes.create` `quotes.update` `quotes.status` |
+| 组织与权限 | `users.view` `users.create` `users.update` `users.status`；`departments.view` `departments.create` `departments.update`；`roles.view` `roles.create` `roles.update` `roles.delete`；`permissions.view` |
+| 数据字典 | `dictionaries.view` `dictionaries.manage` |
+| 操作审计 | `audit-logs.view` |
+
+### 预置角色默认授权（`DatabaseSeeder::ROLE_MATRIX`）
+- 超级管理员 / 企业管理员：全部权限（`*`）。
+- 销售经理：工作台 + 客户/联系人/标签（含 `customer-tags.manage`）+ 线索 + 跟进 + 商机（含阶段变更）+ 商机阶段维护（含 `opportunity-stages.manage`）+ 报价全部权限。
+- 销售人员：工作台 + 客户/联系人/标签查看与维护（不含 `customer-tags.manage`）+ 线索与跟进 + 商机（含阶段变更）+ 商机阶段查看 + 报价全部权限（不含 `opportunity-stages.manage`）。
+- 只读审计人员：工作台、操作审计、客户/线索/跟进/商机/商机阶段/报价查看。
+- 案件主管 / 案件经办人 / 财务人员：当前仅 `dashboard.view`（后续 Phase 补充）。
+
+- 命名规范：`{资源}.{动作}`（view / create / update / delete / status / export / assign / approve 等）。
+- 接口层用路由中间件 `can:{permission}` 校验功能权限；菜单由 `config/menus.php` 按权限过滤后随 `/auth/me` 下发。
+- 新增权限流程：在 `config/permissions.php` 登记 → 运行 Seeder（或迁移）同步到 `permissions` 表 → 分配给角色。
+
+## 数据范围（`users.data_scope`）
+| 值 | 中文 | 口径 |
+|---|---|---|
+| `self` | 仅本人 | 仅本人创建/负责的数据 |
+| `self_and_subordinates` | 本人及下属 | 本人 + 本部门及全部下级部门人员（部门树即汇报关系） |
+| `department` | 所属部门 | 本部门人员（不含下级部门） |
+| `company` | 全公司 | 租户内全部数据 |
+
+实现：`App\Services\DataScopeService` 解析可见用户/部门 ID；业务模型使用 `App\Models\Concerns\ScopesByDataScope` 的 `visibleTo($user)` 作用域过滤。Phase 2 已应用于客户（负责人/部门）、线索（负责人/部门，且创建人始终可见自己创建的线索）及跟进记录（按关联客户/线索可见性过滤）；Phase 3 扩展至商机（负责人/部门）、商机跟进（按关联客户/线索/商机任一可见）与报价单（按客户或商机任一可见）；后续合同、订单、案件、收退款沿用同一机制。已有测试覆盖（`DataScopeTest`、`CustomerTest`、`ContactAndTagTest`、`LeadTest`、`FollowUpTest`、`OpportunityTest`、`QuoteTest`、`FollowUpReminderTest`）。
+
+## 租户隔离
+- 单公司部署，核心业务表保留 `tenant_id`，首版不做租户注册/套餐/计费。
+- 模型全局作用域（`BelongsToTenant`）+ 请求中间件（`SetTenantContext`）+ 控制器兜底（`ensureTenant` → 404）。
+- Spatie Permission 团队模式以 `tenant_id` 为团队键，角色按租户隔离。
+- 超级管理员不能跨租户访问（同样受租户边界约束）。
+
+## 操作审计（`audit_logs`）
+- 已记录动作：`auth.login`、`auth.logout`、`auth.login_failed`、`user.created`、`user.updated`、`user.status_changed`、`department.created`、`department.updated`、`role.created`、`role.updated`、`role.deleted`、`dictionary.created`、`dictionary.updated`、`dictionary.items_synced`。
+- Phase 2 新增：`customer.created`、`customer.updated`、`customer.owner_changed`、`customer.status_changed`、`customer.tags_synced`、`contact.created`、`contact.updated`、`contact.deleted`、`customer_tag.created`、`customer_tag.updated`、`customer_tag.deleted`、`lead.created`、`lead.updated`、`lead.assigned`、`lead.transferred`、`lead.returned`、`lead.status_changed`、`lead.converted`、`follow_up.created`。
+- Phase 3 新增：`opportunity.created`、`opportunity.updated`、`opportunity.stage_changed`、`opportunity_stage.created`、`opportunity_stage.updated`、`opportunity_stage.deleted`、`quote.created`、`quote.updated`、`quote.status_changed`。
+- `AuditLogger` 自动剔除敏感字段（password、token、remember_token 等）。
+- 审计日志仅可查询，无修改/删除接口。
+
+## 待补充（后续 Phase）
+- [ ] 敏感字段权限（手机号、邮箱、证件等字段级可见性）
+- [ ] 导出权限、数据范围、操作记录与频率限制
+- [ ] 文件下载鉴权与签名 URL

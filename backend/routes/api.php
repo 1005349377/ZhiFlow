@@ -1,0 +1,123 @@
+<?php
+
+use App\Http\Controllers\Api\V1\AuditLogController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\ContactController;
+use App\Http\Controllers\Api\V1\CustomerController;
+use App\Http\Controllers\Api\V1\CustomerTagController;
+use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\DepartmentController;
+use App\Http\Controllers\Api\V1\DictionaryController;
+use App\Http\Controllers\Api\V1\FollowUpController;
+use App\Http\Controllers\Api\V1\LeadAssignmentController;
+use App\Http\Controllers\Api\V1\LeadController;
+use App\Http\Controllers\Api\V1\OpportunityController;
+use App\Http\Controllers\Api\V1\OpportunityStageController;
+use App\Http\Controllers\Api\V1\OptionController;
+use App\Http\Controllers\Api\V1\PermissionController;
+use App\Http\Controllers\Api\V1\QuoteController;
+use App\Http\Controllers\Api\V1\RoleController;
+use App\Http\Controllers\Api\V1\UserController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->group(function () {
+    Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+    Route::middleware(['auth:sanctum', 'tenant.context'])->group(function () {
+        Route::post('auth/logout', [AuthController::class, 'logout']);
+        Route::get('auth/me', [AuthController::class, 'me']);
+
+        Route::get('dashboard/summary', [DashboardController::class, 'summary'])
+            ->middleware('can:dashboard.view');
+
+        // 通用选项（业务表单与筛选用，登录即可访问）
+        Route::get('options', [OptionController::class, 'index']);
+
+        // 客户
+        Route::get('customers', [CustomerController::class, 'index'])->middleware('can:customers.view');
+        Route::post('customers', [CustomerController::class, 'store'])->middleware('can:customers.create');
+        Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('can:customers.view');
+        Route::put('customers/{customer}', [CustomerController::class, 'update'])->middleware('can:customers.update');
+        Route::patch('customers/{customer}/status', [CustomerController::class, 'status'])->middleware('can:customers.status');
+        Route::put('customers/{customer}/tags', [CustomerController::class, 'syncTags'])->middleware('can:customers.update');
+
+        // 联系人
+        Route::get('contacts', [ContactController::class, 'index'])->middleware('can:contacts.view');
+        Route::post('contacts', [ContactController::class, 'store'])->middleware('can:contacts.create');
+        Route::get('contacts/{contact}', [ContactController::class, 'show'])->middleware('can:contacts.view');
+        Route::put('contacts/{contact}', [ContactController::class, 'update'])->middleware('can:contacts.update');
+        Route::delete('contacts/{contact}', [ContactController::class, 'destroy'])->middleware('can:contacts.delete');
+
+        // 客户标签
+        Route::get('customer-tags', [CustomerTagController::class, 'index'])->middleware('can:customer-tags.view');
+        Route::post('customer-tags', [CustomerTagController::class, 'store'])->middleware('can:customer-tags.manage');
+        Route::put('customer-tags/{customerTag}', [CustomerTagController::class, 'update'])->middleware('can:customer-tags.manage');
+        Route::delete('customer-tags/{customerTag}', [CustomerTagController::class, 'destroy'])->middleware('can:customer-tags.manage');
+
+        // 线索
+        Route::get('leads', [LeadController::class, 'index'])->middleware('can:leads.view');
+        Route::post('leads', [LeadController::class, 'store'])->middleware('can:leads.create');
+        Route::get('leads/{lead}', [LeadController::class, 'show'])->middleware('can:leads.view');
+        Route::put('leads/{lead}', [LeadController::class, 'update'])->middleware('can:leads.update');
+        Route::post('leads/{lead}/assign', [LeadController::class, 'assign'])->middleware('can:leads.assign');
+        Route::patch('leads/{lead}/status', [LeadController::class, 'status'])->middleware('can:leads.status');
+        Route::post('leads/{lead}/convert', [LeadController::class, 'convert'])->middleware('can:leads.convert');
+
+        // 线索分配历史
+        Route::get('lead-assignments', [LeadAssignmentController::class, 'index'])->middleware('can:leads.view');
+
+        // 跟进记录与提醒
+        Route::get('follow-ups', [FollowUpController::class, 'index'])->middleware('can:follow-ups.view');
+        Route::post('follow-ups', [FollowUpController::class, 'store'])->middleware('can:follow-ups.create');
+        Route::get('follow-up-reminders', [FollowUpController::class, 'reminders'])->middleware('can:follow-ups.view');
+        Route::get('follow-ups/{followUp}', [FollowUpController::class, 'show'])->middleware('can:follow-ups.view');
+
+        // 商机阶段
+        Route::get('opportunity-stages', [OpportunityStageController::class, 'index'])->middleware('can:opportunity-stages.view');
+        Route::post('opportunity-stages', [OpportunityStageController::class, 'store'])->middleware('can:opportunity-stages.manage');
+        Route::put('opportunity-stages/{opportunityStage}', [OpportunityStageController::class, 'update'])->middleware('can:opportunity-stages.manage');
+        Route::delete('opportunity-stages/{opportunityStage}', [OpportunityStageController::class, 'destroy'])->middleware('can:opportunity-stages.manage');
+
+        // 商机
+        Route::get('opportunities', [OpportunityController::class, 'index'])->middleware('can:opportunities.view');
+        Route::post('opportunities', [OpportunityController::class, 'store'])->middleware('can:opportunities.create');
+        Route::get('opportunities/{opportunity}', [OpportunityController::class, 'show'])->middleware('can:opportunities.view');
+        Route::put('opportunities/{opportunity}', [OpportunityController::class, 'update'])->middleware('can:opportunities.update');
+        Route::patch('opportunities/{opportunity}/stage', [OpportunityController::class, 'stage'])->middleware('can:opportunities.stage');
+
+        // 报价
+        Route::get('quotes', [QuoteController::class, 'index'])->middleware('can:quotes.view');
+        Route::post('quotes', [QuoteController::class, 'store'])->middleware('can:quotes.create');
+        Route::get('quotes/{quote}', [QuoteController::class, 'show'])->middleware('can:quotes.view');
+        Route::put('quotes/{quote}', [QuoteController::class, 'update'])->middleware('can:quotes.update');
+        Route::patch('quotes/{quote}/status', [QuoteController::class, 'status'])->middleware('can:quotes.status');
+
+        // 部门
+        Route::get('departments', [DepartmentController::class, 'index'])->middleware('can:departments.view');
+        Route::post('departments', [DepartmentController::class, 'store'])->middleware('can:departments.create');
+        Route::put('departments/{department}', [DepartmentController::class, 'update'])->middleware('can:departments.update');
+
+        // 员工
+        Route::get('users', [UserController::class, 'index'])->middleware('can:users.view');
+        Route::post('users', [UserController::class, 'store'])->middleware('can:users.create');
+        Route::get('users/{user}', [UserController::class, 'show'])->middleware('can:users.view');
+        Route::put('users/{user}', [UserController::class, 'update'])->middleware('can:users.update');
+        Route::patch('users/{user}/status', [UserController::class, 'status'])->middleware('can:users.status');
+
+        // 角色与权限
+        Route::get('permissions', [PermissionController::class, 'index'])->middleware('can:permissions.view');
+        Route::get('roles', [RoleController::class, 'index'])->middleware('can:roles.view');
+        Route::post('roles', [RoleController::class, 'store'])->middleware('can:roles.create');
+        Route::put('roles/{role}', [RoleController::class, 'update'])->middleware('can:roles.update');
+        Route::delete('roles/{role}', [RoleController::class, 'destroy'])->middleware('can:roles.delete');
+
+        // 字典
+        Route::get('dictionaries', [DictionaryController::class, 'index'])->middleware('can:dictionaries.view');
+        Route::post('dictionaries', [DictionaryController::class, 'store'])->middleware('can:dictionaries.manage');
+        Route::put('dictionaries/{dictionary}', [DictionaryController::class, 'update'])->middleware('can:dictionaries.manage');
+        Route::put('dictionaries/{dictionary}/items', [DictionaryController::class, 'syncItems'])->middleware('can:dictionaries.manage');
+
+        // 操作日志
+        Route::get('audit-logs', [AuditLogController::class, 'index'])->middleware('can:audit-logs.view');
+    });
+});

@@ -1,0 +1,72 @@
+# 数据库设计
+
+> 基线：`PROJECT_SPEC.md` 第 4 节。字段清单以基线为准，迁移实现后同步更新本文件。
+
+## 实例约定（本机开发环境）
+- MySQL 8.0.46，InnoDB，字符集 utf8mb4，排序规则 utf8mb4_unicode_ci。
+- 数据库名：`zhiflow`；账号：`zhiflow@127.0.0.1`（密码保存在 `backend/.env`，不入库）。
+- 测试环境：SQLite 内存库（`phpunit.xml` 配置），所有迁移同时兼容 MySQL 与 SQLite。
+
+## 全局规范
+- 主键 `BIGINT UNSIGNED` 自增；业务表通用字段 `id`、`tenant_id`、`created_at`、`updated_at`。
+- 唯一约束包含租户维度，如 `(tenant_id, code)`。
+- 状态字段用 VARCHAR + 应用层枚举（`active/disabled` 等），不使用 MySQL ENUM。
+- 金额 `DECIMAL(12,2)`；删除优先软删除/停用，合同/案件/收款/退款/审计禁止无痕物理删除。
+- 业务编号并发安全生成，唯一索引含 `tenant_id`。
+
+## 已建表（Phase 1）
+| 表 | 说明 | 关键字段与约束 |
+|---|---|---|
+| `tenants` | 租户 | `name`、`code` 唯一、`status`、`timezone`、`settings`(json) |
+| `departments` | 部门 | `tenant_id`、`parent_id`(自关联)、`name`、`code`（租户内唯一）、`leader_user_id`、`sort`、`status`；索引 `(tenant_id,parent_id)`、`(tenant_id,status)` |
+| `users` | 员工 | `tenant_id`、`department_id`、`name`、`email`/`phone`（可空，租户内唯一）、`password`、`status`、`data_scope`、`last_login_at`、软删除 `deleted_at` |
+| `roles` / `permissions` / `model_has_roles` / `model_has_permissions` / `role_has_permissions` | Spatie Permission 表（团队模式，团队键为 `tenant_id`） | `roles` 唯一 `(tenant_id, name, guard_name)`；`model_has_roles` 含 `tenant_id` |
+| `personal_access_tokens` | Sanctum Token | 多态 `tokenable` |
+| `dictionaries` | 数据字典 | `tenant_id`、`code`（租户内唯一）、`name`、`status`、`remark` |
+| `dictionary_items` | 字典项 | `tenant_id`、`dictionary_id`、`label`、`value`、`sort`、`status`；唯一 `(tenant_id, dictionary_id, value)` |
+| `audit_logs` | 操作审计 | `tenant_id`、`user_id`、`action`、`subject_type`、`subject_id`、`before`(json)、`after`(json)、`ip_address`、`user_agent`、`created_at`；索引 `(tenant_id, created_at)`、`(tenant_id, user_id)`、`(tenant_id, action)`、`(tenant_id, subject_type, subject_id)` |
+| `cache` / `jobs` / `sessions` / `password_reset_tokens` | Laravel 基础表 | 运行时使用 Redis，保留迁移以便切换 |
+
+### 说明与偏差
+- `users.data_scope`：数据范围枚举（`self` / `self_and_subordinates` / `department` / `company`），替代独立的 `user_data_scopes` 表；口径见 `docs/permissions/PERMISSIONS.md`。
+- `attachments`、`notifications` 延后到实际使用它们的 Phase（附件 Phase 4、通知 Phase 3+）创建，避免空表。
+
+## 已建表（Phase 2）
+| 表 | 说明 | 关键字段与约束 |
+|---|---|---|
+| `number_sequences` | 业务编号序列 | `tenant_id`、`key`、`current_value`；唯一 `(tenant_id, key)`；事务内 `lockForUpdate` 递增生成 `KH-YYYY-NNNN` / `XS-YYYY-NNNN` |
+| `customers` | 客户 | `tenant_id`、`customer_no`（唯一 `(tenant_id, customer_no)`）、`name`、`customer_type`(company/individual)、`source`、`industry`、`credit_code`、`phone`、`email`、`province`/`city`/`district`/`address`、`owner_user_id`、`department_id`、`level`、`status`(active/inactive)、`remark`、`created_by`、`updated_by`、软删除 `deleted_at`；索引 `(tenant_id,name)`、`(tenant_id,owner_user_id)`、`(tenant_id,department_id)`、`(tenant_id,status)` |
+| `contacts` | 客户联系人 | `tenant_id`、`customer_id`、`name`、`position`、`phone`、`email`、`wechat`、`is_primary`、`remark`；索引 `(tenant_id,customer_id)`、`(tenant_id,phone)`；外键 `customer_id` 级联删除 |
+| `customer_tags` | 客户标签定义 | `tenant_id`、`name`（唯一 `(tenant_id,name)`）、`color`、`sort`、`status`(active/disabled) |
+| `customer_tag_relations` | 客户-标签关联 | `tenant_id`、`customer_id`、`customer_tag_id`；唯一 `customer_tag_relations_unique`（`tenant_id, customer_id, customer_tag_id`） |
+| `leads` | 线索 | `tenant_id`、`lead_no`（唯一 `(tenant_id,lead_no)`）、`company_name`、`contact_name`、`phone`、`email`、`source`、`demand`、`status`(new/assigned/following/converted/invalid)、`owner_user_id`、`department_id`、`customer_id`、`converted_at`、`created_by`、`updated_by`、软删除 `deleted_at`；索引 `(tenant_id,status)`、`(tenant_id,owner_user_id)`、`(tenant_id,department_id)`、`(tenant_id,source)`、`(tenant_id,customer_id)` |
+| `lead_assignments` | 线索分配历史 | `tenant_id`、`lead_id`、`from_user_id`、`to_user_id`、`action`(assign/transfer/return)、`reason`、`assigned_by`、`created_at`；索引 `(tenant_id,lead_id)`、`(tenant_id,created_at)` |
+| `follow_ups` | 跟进记录 | `tenant_id`、`customer_id`、`lead_id`、`opportunity_id`、`contact_id`、`user_id`、`type`(call/visit/wechat/email/other)、`content`、`next_follow_at`、`result`；索引 `(tenant_id,customer_id)`、`(tenant_id,lead_id)`、`(tenant_id,user_id)`、`(tenant_id,next_follow_at)` |
+
+## 已建表（Phase 3）
+| 表 | 说明 | 关键字段与约束 |
+|---|---|---|
+| `opportunity_stages` | 商机阶段配置 | `tenant_id`、`code`(30)、`name`(50)、`sort`、`is_won`、`is_lost`、`status`(active/disabled)；唯一 `(tenant_id, code)`、`(tenant_id, name)` |
+| `opportunities` | 商机 | `tenant_id`、`opportunity_no`（唯一 `(tenant_id, opportunity_no)`，`SJ-YYYY-NNNN`）、`customer_id`、`contact_id`（可空）、`name`、`service_type`、`amount` decimal(12,2)、`probability` tinyint、`stage`(30)、`expected_close_date`、`owner_user_id`、`department_id`、`status`(open/won/lost)、`lost_reason`、`remark`、`created_by`、`updated_by`、软删除 `deleted_at`；索引 `(tenant_id, customer_id)`、`(tenant_id, stage)`、`(tenant_id, status)`、`(tenant_id, owner_user_id)`、`(tenant_id, department_id)`、`(tenant_id, expected_close_date)`；外键 tenant/customer/contact(nullOnDelete)/owner/department(nullOnDelete) |
+| `quotes` | 报价单 | `tenant_id`、`quote_no`（唯一 `(tenant_id, quote_no)`，`BJ-YYYY-NNNN`）、`customer_id`、`opportunity_id`（可空）、`quote_date`、`valid_until`（可空）、`subtotal` / `discount_amount` / `total_amount` decimal(12,2)、`status`(draft/sent/accepted/rejected/expired)、`remark`、`created_by`、`updated_by`；索引 `(tenant_id, customer_id)`、`(tenant_id, opportunity_id)`、`(tenant_id, status)`、`(tenant_id, quote_date)`；外键 tenant/customer/opportunity(nullOnDelete) |
+| `quote_items` | 报价明细 | `tenant_id`、`quote_id`、`service_item_id`（可空，Phase 4 服务项目表启用后关联）、`item_name`、`quantity` decimal(10,2)、`unit_price` decimal(12,2)、`discount` decimal(12,2)、`amount` decimal(12,2)、`remark`(255)；外键 `quote_id` 级联删除 |
+
+## 租户隔离实现
+- 模型层：`App\Models\Concerns\BelongsToTenant` 全局作用域自动追加 `tenant_id` 条件，创建时自动填充 `tenant_id`。
+- 请求层：`SetTenantContext` 中间件在认证后注入租户上下文，并设置 Spatie 团队 ID。
+- 控制器层：`ensureTenant()` 兜底校验，跨租户按 ID 访问统一返回 404。
+
+## 后续 Phase 表清单（规划）
+| 模块 | 表 | 计划 Phase |
+|---|---|---|
+| CRM 与销售 | opportunities, opportunity_stages, quotes, quote_items | 已完成（Phase 3） |
+| 合同/订单/案件 | service_items, contracts, contract_items, orders, order_items, ip_cases, ip_case_events, ip_case_parties, ip_case_attachments | Phase 4-5 |
+| 财务 | payments, refunds | Phase 6 |
+
+## 关系完整性
+- 删除客户不得级联删除合同、订单、案件和财务记录；重要记录优先停用/归档。
+- 客户采用软删除；联系人、客户标签关联随客户物理删除时级联清理。
+- 线索转化后通过 `leads.customer_id` 关联客户，转化幂等由事务行锁 + 状态检查保证。
+- 客户负责人变更历史复用 `audit_logs`（`action=customer.owner_changed`，记录变更前后负责人 ID 与姓名），详情接口聚合返回 `owner_histories`。
+- `follow_ups.opportunity_id` 为预留字段，Phase 3 启用商机关联；为避免 SQLite 与 MySQL 的 ALTER 外键差异未添加物理外键，归属一致性由 `StoreFollowUpRequest` 与 `FollowUpController` 服务层校验。
+- 报价明细随报价单整体替换（草稿编辑时删除旧明细后重建）；`quotes` 与 `quote_items` 均保留 `tenant_id`，金额全部由 `QuoteService` 后端计算并保留两位小数。

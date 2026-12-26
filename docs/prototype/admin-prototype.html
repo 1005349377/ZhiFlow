@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>知枢 ZhiFlow · 后台原型</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --card: #ffffff;
+    --fg: #0a0a0a;
+    --muted: #f5f5f5;
+    --muted-fg: #737373;
+    --border: #e5e5e5;
+    --primary: #171717;
+    --primary-fg: #fafafa;
+    --radius: 12px;
+    --success: #047857; --success-bg: #ecfdf5; --success-border: #a7f3d0;
+    --warning: #b45309; --warning-bg: #fffbeb; --warning-border: #fde68a;
+    --danger: #b91c1c; --danger-bg: #fef2f2; --danger-border: #fecaca;
+    --info: #0369a1; --info-bg: #f0f9ff; --info-border: #bae6fd;
+    --primary-bg: #f5f5f5; --primary-border: #e5e5e5;
+    --shadow: 0 8px 30px rgba(0,0,0,.08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; }
+  .hidden { display: none !important; }
+  .icon { width: 16px; height: 16px; flex: none; }
+  .muted { color: var(--muted-fg); font-size: 12px; }
+
+  /* ---------- 登录 ---------- */
+  .login-wrap {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: radial-gradient(1200px 600px at 50% -10%, #f0f0f0 0%, #fafafa 60%);
+  }
+  .login-card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; box-shadow: var(--shadow); }
+  .login-brand { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; margin-bottom: 22px; }
+  .login-logo { width: 40px; height: 40px; border-radius: 12px; background: var(--primary); color: var(--primary-fg); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px; }
+  .login-title { font-size: 18px; font-weight: 600; margin: 0; }
+  .login-sub { margin: 0; color: var(--muted-fg); font-size: 13px; }
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .field label { font-size: 13px; font-weight: 500; }
+  .input, .select, textarea.input {
+    width: 100%; height: 36px; border: 1px solid var(--border); border-radius: 8px; padding: 0 10px; background: #fff; color: var(--fg); outline: none; font-size: 13px;
+  }
+  textarea.input { height: auto; padding: 8px 10px; min-height: 76px; resize: vertical; }
+  .input:focus, .select:focus, textarea.input:focus { border-color: #a3a3a3; box-shadow: 0 0 0 3px rgba(0,0,0,.06); }
+  .select { appearance: none; padding-right: 26px; background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 12px;
+    border-radius: 8px; border: 1px solid transparent; background: var(--primary); color: var(--primary-fg);
+    font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: background .12s, border-color .12s;
+  }
+  .btn:hover { background: #2a2a2a; }
+  .btn-outline { background: #fff; border-color: var(--border); color: var(--fg); }
+  .btn-outline:hover { background: var(--muted); }
+  .btn-ghost { background: transparent; color: var(--muted-fg); }
+  .btn-ghost:hover { background: var(--muted); color: var(--fg); }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-sm { height: 28px; padding: 0 8px; font-size: 12px; border-radius: 6px; }
+  .btn-block { width: 100%; height: 38px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .login-hint { margin-top: 14px; padding: 8px 10px; border-radius: 8px; background: var(--muted); color: var(--muted-fg); font-size: 12px; text-align: center; }
+
+  /* ---------- 布局 ---------- */
+  .shell { display: flex; min-height: 100vh; }
+  .sidebar { width: 236px; flex: none; background: #fff; border-right: 1px solid var(--border); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; transition: width .15s; }
+  .sidebar.collapsed { width: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 14px; border-bottom: 1px solid var(--border); }
+  .logo { width: 30px; height: 30px; border-radius: 9px; background: var(--primary); color: var(--primary-fg); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; flex: none; }
+  .brand-name { font-size: 14px; font-weight: 600; line-height: 1.2; }
+  .brand-sub { font-size: 10px; color: var(--muted-fg); }
+  .sidebar.collapsed .brand-text,
+  .sidebar.collapsed .nav-label,
+  .sidebar.collapsed .chevron,
+  .sidebar.collapsed .sidebar-foot { display: none; }
+  .sidebar.collapsed .brand { justify-content: center; padding: 0; }
+  .sidebar.collapsed .nav-item { justify-content: center; padding: 0; }
+  .nav { flex: 1; overflow-y: auto; padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 10px; border: 0; background: transparent;
+    color: #525252; font-size: 13px; border-radius: 8px; cursor: pointer; text-align: left; transition: background .12s, color .12s;
+  }
+  .nav-item:hover { background: var(--muted); color: var(--fg); }
+  .nav-item.active { background: #f0f0f0; color: var(--fg); font-weight: 500; }
+  .nav-item.group-active { color: var(--fg); font-weight: 500; }
+  .nav-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chevron { display: flex; transition: transform .15s; color: var(--muted-fg); }
+  .chevron.open { transform: rotate(180deg); }
+  .nav-children { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px; }
+  .nav-child { padding-left: 34px; height: 34px; font-size: 13px; }
+  .nav-child.active { background: #f0f0f0; color: var(--fg); font-weight: 500; }
+  .sidebar-foot { padding: 12px 16px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted-fg); }
+
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { height: 56px; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; padding: 0 20px; position: sticky; top: 0; z-index: 20; }
+  .topbar .icon-btn { width: 32px; height: 32px; border-radius: 8px; border: 0; background: transparent; color: var(--muted-fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .topbar .icon-btn:hover { background: var(--muted); color: var(--fg); }
+  .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted-fg); flex: 1; min-width: 0; }
+  .breadcrumb .current { color: var(--fg); font-weight: 500; }
+  .topbar-search { position: relative; width: 240px; }
+  .topbar-search .input { padding-left: 30px; height: 32px; }
+  .topbar-search .icon { position: absolute; left: 9px; top: 8px; color: var(--muted-fg); }
+  .user-wrap { position: relative; }
+  .user-btn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; color: var(--fg); font-size: 13px; }
+  .user-btn:hover { background: var(--muted); }
+  .avatar { width: 24px; height: 24px; border-radius: 999px; background: var(--primary); color: var(--primary-fg); font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
+  .user-menu { position: absolute; right: 0; top: 38px; width: 200px; background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); padding: 6px; z-index: 30; }
+  .user-menu .who { padding: 8px 10px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+  .user-menu button { width: 100%; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border: 0; background: transparent; border-radius: 6px; cursor: pointer; font-size: 13px; color: #b91c1c; }
+  .user-menu button:hover { background: var(--danger-bg); }
+
+  .content { flex: 1; padding: 22px 24px 40px; max-width: 1440px; width: 100%; margin: 0 auto; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .page-head h1 { margin: 0; font-size: 19px; font-weight: 600; }
+  .page-desc { margin: 4px 0 0; font-size: 13px; color: var(--muted-fg); }
+  .page-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* ---------- 卡片与栅格 ---------- */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .card-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
+  .card-body { padding: 16px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { padding: 16px; }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted-fg); font-size: 12px; }
+  .kpi-value { font-size: 24px; font-weight: 600; margin: 6px 0 2px; letter-spacing: -.02em; }
+  .kpi-sub { font-size: 12px; color: var(--muted-fg); }
+  .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-2.equal { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 1080px) { .grid-2, .grid-2.equal { grid-template-columns: 1fr; } }
+
+  /* ---------- 工具条 / 表格 ---------- */
+  .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px; margin-bottom: 14px; }
+  .toolbar .input { width: 220px; height: 34px; }
+  .toolbar .select { width: auto; min-width: 130px; height: 34px; }
+  .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); background: #fff; }
+  table.table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.table th { text-align: left; font-weight: 500; font-size: 12px; color: var(--muted-fg); background: #fafafa; padding: 10px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  table.table td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  table.table tbody tr:last-child td { border-bottom: 0; }
+  table.table tbody tr:hover { background: #fafafa; }
+  .cell-main { font-weight: 500; }
+  .cell-sub { font-size: 12px; color: var(--muted-fg); margin-top: 2px; }
+  .actions { display: flex; align-items: center; gap: 2px; flex-wrap: nowrap; }
+  .pagination { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 13px; color: var(--muted-fg); flex-wrap: wrap; gap: 8px; }
+  .pager { display: flex; align-items: center; gap: 4px; }
+  .pager .btn { min-width: 32px; }
+  .pager .active-page { background: var(--muted); border-color: var(--border); color: var(--fg); }
+
+  /* ---------- 徽标 ---------- */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 12px; line-height: 20px; border: 1px solid transparent; white-space: nowrap; }
+  .badge-success { color: var(--success); background: var(--success-bg); border-color: var(--success-border); }
+  .badge-warning { color: var(--warning); background: var(--warning-bg); border-color: var(--warning-border); }
+  .badge-danger { color: var(--danger); background: var(--danger-bg); border-color: var(--danger-border); }
+  .badge-info { color: var(--info); background: var(--info-bg); border-color: var(--info-border); }
+  .badge-primary { color: var(--fg); background: var(--primary-bg); border-color: var(--primary-border); }
+  .badge-neutral { color: var(--muted-fg); background: var(--muted); border-color: var(--border); }
+
+  /* ---------- 工作台 ---------- */
+  .todo-list { display: flex; flex-direction: column; }
+  .todo-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .todo-item:last-child { border-bottom: 0; }
+  .todo-dot { width: 8px; height: 8px; border-radius: 999px; flex: none; }
+  .dot-danger { background: #dc2626; } .dot-warning { background: #d97706; } .dot-info { background: #0284c7; } .dot-neutral { background: #a3a3a3; }
+  .todo-main { flex: 1; min-width: 0; }
+  .todo-title { font-size: 13px; font-weight: 500; }
+  .todo-sub { font-size: 12px; color: var(--muted-fg); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .todo-date { font-size: 12px; color: var(--muted-fg); white-space: nowrap; }
+  .funnel-row { padding: 10px 16px; }
+  .funnel-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .progress { height: 8px; border-radius: 999px; background: var(--muted); overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 999px; background: var(--primary); }
+  .activity-list { display: flex; flex-direction: column; }
+  .activity { display: flex; gap: 10px; padding: 11px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .activity:last-child { border-bottom: 0; }
+  .activity-time { font-size: 12px; color: var(--muted-fg); margin-left: auto; white-space: nowrap; padding-left: 12px; }
+  .shortcut-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 16px; }
+  .shortcut { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; color: var(--fg); text-align: left; }
+  .shortcut:hover { background: var(--muted); }
+
+  /* ---------- 客户详情 ---------- */
+  .detail-head { margin-bottom: 12px; }
+  .detail-card { padding: 0; overflow: hidden; }
+  .detail-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 18px 20px 12px; }
+  .detail-title { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 2px; padding: 0 12px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab { border: 0; background: transparent; padding: 10px 12px; font-size: 13px; color: var(--muted-fg); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .tab:hover { color: var(--fg); }
+  .tab.active { color: var(--fg); font-weight: 500; border-bottom-color: var(--primary); }
+  .tab-body { padding: 18px 20px; }
+  .info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
+  @media (max-width: 720px) { .info-grid { grid-template-columns: 1fr; } }
+  .info-item .k { font-size: 12px; color: var(--muted-fg); margin-bottom: 2px; }
+  .info-item .v { font-size: 13px; }
+  .remark-box { margin-top: 16px; padding: 12px; border-radius: 8px; background: var(--muted); }
+  .remark-box .v { margin-top: 4px; font-size: 13px; }
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item { position: relative; padding: 0 0 16px 20px; border-left: 1px solid var(--border); margin-left: 5px; }
+  .tl-item:last-child { padding-bottom: 0; border-left-color: transparent; }
+  .tl-dot { position: absolute; left: -5px; top: 4px; width: 9px; height: 9px; border-radius: 999px; background: var(--primary); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border); }
+  .tl-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 500; }
+  .tl-time { font-size: 12px; color: var(--muted-fg); font-weight: 400; }
+  .tl-desc { font-size: 13px; color: #404040; margin-top: 4px; }
+  .empty { padding: 28px; text-align: center; color: var(--muted-fg); font-size: 13px; }
+
+  /* ---------- 抽屉 ---------- */
+  .drawer-root { position: fixed; inset: 0; z-index: 50; display: none; }
+  .drawer-root.open { display: block; }
+  .drawer-mask { position: absolute; inset: 0; background: rgba(0,0,0,.32); }
+  .drawer-panel { position: absolute; top: 0; right: 0; height: 100%; width: 520px; max-width: 94vw; background: #fff; box-shadow: -12px 0 40px rgba(0,0,0,.12); display: flex; flex-direction: column; animation: slideIn .18s ease-out; }
+  @keyframes slideIn { from { transform: translateX(24px); opacity: .6; } to { transform: translateX(0); opacity: 1; } }
+  .drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .drawer-head h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  .drawer-head p { margin: 3px 0 0; font-size: 12px; color: var(--muted-fg); }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .drawer-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+
+  /* ---------- Toast ---------- */
+  .toast-root { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 80; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+  .toast { display: inline-flex; align-items: center; gap: 8px; background: var(--primary); color: var(--primary-fg); padding: 8px 14px; border-radius: 10px; font-size: 13px; box-shadow: var(--shadow); animation: toastIn .18s ease-out; }
+  .toast.hide { opacity: 0; transition: opacity .22s; }
+  @keyframes toastIn { from { transform: translateY(-8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  @media (max-width: 960px) {
+    .sidebar { width: 64px; }
+    .sidebar .brand-text, .sidebar .nav-label, .sidebar .chevron, .sidebar .sidebar-foot { display: none; }
+    .sidebar .brand { justify-content: center; padding: 0; }
+    .sidebar .nav-item { justify-content: center; padding: 0; }
+    .topbar-search { display: none; }
+    .content { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+  <!-- 登录页 -->
+  <div id="login-screen" class="login-wrap">
+    <form class="login-card" onsubmit="doLogin(event)">
+      <div class="login-brand">
+        <div class="login-logo">知</div>
+        <h1 class="login-title">知枢 ZhiFlow</h1>
+        <p class="login-sub">知识产权行业客户关系与业务管理系统</p>
+      </div>
+      <div class="field">
+        <label for="login-account">登录账号</label>
+        <input id="login-account" class="input" value="admin@zhiflow.test" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="login-password">密码</label>
+        <input id="login-password" class="input" type="password" value="Admin@123456" autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn btn-block">登录</button>
+      <div class="login-hint">原型演示 · 任意账号密码均可进入</div>
+    </form>
+  </div>
+
+  <!-- 后台主体 -->
+  <div id="shell" class="shell hidden">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn" onclick="toggleSidebar()" title="折叠侧边栏" aria-label="折叠侧边栏">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+        </button>
+        <div id="breadcrumb" class="breadcrumb"></div>
+        <div class="topbar-search">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input class="input" placeholder="全局搜索客户 / 案件 / 合同…" onkeydown="if(event.key==='Enter')toast('原型演示：全局搜索「'+(this.value||'关键词')+'」')" />
+        </div>
+        <button class="icon-btn" title="通知" aria-label="通知" onclick="toast('原型演示：通知中心将在后续版本开放')">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        </button>
+        <div class="user-wrap">
+          <button class="user-btn" onclick="toggleUserMenu()">
+            <span class="avatar">王</span>
+            <span class="hide-sm">王磊</span>
+          </button>
+          <div id="user-menu" class="user-menu hidden">
+            <div class="who">
+              <div style="font-weight:500">王磊</div>
+              <div class="muted">销售经理 · 销售部</div>
+            </div>
+            <button onclick="toast('原型演示：个人设置')">个人设置</button>
+            <button onclick="doLogout()" style="color:#b91c1c">退出登录</button>
+          </div>
+        </div>
+      </header>
+      <main id="content" class="content"></main>
+    </div>
+  </div>
+
+  <div id="drawer-root" class="drawer-root">
+    <div class="drawer-mask" onclick="closeDrawer()"></div>
+    <aside id="drawer-panel" class="drawer-panel"></aside>
+  </div>
+  <div id="toast-root" class="toast-root"></div>
+
+<script>
+/* ===================== 图标 ===================== */
+const ICONS = {
+  dashboard: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+  wallet: '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M21 12h-5a2 2 0 0 0 0 4h5v-4z"/>',
+  settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  building: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  trend: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  check: '<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+};
+
+function icon(name, cls = '') {
+  return `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
+}
+
+/* ===================== 菜单 ===================== */
+const MENU = [
+  { key: 'dashboard', label: '工作台', icon: 'dashboard', view: 'dashboard' },
+  { key: 'customers', label: '客户中心', icon: 'users', children: [
+    { key: 'customers', label: '客户管理', view: 'customers' },
+    { key: 'leads', label: '线索管理', view: 'leads' },
+    { key: 'opportunities', label: '商机管理', view: 'opportunities' },
+  ]},
+  { key: 'fulfillment', label: '业务履约', icon: 'briefcase', children: [
+    { key: 'contracts', label: '合同管理', view: 'contracts' },
+    { key: 'orders', label: '订单管理', view: 'orders' },
+    { key: 'cases', label: '案件管理', view: 'cases' },
+  ]},
+  { key: 'finance', label: '财务管理', icon: 'wallet', children: [
+    { key: 'payments', label: '收款记录', view: 'payments' },
+    { key: 'refunds', label: '退款管理', view: 'refunds' },
+  ]},
+  { key: 'system', label: '系统设置', icon: 'settings', children: [
+    { key: 'users', label: '员工管理', view: 'users' },
+    { key: 'departments', label: '部门管理', view: 'departments' },
+    { key: 'roles', label: '角色权限', view: 'roles' },
+    { key: 'dictionaries', label: '字典管理', view: 'dictionaries' },
+    { key: 'audit-logs', label: '操作日志', view: 'audit-logs' },
+  ]},
+];
+
+/* ===================== 状态映射 ===================== */
+const TONE = {
+  customerStatus: {
+    active: { label: '合作中', tone: 'success' },
+    potential: { label: '潜在客户', tone: 'info' },
+    inactive: { label: '已停用', tone: 'neutral' },
+  },
+  level: {
+    vip: { label: 'VIP', tone: 'warning' },
+    important: { label: '重点', tone: 'primary' },
+    normal: { label: '普通', tone: 'neutral' },
+  },
+  leadStatus: {
+    new: { label: '待分配', tone: 'info' },
+    assigned: { label: '已分配', tone: 'primary' },
+    following: { label: '跟进中', tone: 'warning' },
+    converted: { label: '已转化', tone: 'success' },
+    invalid: { label: '无效', tone: 'neutral' },
+  },
+  oppStage: {
+    '初步接洽': { tone: 'info' },
+    '需求确认': { tone: 'primary' },
+    '方案报价': { tone: 'warning' },
+    '商务谈判': { tone: 'warning' },
+    '赢单': { tone: 'success' },
+    '输单': { tone: 'neutral' },
+  },
+  contractStatus: {
+    draft: { label: '草稿', tone: 'neutral' },
+    pending: { label: '待签署', tone: 'warning' },
+    signed: { label: '已签署', tone: 'success' },
+    terminated: { label: '已终止', tone: 'danger' },
+    expired: { label: '已到期', tone: 'neutral' },
+  },
+  orderStatus: {
+    pending: { label: '待处理', tone: 'warning' },
+    in_progress: { label: '办理中', tone: 'info' },
+    completed: { label: '已完成', tone: 'success' },
+    cancelled: { label: '已取消', tone: 'neutral' },
+  },
+  caseStatus: {
+    draft: { label: '草稿', tone: 'neutral' },
+    preparing: { label: '材料准备', tone: 'info' },
+    submitted: { label: '已递交', tone: 'primary' },
+    in_review: { label: '审查中', tone: 'warning' },
+    completed: { label: '已完成', tone: 'success' },
+    rejected: { label: '已驳回', tone: 'danger' },
+    withdrawn: { label: '已撤回', tone: 'neutral' },
+  },
+  caseType: {
+    trademark: { label: '商标', tone: 'primary' },
+    patent: { label: '专利', tone: 'info' },
+    copyright: { label: '版权', tone: 'success' },
+    other: { label: '其他', tone: 'neutral' },
+  },
+  paymentStatus: {
+    confirmed: { label: '已确认', tone: 'success' },
+    voided: { label: '已作废', tone: 'neutral' },
+  },
+  refundStatus: {
+    pending: { label: '待审批', tone: 'warning' },
+    approved: { label: '已批准', tone: 'info' },
+    paid: { label: '已退款', tone: 'success' },
+    rejected: { label: '已驳回', tone: 'danger' },
+  },
+  commonStatus: {
+    active: { label: '启用', tone: 'success' },
+    disabled: { label: '停用', tone: 'neutral' },
+  },
+};
+
+function badge(text, tone = 'neutral') {
+  return `<span class="badge badge-${tone}">${text}</span>`;
+}
+function statusBadge(map, value) {
+  const cfg = map[value] || { label: value, tone: 'neutral' };
+  return badge(cfg.label, cfg.tone);
+}
+function fmtMoney(n) {
+  return '¥' + Number(n).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtMoneyShort(n) {
+  return '¥' + Number(n).toLocaleString('zh-CN');
+}
+
+/* ===================== 示例数据 ===================== */
+const customers = [
+  { id: 1, no: 'KH-2026-0012', name: '星辰科技有限公司', type: '企业', level: 'vip', source: '客户转介绍', owner: '王磊', phone: '138 0000 2210', contact: '周明', lastFollow: '2026-12-24', status: 'active', industry: '软件与信息服务', address: '杭州市西湖区文三路 478 号', createdAt: '2026-03-12', remark: '重点维护客户，商标续展与软著登记需求稳定，2027 年度合同洽谈中。' },
+  { id: 2, no: 'KH-2026-0011', name: '杭州云帆网络科技有限公司', type: '企业', level: 'important', source: '官网', owner: '李娜', phone: '139 0000 5321', contact: '陈可', lastFollow: '2026-12-23', status: 'active', industry: '电子商务', address: '杭州市滨江区江南大道 588 号', createdAt: '2026-04-02', remark: '年度商标续展与马德里国际注册需求。' },
+  { id: 3, no: 'KH-2026-0009', name: '江苏恒瑞医疗器械有限公司', type: '企业', level: 'vip', source: '展会', owner: '王磊', phone: '0512-6688 1024', contact: '吴涛', lastFollow: '2026-12-22', status: 'active', industry: '医疗器械', address: '苏州市工业园区星湖街 218 号', createdAt: '2026-05-18', remark: '专利布局项目推进中，3 件发明专利已递交。' },
+  { id: 4, no: 'KH-2026-0008', name: '李敏', type: '个人', level: 'normal', source: '电话咨询', owner: '张伟', phone: '137 0000 8842', contact: '李敏', lastFollow: '2026-12-20', status: 'potential', industry: '—', address: '上海市徐汇区', createdAt: '2026-06-09', remark: '个人商标注册意向，等待报价确认。' },
+  { id: 5, no: 'KH-2026-0006', name: '上海拾光文化传媒有限公司', type: '企业', level: 'important', source: '官网', owner: '李娜', phone: '021-5566 7788', contact: '林晓', lastFollow: '2026-12-18', status: 'active', industry: '文化传媒', address: '上海市静安区南京西路 1266 号', createdAt: '2026-07-21', remark: '版权登记与商标组合保护，年度服务客户。' },
+  { id: 6, no: 'KH-2026-0005', name: '苏州智造精密机械有限公司', type: '企业', level: 'normal', source: '客户转介绍', owner: '张伟', phone: '0512-6677 8899', contact: '赵刚', lastFollow: '2026-12-12', status: 'active', industry: '装备制造', address: '苏州市吴中区', createdAt: '2026-08-30', remark: '发明专利与实用新型申请，复购潜力较高。' },
+  { id: 7, no: 'KH-2026-0003', name: '北京清源环保科技有限公司', type: '企业', level: 'normal', source: '展会', owner: '李娜', phone: '010-8888 1234', contact: '孙悦', lastFollow: '2026-11-28', status: 'inactive', industry: '环保科技', address: '北京市海淀区中关村东路 1 号', createdAt: '2026-09-15', remark: '客户暂停合作，退款处理中，保留后续跟进。' },
+];
+
+const contacts = [
+  { id: 1, customerId: 1, name: '周明', title: '知识产权负责人', phone: '138 0000 2210', email: 'zhouming@xingchen.example', primary: true },
+  { id: 2, customerId: 1, name: '刘婷', title: '法务专员', phone: '138 0000 2211', email: 'liuting@xingchen.example', primary: false },
+  { id: 3, customerId: 2, name: '陈可', title: '运营总监', phone: '139 0000 5321', email: 'chenke@yunfan.example', primary: true },
+  { id: 4, customerId: 3, name: '吴涛', title: '研发总监', phone: '0512-6688 1024', email: 'wutao@hengrui.example', primary: true },
+  { id: 5, customerId: 5, name: '林晓', title: '品牌经理', phone: '021-5566 7788', email: 'linxiao@shiguang.example', primary: true },
+  { id: 6, customerId: 6, name: '赵刚', title: '总经理', phone: '0512-6677 8899', email: 'zhaogang@zhizao.example', primary: true },
+];
+
+const followUps = [
+  { id: 1, customerId: 1, user: '王磊', type: '电话沟通', content: '确认 2027 年度商标续展需求，客户预计 1 月启动，合同待签署。', nextFollowAt: '2026-12-30', createdAt: '2026-12-24 10:20' },
+  { id: 2, customerId: 1, user: '王磊', type: '上门拜访', content: '提交软件著作权登记方案，客户认可报价区间。', nextFollowAt: '2026-12-18', createdAt: '2026-12-12 15:40' },
+  { id: 3, customerId: 2, user: '李娜', type: '微信沟通', content: '发送马德里国际注册资料清单，等待客户提供商标图样。', nextFollowAt: '2026-12-28', createdAt: '2026-12-23 14:05' },
+  { id: 4, customerId: 3, user: '王磊', type: '会议', content: '与研发团队确认 3 件发明专利技术交底书，已进入材料准备阶段。', nextFollowAt: '2027-01-05', createdAt: '2026-12-22 09:30' },
+  { id: 5, customerId: 5, user: '李娜', type: '电话沟通', content: '回访版权登记进度，客户对已完成 12 件表示满意。', nextFollowAt: '2026-12-27', createdAt: '2026-12-18 16:10' },
+];
+
+const leads = [
+  { id: 1, name: '宁波海川贸易有限公司', contact: '郑女士', phone: '136 0000 1122', source: '官网', status: 'new', owner: '—', createdAt: '2026-12-25 09:12', remark: '咨询商标注册第 35 类' },
+  { id: 2, name: '嘉兴禾木家居有限公司', contact: '胡先生', phone: '135 0000 3344', source: '电话咨询', status: 'assigned', owner: '张伟', createdAt: '2026-12-24 14:30', remark: '预约上门演示' },
+  { id: 3, name: '苏州云智科技有限公司', contact: '徐女士', phone: '137 0000 5566', source: '客户转介绍', status: 'following', owner: '李娜', createdAt: '2026-12-22 11:05', remark: '专利代理需求，已发送报价' },
+  { id: 4, name: '温州瑞丰鞋业有限公司', contact: '林先生', phone: '139 0000 7788', source: '展会', status: 'converted', owner: '王磊', createdAt: '2026-12-18 16:20', remark: '已转为客户' },
+  { id: 5, name: '南京景行教育咨询有限公司', contact: '钱女士', phone: '138 0000 9900', source: '官网', status: 'following', owner: '张伟', createdAt: '2026-12-16 10:00', remark: '版权登记咨询' },
+  { id: 6, name: '个人 · 周先生', contact: '周先生', phone: '133 0000 2468', source: '电话咨询', status: 'invalid', owner: '李娜', createdAt: '2026-12-10 09:40', remark: '需求不匹配，标记无效' },
+];
+
+const opportunities = [
+  { id: 1, name: '星辰科技 2027 年度商标续展', customerId: 1, amount: 68000, stage: '商务谈判', winRate: 80, owner: '王磊', expectedCloseAt: '2027-01-15' },
+  { id: 2, name: '恒瑞医疗专利布局项目', customerId: 3, amount: 156000, stage: '方案报价', winRate: 60, owner: '王磊', expectedCloseAt: '2027-01-31' },
+  { id: 3, name: '云帆网络商标国际注册', customerId: 2, amount: 42000, stage: '需求确认', winRate: 40, owner: '李娜', expectedCloseAt: '2027-02-20' },
+  { id: 4, name: '拾光传媒版权登记年度服务', customerId: 5, amount: 36000, stage: '初步接洽', winRate: 20, owner: '李娜', expectedCloseAt: '2027-03-10' },
+  { id: 5, name: '智造精密发明专利 3 件', customerId: 6, amount: 88000, stage: '赢单', winRate: 100, owner: '张伟', expectedCloseAt: '2026-12-20' },
+  { id: 6, name: '个人客户商标注册', customerId: 4, amount: 4800, stage: '输单', winRate: 0, owner: '张伟', expectedCloseAt: '2026-12-05' },
+];
+
+const contracts = [
+  { id: 1, no: 'HT-2026-0031', customerId: 1, name: '2027 年度商标续展服务合同', amount: 68000, status: 'pending', signDate: '—', expireDate: '2027-12-31', owner: '王磊', service: '商标续展' },
+  { id: 2, no: 'HT-2026-0028', customerId: 3, name: '专利布局代理服务合同', amount: 156000, status: 'signed', signDate: '2026-12-10', expireDate: '2027-12-09', owner: '王磊', service: '专利申请' },
+  { id: 3, no: 'HT-2026-0024', customerId: 2, name: '商标注册及国际注册服务合同', amount: 42000, status: 'draft', signDate: '—', expireDate: '2027-06-30', owner: '李娜', service: '商标注册' },
+  { id: 4, no: 'HT-2026-0019', customerId: 5, name: '版权登记年度服务合同', amount: 36000, status: 'signed', signDate: '2026-09-18', expireDate: '2027-09-17', owner: '李娜', service: '版权登记' },
+  { id: 5, no: 'HT-2026-0012', customerId: 6, name: '发明专利申请委托合同', amount: 88000, status: 'signed', signDate: '2026-08-25', expireDate: '2027-08-24', owner: '张伟', service: '专利申请' },
+  { id: 6, no: 'HT-2025-0044', customerId: 7, name: '环保设备专利代理合同', amount: 52000, status: 'expired', signDate: '2025-11-02', expireDate: '2026-11-01', owner: '李娜', service: '专利申请' },
+];
+
+const orders = [
+  { id: 1, no: 'DD-2026-0087', customerId: 1, service: '商标续展（8 件）', amount: 68000, paid: 30000, status: 'in_progress', owner: '王磊', createdAt: '2026-12-15', caseCount: 8 },
+  { id: 2, no: 'DD-2026-0082', customerId: 3, service: '发明专利申请（3 件）', amount: 156000, paid: 156000, status: 'in_progress', owner: '王磊', createdAt: '2026-12-08', caseCount: 3 },
+  { id: 3, no: 'DD-2026-0075', customerId: 2, service: '商标注册（6 件）', amount: 42000, paid: 0, status: 'pending', owner: '李娜', createdAt: '2026-11-30', caseCount: 6 },
+  { id: 4, no: 'DD-2026-0068', customerId: 5, service: '作品版权登记（12 件）', amount: 36000, paid: 36000, status: 'completed', owner: '李娜', createdAt: '2026-09-20', caseCount: 12 },
+  { id: 5, no: 'DD-2026-0061', customerId: 6, service: '发明专利（2 件）+ 实用新型（1 件）', amount: 88000, paid: 60000, status: 'completed', owner: '张伟', createdAt: '2026-08-26', caseCount: 3 },
+  { id: 6, no: 'DD-2026-0055', customerId: 7, service: '专利年费代缴', amount: 52000, paid: 52000, status: 'cancelled', owner: '李娜', createdAt: '2026-07-11', caseCount: 0 },
+];
+
+const cases = [
+  { id: 1, no: 'SB-2026-0182', title: '「星辰」第 9 类商标续展', type: 'trademark', customerId: 1, applicant: '星辰科技有限公司', status: 'in_review', handler: '王磊', orderNo: 'DD-2026-0087', nextDeadlineAt: '2026-12-29', updatedAt: '2026-12-24', events: [
+    { time: '2026-12-01 10:00', title: '提交续展申请', user: '王磊', desc: '已向商标局提交续展申请材料。' },
+    { time: '2026-12-18 14:20', title: '形式审查通过', user: '商标局', desc: '续展申请进入实质审查阶段。' },
+    { time: '2026-12-24 09:30', title: '补充使用证据', user: '王磊', desc: '按要求补充提交商标使用证据材料。' },
+  ]},
+  { id: 2, no: 'ZL-2026-0041', title: '一种智能输液监控装置发明专利', type: 'patent', customerId: 3, applicant: '江苏恒瑞医疗器械有限公司', status: 'preparing', handler: '王磊', orderNo: 'DD-2026-0082', nextDeadlineAt: '2026-12-31', updatedAt: '2026-12-23', events: [
+    { time: '2026-12-10 09:00', title: '接收技术交底书', user: '王磊', desc: '已接收客户提供的技术交底书及附图。' },
+    { time: '2026-12-23 16:00', title: '撰写申请文件', user: '王磊', desc: '权利要求书初稿已完成，待客户确认。' },
+  ]},
+  { id: 3, no: 'SB-2026-0175', title: '「云帆」第 35 类商标注册', type: 'trademark', customerId: 2, applicant: '杭州云帆网络科技有限公司', status: 'submitted', handler: '李娜', orderNo: 'DD-2026-0075', nextDeadlineAt: '2027-01-08', updatedAt: '2026-12-20', events: [
+    { time: '2026-12-05 11:20', title: '完成商标近似查询', user: '李娜', desc: '查询结果显示近似风险较低。' },
+    { time: '2026-12-20 15:40', title: '递交商标注册申请', user: '李娜', desc: '已提交注册申请，等待受理通知书。' },
+  ]},
+  { id: 4, no: 'BQ-2026-0033', title: '「拾光」系列作品版权登记', type: 'copyright', customerId: 5, applicant: '上海拾光文化传媒有限公司', status: 'completed', handler: '李娜', orderNo: 'DD-2026-0068', nextDeadlineAt: '—', updatedAt: '2026-11-30', events: [
+    { time: '2026-09-25 10:00', title: '提交版权登记申请', user: '李娜', desc: '提交 12 件作品登记申请。' },
+    { time: '2026-11-30 16:10', title: '登记完成', user: '版权中心', desc: '全部 12 件作品已取得登记证书。' },
+  ]},
+  { id: 5, no: 'ZL-2026-0036', title: '一种精密夹持装置实用新型专利', type: 'patent', customerId: 6, applicant: '苏州智造精密机械有限公司', status: 'in_review', handler: '张伟', orderNo: 'DD-2026-0061', nextDeadlineAt: '2027-01-12', updatedAt: '2026-12-19', events: [
+    { time: '2026-09-02 10:30', title: '递交专利申请', user: '张伟', desc: '向国家知识产权局提交申请。' },
+    { time: '2026-12-19 11:00', title: '收到审查意见通知书', user: '国家知识产权局', desc: '需在期限内答复审查意见。' },
+  ]},
+  { id: 6, no: 'ZL-2026-0029', title: '环保废气处理装置发明专利', type: 'patent', customerId: 7, applicant: '北京清源环保科技有限公司', status: 'rejected', handler: '李娜', orderNo: 'DD-2026-0055', nextDeadlineAt: '—', updatedAt: '2026-11-15', events: [
+    { time: '2026-07-18 09:40', title: '递交专利申请', user: '李娜', desc: '提交发明专利申请。' },
+    { time: '2026-11-15 14:00', title: '申请被驳回', user: '国家知识产权局', desc: '创造性不足，客户决定不再复审。' },
+  ]},
+];
+
+const payments = [
+  { id: 1, no: 'SK-2026-0121', customerId: 3, orderNo: 'DD-2026-0082', amount: 156000, method: '银行转账', status: 'confirmed', operator: '陈静', paidAt: '2026-12-09 14:20' },
+  { id: 2, no: 'SK-2026-0118', customerId: 5, orderNo: 'DD-2026-0068', amount: 36000, method: '银行转账', status: 'confirmed', operator: '陈静', paidAt: '2026-09-22 10:05' },
+  { id: 3, no: 'SK-2026-0112', customerId: 6, orderNo: 'DD-2026-0061', amount: 60000, method: '在线支付', status: 'confirmed', operator: '陈静', paidAt: '2026-08-28 16:42' },
+  { id: 4, no: 'SK-2026-0105', customerId: 1, orderNo: 'DD-2026-0087', amount: 30000, method: '银行转账', status: 'confirmed', operator: '陈静', paidAt: '2026-12-16 09:30' },
+  { id: 5, no: 'SK-2026-0099', customerId: 7, orderNo: 'DD-2026-0055', amount: 52000, method: '现金', status: 'voided', operator: '陈静', paidAt: '2026-07-15 11:00' },
+];
+
+const refunds = [
+  { id: 1, no: 'TK-2026-0012', customerId: 7, paymentNo: 'SK-2026-0099', amount: 52000, reason: '订单取消，退回全部款项', status: 'pending', applicant: '李娜', createdAt: '2026-12-23 15:10' },
+  { id: 2, no: 'TK-2026-0009', customerId: 4, paymentNo: 'SK-2026-0088', amount: 2400, reason: '部分服务未开展', status: 'approved', applicant: '张伟', createdAt: '2026-12-11 09:25' },
+  { id: 3, no: 'TK-2026-0004', customerId: 2, paymentNo: 'SK-2026-0061', amount: 12000, reason: '重复收款退回', status: 'paid', applicant: '李娜', createdAt: '2026-10-20 14:00' },
+];
+
+const users = [
+  { name: '系统管理员', email: 'admin@zhiflow.test', dept: '总部', roles: '超级管理员', scope: '全公司', status: 'active', lastLogin: '2026-12-26 09:12' },
+  { name: '王磊', email: 'wanglei@zhiflow.test', dept: '销售部', roles: '销售经理', scope: '本人及下属', status: 'active', lastLogin: '2026-12-26 08:40' },
+  { name: '李娜', email: 'lina@zhiflow.test', dept: '销售部', roles: '销售人员', scope: '所属部门', status: 'active', lastLogin: '2026-12-25 18:02' },
+  { name: '张伟', email: 'zhangwei@zhiflow.test', dept: '销售部', roles: '销售人员', scope: '仅本人', status: 'active', lastLogin: '2026-12-25 17:30' },
+  { name: '陈静', email: 'chenjing@zhiflow.test', dept: '财务部', roles: '财务人员', scope: '全公司', status: 'active', lastLogin: '2026-12-25 15:20' },
+  { name: '赵敏', email: 'zhaomin@zhiflow.test', dept: '案件部', roles: '案件经办人', scope: '仅本人', status: 'disabled', lastLogin: '2026-11-30 10:05' },
+];
+
+const departments = [
+  { name: '总部', code: 'HQ', leader: '系统管理员', users: 2, sort: 0, status: 'active', depth: 0 },
+  { name: '销售部', code: 'SALES', leader: '王磊', users: 3, sort: 10, status: 'active', depth: 1 },
+  { name: '案件部', code: 'CASES', leader: '—', users: 1, sort: 20, status: 'active', depth: 1 },
+  { name: '财务部', code: 'FINANCE', leader: '陈静', users: 1, sort: 30, status: 'active', depth: 1 },
+];
+
+const roles = [
+  { name: '超级管理员', count: 15, users: 1, desc: '全部功能与数据权限，系统预置不可删除', protected: true },
+  { name: '企业管理员', count: 15, users: 0, desc: '除系统预置角色删除外的全部管理权限', protected: true },
+  { name: '销售经理', count: 8, users: 1, desc: '客户、线索、商机、合同、订单的团队管理', protected: false },
+  { name: '销售人员', count: 6, users: 2, desc: '客户、线索、商机、跟进记录的日常维护', protected: false },
+  { name: '案件经办人', count: 4, users: 1, desc: '案件进度、期限与附件维护', protected: false },
+  { name: '财务人员', count: 5, users: 1, desc: '收款登记、退款审批与财务报表', protected: false },
+];
+
+const dictionaries = [
+  { name: '客户来源', code: 'customer_source', count: 5, remark: '客户来源渠道', status: 'active' },
+  { name: '客户等级', code: 'customer_level', count: 3, remark: '客户分级标准', status: 'active' },
+  { name: '案件类型', code: 'case_type', count: 4, remark: '商标 / 专利 / 版权 / 其他', status: 'active' },
+];
+
+const auditLogs = [
+  { time: '2026-12-26 09:12:05', user: '系统管理员', action: '登录', target: '—', ip: '127.0.0.1' },
+  { time: '2026-12-26 08:58:41', user: '王磊', action: '新增跟进记录', target: '客户 #1', ip: '192.168.1.24' },
+  { time: '2026-12-25 17:45:12', user: '李娜', action: '线索转客户', target: '线索 #4', ip: '192.168.1.31' },
+  { time: '2026-12-25 16:20:33', user: '陈静', action: '确认收款', target: '收款 #1', ip: '192.168.1.40' },
+  { time: '2026-12-25 11:02:18', user: '王磊', action: '编辑员工', target: '员工 #3', ip: '192.168.1.24' },
+  { time: '2026-12-24 15:36:50', user: '系统管理员', action: '编辑角色权限', target: '角色 #3', ip: '127.0.0.1' },
+];
+
+const todos = [
+  { title: '商标驳回复审答复期限', sub: '星辰科技 · SB-2026-0182', date: '2026-12-28', tone: 'danger' },
+  { title: '发明专利申请补正通知', sub: '恒瑞医疗 · ZL-2026-0041', date: '2026-12-31', tone: 'warning' },
+  { title: '合同待签署', sub: '云帆网络 · 商标注册及国际注册服务合同', date: '2027-01-05', tone: 'info' },
+  { title: '待审批退款', sub: '清源环保 · TK-2026-0012（¥52,000）', date: '2026-12-24', tone: 'warning' },
+  { title: '客户回访提醒', sub: '拾光传媒 · 上次跟进 2026-12-18', date: '2026-12-27', tone: 'neutral' },
+];
+
+/* ===================== 状态 ===================== */
+const state = {
+  loggedIn: false,
+  view: 'dashboard',
+  collapsed: false,
+  openGroups: { customers: true, fulfillment: true, finance: true, system: true },
+  customerId: null,
+  customerTab: 'basic',
+  drawer: null,
+  filters: {
+    customers: { kw: '', level: 'all', status: 'all', owner: 'all' },
+    leads: { kw: '', status: 'all', source: 'all' },
+    opportunities: { kw: '', stage: 'all', owner: 'all' },
+    contracts: { kw: '', status: 'all' },
+    orders: { kw: '', status: 'all' },
+    cases: { kw: '', type: 'all', status: 'all' },
+    payments: { kw: '', method: 'all', status: 'all' },
+    refunds: { kw: '', status: 'all' },
+    users: { kw: '', status: 'all' },
+    'audit-logs': { kw: '', action: 'all' },
+  },
+};
+
+const customerName = (id) => (customers.find((c) => c.id === id) || {}).name || '-';
+
+/* ===================== 通用渲染片段 ===================== */
+function table(headers, rows) {
+  return `<div class="table-wrap"><table class="table"><thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function pagination(total) {
+  return `<div class="pagination"><span>共 ${total} 条</span><div class="pager"><button class="btn btn-outline btn-sm" disabled>上一页</button><button class="btn btn-outline btn-sm active-page">1</button><button class="btn btn-outline btn-sm" disabled>下一页</button></div></div>`;
+}
+function toolbar(view, placeholder, selects, right = '') {
+  const f = state.filters[view];
+  return `<div class="card toolbar">
+    <input id="filter-${view}-kw" class="input" placeholder="${placeholder}" value="${f.kw || ''}" onkeydown="if(event.key==='Enter')applySearch('${view}')" />
+    ${selects.map((s) => `<select class="select" onchange="setFilter('${view}','${s.key}',this.value)">${s.options.map((o) => `<option value="${o.value}" ${f[s.key] === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}</select>`).join('')}
+    <button class="btn btn-outline" onclick="applySearch('${view}')">${icon('search')}查询</button>
+    <button class="btn btn-ghost" onclick="resetFilters('${view}')">重置</button>
+    ${right ? `<div style="margin-left:auto;display:flex;gap:8px">${right}</div>` : ''}
+  </div>`;
+}
+function selectOptions(pairs) {
+  return [{ value: 'all', label: '全部' }].concat(pairs.map(([value, label]) => ({ value, label })));
+}
+
+/* ===================== 工作台 ===================== */
+function renderDashboard() {
+  const kpis = [
+    { label: '客户总数', value: '128', sub: '本月新增 9 家', icon: 'building' },
+    { label: '本月新增线索', value: '24', sub: '待分配 3 条', icon: 'target' },
+    { label: '进行中商机', value: '18', sub: '预计金额 ¥386,000', icon: 'trend' },
+    { label: '待收款订单', value: '12', sub: '待收 ¥168,500', icon: 'wallet' },
+    { label: '办理中案件', value: '36', sub: '7 天内到期 5 件', icon: 'briefcase' },
+    { label: '本月收款', value: '¥96,400', sub: '较上月 +12.4%', icon: 'check' },
+  ];
+  const funnel = [
+    { label: '初步接洽', count: 32, width: 100 },
+    { label: '需求确认', count: 21, width: 72 },
+    { label: '方案报价', count: 14, width: 52 },
+    { label: '商务谈判', count: 8, width: 32 },
+    { label: '赢单', count: 5, width: 20 },
+  ];
+  const activities = [
+    { user: '王磊', text: '为「星辰科技」创建了跟进记录', time: '10 分钟前' },
+    { user: '李娜', text: '将线索「苏州云智科技」推进为跟进中', time: '1 小时前' },
+    { user: '陈静', text: '确认收款 SK-2026-0121（¥156,000）', time: '3 小时前' },
+    { user: '张伟', text: '将商机「智造精密发明专利 3 件」标记为赢单', time: '昨天 17:20' },
+    { user: '系统', text: '案件 SB-2026-0182 期限提醒：12-29 到期', time: '昨天 09:00' },
+  ];
+  return `
+    <div class="page-head">
+      <div>
+        <h1>工作台</h1>
+        <p class="page-desc">欢迎回来，王磊 · 今日待办 5 项，7 天内到期案件 5 件</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-outline" onclick="toast('原型演示：导出报表')">${icon('download')}导出报表</button>
+        <button class="btn" onclick="openCustomerForm()">${icon('plus')}新增客户</button>
+      </div>
+    </div>
+    <div class="kpi-grid">
+      ${kpis.map((k) => `<div class="card kpi"><div class="kpi-top"><span>${k.label}</span>${icon(k.icon)}</div><div class="kpi-value">${k.value}</div><div class="kpi-sub">${k.sub}</div></div>`).join('')}
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h2>待办与期限提醒</h2><span class="muted">近 7 天</span></div>
+        <div class="todo-list">
+          ${todos.map((t) => `<div class="todo-item"><span class="todo-dot dot-${t.tone}"></span><div class="todo-main"><div class="todo-title">${t.title}</div><div class="todo-sub">${t.sub}</div></div><div class="todo-date">${t.date}</div></div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>销售漏斗</h2><span class="muted">本季度</span></div>
+        <div style="padding:6px 0 10px">
+          ${funnel.map((f) => `<div class="funnel-row"><div class="funnel-label"><span>${f.label}</span><span class="muted">${f.count} 个</span></div><div class="progress"><div class="progress-bar" style="width:${f.width}%"></div></div></div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="grid-2 equal">
+      <div class="card">
+        <div class="card-head"><h2>最近动态</h2><button class="btn btn-ghost btn-sm" onclick="go('audit-logs')">查看全部</button></div>
+        <div class="activity-list">
+          ${activities.map((a) => `<div class="activity"><span><strong>${a.user}</strong> ${a.text}</span><span class="activity-time">${a.time}</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>快捷入口</h2></div>
+        <div class="shortcut-grid">
+          <button class="shortcut" onclick="openCustomerForm()">${icon('plus')}新增客户</button>
+          <button class="shortcut" onclick="openLeadForm()">${icon('plus')}新增线索</button>
+          <button class="shortcut" onclick="openOpportunityForm()">${icon('plus')}新增商机</button>
+          <button class="shortcut" onclick="openPaymentForm()">${icon('wallet')}登记收款</button>
+          <button class="shortcut" onclick="go('cases')">${icon('briefcase')}查看案件</button>
+          <button class="shortcut" onclick="go('audit-logs')">${icon('clock')}操作日志</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ===================== 客户管理 ===================== */
+function renderCustomers() {
+  const f = state.filters.customers;
+  const list = customers.filter((c) => {
+    if (f.kw && !(c.name.includes(f.kw) || c.no.includes(f.kw) || c.phone.includes(f.kw))) return false;
+    if (f.level !== 'all' && c.level !== f.level) return false;
+    if (f.status !== 'all' && c.status !== f.status) return false;
+    if (f.owner !== 'all' && c.owner !== f.owner) return false;
+    return true;
+  });
+  const rows = list.map((c) => [
+    `<div class="cell-main">${c.name}</div><div class="cell-sub">${c.no} · ${c.type} · ${c.industry}</div>`,
+    statusBadge(TONE.level, c.level),
+    c.source,
+    c.owner,
+    `<div class="cell-main">${c.contact}</div><div class="cell-sub">${c.phone}</div>`,
+    c.lastFollow,
+    statusBadge(TONE.customerStatus, c.status),
+    `<div class="actions"><button class="btn btn-ghost btn-sm" onclick="viewCustomer(${c.id})">查看</button><button class="btn btn-ghost btn-sm" onclick="toast('原型演示：为「${c.name}」新增跟进')">跟进</button></div>`,
+  ]);
+  return `
+    <div class="page-head">
+      <div><h1>客户管理</h1><p class="page-desc">统一管理企业客户与个人客户，支持按负责人、等级、来源筛选</p></div>
+      <div class="page-actions"><button class="btn btn-outline" onclick="toast('原型演示：导出客户列表')">${icon('download')}导出</button><button class="btn" onclick="openCustomerForm()">${icon('plus')}新增客户</button></div>
+    </div>
+    ${toolbar('customers', '搜索客户名称 / 编号 / 电话', [
+      { key: 'level', options: selectOptions([['vip', 'VIP'], ['important', '重点'], ['normal', '普通']]) },
+      { key: 'status', options: selectOptions([['active', '合作中'], ['potential', '潜在客户'], ['inactive', '已停用']]) },
+      { key: 'owner', options: selectOptions([['王磊', '王磊'], ['李娜', '李娜'], ['张伟', '张伟']]) },
+    ])}
+    ${list.length ? table(['客户名称', '等级', '来源', '负责人', '联系人 / 电话', '最近跟进', '状态', '操作'], rows) : `<div class="card empty">暂无符合条件的客户</div>`}
+    ${pagination(list.length)}
+  `;
+}
+
+function renderCustomerDetail() {
+  const c = customers.find((x) => x.id === state.customerId);
+  if (!c) return renderCustomers();
+  const tab = state.customerTab;
+  const cContacts = contacts.filter((x) => x.customerId === c.id);
+  const cFollowUps = followUps.filter((x) => x.customerId === c.id);
+  const cOpps = opportunities.filter((x) => x.customerId === c.id);
+  const cContracts = contracts.filter((x) => x.customerId === c.id);
+  const cCases = cases.filter((x) => x.customerId === c.id);
+  const tabs = [
+    ['basic', '基本信息'],
+    ['contacts', `联系人（${cContacts.length}）`],
+    ['followups', `跟进记录（${cFollowUps.length}）`],
+    ['opportunities', `商机（${cOpps.length}）`],
+    ['contracts', `合同（${cContracts.length}）`],
+    ['cases', `案件（${cCases.length}）`],
+  ];
+  let body = '';
+  if (tab === 'basic') {
+    body = `<div class="info-grid">
+      <div class="info-item"><div class="k">客户编号</div><div class="v">${c.no}</div></div>
+      <div class="info-item"><div class="k">客户类型</div><div class="v">${c.type}</div></div>
+      <div class="info-item"><div class="k">所属行业</div><div class="v">${c.industry}</div></div>
+      <div class="info-item"><div class="k">客户来源</div><div class="v">${c.source}</div></div>
+      <div class="info-item"><div class="k">客户等级</div><div class="v">${statusBadge(TONE.level, c.level)}</div></div>
+      <div class="info-item"><div class="k">负责人</div><div class="v">${c.owner}</div></div>
+      <div class="info-item"><div class="k">主要联系人</div><div class="v">${c.contact} · ${c.phone}</div></div>
+      <div class="info-item"><div class="k">联系地址</div><div class="v">${c.address}</div></div>
+      <div class="info-item"><div class="k">创建时间</div><div class="v">${c.createdAt}</div></div>
+      <div class="info-item"><div class="k">最近跟进</div><div class="v">${c.lastFollow}</div></div>
+    </div>
+    <div class="remark-box"><div class="muted">备注</div><div class="v">${c.remark}</div></div>`;
+  } else if (tab === 'contacts') {
+    body = cContacts.length
+      ? table(['姓名', '职务', '手机', '邮箱', '标记', '操作'], cContacts.map((x) => [
+          `<span class="cell-main">${x.name}</span>`, x.title, x.phone, x.email,
+          x.primary ? badge('主要联系人', 'primary') : badge('普通', 'neutral'),
+          `<button class="btn btn-ghost btn-sm" onclick="toast('原型演示：编辑联系人')">编辑</button>`,
+        ]))
+      : `<div class="empty">暂无联系人</div>`;
+  } else if (tab === 'followups') {
+    body = cFollowUps.length
+      ? `<div class="timeline">${cFollowUps.map((x) => `<div class="tl-item"><span class="tl-dot"></span><div class="tl-head">${badge(x.type, 'info')}<span>${x.user}</span><span class="tl-time">${x.createdAt}</span></div><div class="tl-desc">${x.content}</div>${x.nextFollowAt ? `<div class="muted" style="margin-top:4px">下次跟进：${x.nextFollowAt}</div>` : ''}</div>`).join('')}</div>`
+      : `<div class="empty">暂无跟进记录</div>`;
+  } else if (tab === 'opportunities') {
+    body = cOpps.length
+      ? table(['商机名称', '阶段', '预计金额', '赢率', '负责人', '预计成交'], cOpps.map((x) => [
+          `<span class="cell-main">${x.name}</span>`,
+          badge(x.stage, TONE.oppStage[x.stage] ? TONE.oppStage[x.stage].tone : 'neutral'),
+          fmtMoney(x.amount), `${x.winRate}%`, x.owner, x.expectedCloseAt,
+        ]))
+      : `<div class="empty">暂无商机</div>`;
+  } else if (tab === 'contracts') {
+    body = cContracts.length
+      ? table(['合同编号', '合同名称', '金额', '状态', '到期日'], cContracts.map((x) => [
+          x.no, x.name, fmtMoney(x.amount), statusBadge(TONE.contractStatus, x.status), x.expireDate,
+        ]))
+      : `<div class="empty">暂无合同</div>`;
+  } else if (tab === 'cases') {
+    body = cCases.length
+      ? table(['案号', '案件名称', '类型', '状态', '经办人', '下一期限'], cCases.map((x) => [
+          x.no, x.title, statusBadge(TONE.caseType, x.type), statusBadge(TONE.caseStatus, x.status), x.handler, x.nextDeadlineAt,
+        ]))
+      : `<div class="empty">暂无案件</div>`;
+  }
+  return `
+    <div class="detail-head"><button class="btn btn-ghost btn-sm" onclick="go('customers')">${icon('back')}返回客户列表</button></div>
+    <div class="card detail-card">
+      <div class="detail-top">
+        <div>
+          <div class="detail-title">${c.name} ${statusBadge(TONE.customerStatus, c.status)} ${statusBadge(TONE.level, c.level)}</div>
+          <div class="muted" style="margin-top:4px">${c.no} · ${c.type} · 负责人 ${c.owner} · 创建于 ${c.createdAt}</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-outline" onclick="toast('原型演示：编辑客户')">编辑</button>
+          <button class="btn" onclick="toast('原型演示：新增跟进记录')">${icon('plus')}新增跟进</button>
+        </div>
+      </div>
+      <div class="tabs">${tabs.map(([k, label]) => `<button class="tab ${tab === k ? 'active' : ''}" onclick="setCustomerTab('${k}')">${label}</button>`).join('')}</div>
+      <div class="tab-body">${body}</div>
+    </div>
+  `;
+}
+
+/* ===================== 线索 / 商机 ===================== */
+function renderLeads() {
+  const f = state.filters.leads;
+  const list = leads.filter((l) => {
+    if (f.kw && !(l.name.includes(f.kw) || l.contact.includes(f.kw) || l.phone.includes(f.kw))) return false;
+    if (f.status !== 'all' && l.status !== f.status) return false;
+    if (f.source !== 'all' && l.source !== f.source) return false;
+    return true;
+  });
+  const rows = list.map((l) => [
+    `<div class="cell-main">${l.name}</div><div class="cell-sub">${l.contact} · ${l.phone} · ${l.remark}</div>`,
+    l.source,
+    statusBadge(TONE.leadStatus, l.status),
+    l.owner,
+    l.createdAt,
+    `<div class="actions">${l.status === 'new' ? `<button class="btn btn-ghost btn-sm" onclick="toast('原型演示：分配线索给销售')">分配</button>` : ''}${l.status === 'assigned' || l.status === 'following' ? `<button class="btn btn-ghost btn-sm" onclick="toast('原型演示：线索转为客户')">转客户</button>` : ''}<button class="btn btn-ghost btn-sm" onclick="toast('原型演示：查看线索详情')">查看</button></div>`,
+  ]);
+  return `
+    <div class="page-head">
+      <div><h1>线索管理</h1><p class="page-desc">统一收集各渠道线索，支持分配、跟进与转客户</p></div>
+      <div class="page-actions"><button class="btn" onclick="openLeadForm()">${icon('plus')}新增线索</button></div>
+    </div>
+    ${toolbar('leads', '搜索线索名称 / 联系人 / 电话', [
+      { key: 'status', options: selectOptions([['new', '待分配'], ['assigned', '已分配'], ['following', '跟进中'], ['converted', '已转化'], ['invalid', '无效']]) },
+      { key: 'source', options: selectOptions([['官网', '官网'], ['电话咨询', '电话咨询'], ['客户转介绍', '客户转介绍'], ['展会', '展会']]) },
+    ])}
+    ${list.length ? table(['线索名称 / 联系人', '来源', '状态', '负责人', '创建时间', '操作'], rows) : `<div class="card empty">暂无线索</div>`}
+    ${pagination(list.length)}
+  `;
+}
+
+function renderOpportunities() {
+  const f = state.filters.opportunities;
+  const list = opportunities.filter((o) => {
+    if (f.kw && !o.name.includes(f.kw)) return false;
+    if (f.stage !== 'all' && o.stage !== f.stage) return false;
+    if (f.owner !== 'all' && o.owner !== f.owner) return false;
+    return true;
+  });
+  const stages = ['初步接洽', '需求确认', '方案报价', '商务谈判', '赢单', '输单'];
+  const rows = list.map((o) => [
+    `<div class="cell-main">${o.name}</div><div class="cell-sub">${customerName(o.customerId)}</div>`,
+    badge(o.stage, TONE.oppStage[o.stage] ? TONE.oppStage[o.stage].tone : 'neutral'),
+    fmtMoney(o.amount),
+    `<div style="display:flex;align-items:center;gap:8px;min-width:110px"><div class="progress" style="flex:1"><div class="progress-bar" style="width:${o.winRate}%"></div></div><span class="muted">${o.winRate}%</span></div>`,
+    o.owner,
+    o.expectedCloseAt,
+    `<div class="actions"><button class="btn btn-ghost btn-sm" onclick="toast('原型演示：推进商机阶段')">推进阶段</button><button class="btn btn-ghost btn-sm" onclick="toast('原型演示：查看商机详情')">查看</button></div>`,
+  ]);
+  return `
+    <div class="page-head">
+      <div><h1>商机管理</h1><p class="page-desc">跟踪销售机会阶段、预计金额与成交概率</p></div>
+      <div class="page-actions"><button class="btn" onclick="openOpportunityForm()">${icon('plus')}新增商机</button></div>
+    </div>
+    ${toolbar('opportunities', '搜索商机名称', [
+      { key: 'stage', options: selectOptions(stages.map((s) => [s, s])) },
+      { key: 'owner', options: selectOptions([['王磊', '王磊'], ['李娜', '李娜'], ['张伟', '张伟']]) },
+    ])}
+    ${list.length ? table(['商机名称 / 客户', '阶段', '预计金额', '赢率', '负责人', '预计成交', '操作'], rows) : `<div class="card empty">暂无商机</div>`}
+    ${pagination(list.length)}
+  `;
+}
+
+/* ===================== 合同 / 订单 / 案件 ===================== */
+function renderContracts() {
+  const f = state.filters.contracts;
+  const list = contracts.filter((c) => {
+    if (f.kw && !(c.no.includes(f.kw) || c.name.includes(f.kw))) return false;
+    if (f.status !== 'all' && c.status !== f.status) return false;
+    return true;
+  });
+  const rows = list.map((c) => [
+    `<div class="cell-main">${c.no}</div><div class="cell-sub">${c.name}</div>`,
+    customerName(c.customerId),
+    c.service,
+    fmtMoney(c.amount),
+    statusBadge(TONE.contractStatus, c.status),
+    c.signDate,
+    c.expireDate,
+    c.owner,
+    `<div class="actions"><button class="btn btn-ghost btn-sm" onclick="toast('原型演示：查看合同详情')">查看</button><button class="btn btn-ghost btn-sm" onclick="toast('原型演示：下载合同附件')">附件</button></div>`,
+  ]);
+  return `
+    <div class="page-head">
+      <div><h1>合同管理</h1><p class="page-desc">管理服务合同、签署状态与到期时间</p></div>
+      <div class="page-actions"><button class="btn" onclick="openContractForm()">${icon('plus')}新增合同</button></div>
+    </div>
+    ${toolbar('contracts', '搜索合同编号 / 名称', [
+      { key: 'status', options: selectOptions([['draft', '草稿'], ['pending', '待签署'], ['signed', '已签署'], ['expired', '已到期']]) },
+    ])}
+    ${list.length ? table(['合同编号 / 名称', '客户', '服务项目', '金额', '状态', '签署日期', '到期日', '负责人', '操作'], rows) : `<div class="card empty">暂无合同</div>`}
+    ${pagination(list.length)}
+  `;
+}
+
+function renderOrders() {
+  const f = state.filters.orders;
+  const list = orders.filter((o) => {
+    if (f.kw && !(o.no.includes(f.kw) || o.service.includes(f.kw))) return false;
+    if (f.status !== 'all' && o.status !== f.status) return false;
+    return true;
+  });
+  const rows = list.map((o) => [
+    `<div class="cell-main">${o.no}</div><div class="cell-sub">${o.createdAt}</div>`,
+    customerName(o.customerId),
+    o.service,
+    `<div class="cell-main">${fmtMoney(o.amount)}</div><div class="cell-sub">已收 ${fmtMoneyShort(o.paid)}</div>`,
+    statusBadge(TONE.orderStatus, o.status),
+    o.caseCount > 0 ? `${o.caseCount} 件` : '—',
+    o.owner,
+    `<div class="actions"><button class="btn btn-ghost btn-sm" onclick="toast('原型演示：查看订单详情')">查看</button>${o.caseCount > 0 ? `<button class="btn btn-ghost btn-sm" onclick="toast('原型演示：查看关联案件')">案件</button>` : ''}</div>`,
+  ]);
+  return `
+    <div class="page-head">
+      <div><h1>订单管理</h1><p class="page-desc">管理服务订单、收款进度与关联办理案件</p></div>
+      <div class="page-actions"><button class="btn" onclick="openOrderForm()">${icon('plus')}新增订单</button></div>
+    </div>
+    ${toolbar('orders', '搜索订单号 / 服务内容', [
+      { key: 'status', options: selectOptions([['pending', '待处理'], ['in_progress', '办理中'], ['completed', '已完成'], ['cancelled', '已取消']]) },
+    ])}
+    ${list.length ? table(['订单号 / 创建时间', '客户', '服务内容', '金额 / 已收', '状态', '关联案件', '经办人', '操作'], rows) : `<div class="card empty">暂无订单</div>`}
+    ${pagination(list.length)}
+  `;
+}
+
+function renderCases() {
+  const f = state.filters.cases;
+  const list = cases.filter((c) => {
+    if (f.kw && !(c.no.includes(f.kw) || c.title.includes(f.kw) || c.applicant.includes(f.kw))) return false;
+    if (f.type !== 'all' && c.type !== f.type) return false;
+    if (f.status !== 'all' && c.status !== f.status) return false;
+    return true;
+  });
+  const rows = list.map((c) => [
+    `<div class="cell-main">${c.title}</div><div class="cell-sub">${c.no} · 订单 ${c.orderNo}</div>`,
+    statusBadge(TONE.caseType, c.type),
+    customerName(c.customerId),
+    c.applicant,
+    statusBadge(TONE.caseStatus, c.status),
+    c.handler,
+    c.nextDeadlineAt === '—' ? '<span class="muted">—</span>' : `<span style="${c.nextDeadlineAt <= '2026-12-31' ? 'color:#b91c1c;font-weight:500' : ''}">${c.nextDeadlineAt}</span>`,
+    `<div class="actions"><button class="btn btn-ghost btn-sm" onclick="openCaseDrawer(${c.id})">查看</button><button class="btn btn-ghost btn-sm" onclick="toast('原型演示：更新案件进度')">更新进度</button></div>`,
+  ]);
+  return `
+    <div class="page-head">
+      <div><h1>案件管理</h1><p class="page-desc">商标、专利、版权案件进度与期限管理（客户与申请主体分离维护）</p></div>
+      <div class="page-actions"><button class="btn" onclick="openCaseForm()">${icon('plus')}新增案件</button></div>
+    </div>
+    ${toolbar('cases', '搜索案号 / 案件名称 / 申请主体', [
+      { key: 'type', options: selectOptions([['trademark', '商标'], ['patent', '专利'], ['copyright', '版权']]) },
+      { key: 'status', options: selectOptions([['preparing', '材料准备'], ['submitted', '已递交'], ['in_review', '审查中'], ['completed', '已完成'], ['rejected', '已驳回']]) },
+    ])}
+    ${list.length ? table(['案件名称 / 案号', '类型', '客户', '申请主体', '状态', '经办人', '下一期限', '操作'], rows) : `<div class="card empty">暂无案件</div>`}
+    ${pagination(list.length)}
+  `;
+}
+
+/* ===================== 财务 ===================== */
+function renderPayments() {
+  const f = state.filters.payments;
+  const list = payments.filter((p) => {
+    if (f.kw && !(p.no.includes(f.kw) || p.orderNo.includes(f.kw) || customerName(p.customerId).includes(f.kw))) return false;
+    if (f.method !== 'all' && p.method !== f.method) return false;
+    if (f.status !== 'all' && p.status !== f.status) return false;
+    return true;
+  });
+  const rows = list.map((p) => [
+    p.no,
+    customerName(p.customerId),
+    p.orderNo,
+    fmtMoney(p.amount),
+    p.method,
+    statusBadge(TONE.paymentStatus, p.status),
+    p.operator,
+    p.paidAt,
+    `<div class="actions"><button class="btn btn-ghost btn-sm" onclick="toast('原型演示：查看收款详情')">查看</button></div>`,
+  ]);
+  return `
+    <div class="page-head">
+      <div><h1>收款记录</h1><p class="page-desc">登记并核对客户收款，金额由后端计算与校验</p></div>
+      <div class="page-actions"><button class="btn" onclick="openPaymentForm()">${icon('plus')}登记收款</button></div>
+    </div>
+    <div class="kpi-grid">
+      <div class="card kpi"><div class="kpi-top"><span>累计收款</span>${icon('wallet')}</div><div class="kpi-value">¥342,000</div><div class="kpi-sub">全部有效收款</div></div>
+      <div class="card kpi"><div class="kpi-top"><span>本月收款</span>${icon('trend')}</div><div class="kpi-value">¥96,400</div><div class="kpi-sub">较上月 +12.4%</div></div>
+      <div class="card kpi"><div class="kpi-top"><span>待收款金额</span>${icon('clock')}</div><div class="kpi-value">¥168,500</div><div class="kpi-sub">涉及 12 个订单</div></div>
+    </div>
+    ${toolbar('payments', '搜索收款单号 / 订单号 / 客户', [
+      { key: 'method', options: selectOptions([['银行转账', '银行转账'], ['在线支付', '在线支付'], ['现金', '现金']]) },
+      { key: 'status', options: selectOptions([['confirmed', '已确认'], ['voided', '已作废']]) },
+    ])}
+    ${list.length ? table(['收款单号', '客户', '关联订单', '金额', '支付方式', '状态', '经办人', '收款时间', '操作'], rows) : `<div class="card empty">暂无收款记录</div>`}
+    ${pagination(list.length)}
+  `;
+}
+
+function renderRefunds() {
+  const f = state.filters.refunds;
+  const list = refunds.filter((r) => {
+    if (f.kw && !(r.no.includes(f.kw) || customerName(r.customerId).includes(f.kw))) return false;
+    if (f.status !== 'all' && r.status !== f.status) return false;
+    return true;
+  });
+  const rows = list.map((r) => [
+    r.no,
+    customerName(r.customerId),
+    r.paymentNo,
+    fmtMoney(r.amount),
+    r.reason,
+    statusBadge(TONE.refundStatus, r.status),
+    r.applicant,
+    r.createdAt,
+    `<div class="actions">${r.status === 'pending' ? `<button class="btn btn-ghost btn-sm" onclick="toast('原型演示：退款审批通过')">审批</button>` : ''}<button class="btn btn-ghost btn-sm" onclick="toast('原型演示：查看退款详情')">查看</button></div>`,
+  ]);
+  return `
+    <div class="page-head">
+      <div><h1>退款管理</h1><p class="page-desc">退款审批与实际退款状态分离，退款总额不得超过原收款可退余额</p></div>
+      <div class="page-actions"><button class="btn" onclick="openRefundForm()">${icon('plus')}发起退款</button></div>
+    </div>
+    ${toolbar('refunds', '搜索退款单号 / 客户', [
+      { key: 'status', options: selectOptions([['pending', '待审批'], ['approved', '已批准'], ['paid', '已退款'], ['rejected', '已驳回']]) },
+    ])}
+    ${list.length ? table(['退款单号', '客户', '原收款单', '退款金额', '退款原因', '状态', '申请人', '申请时间', '操作'], rows) : `<div class="card empty">暂无退款记录</div>`}
+    ${pagination(list.length)}
+  `;
+}
+
+/* ===================== 系统设置（Phase 1 已实现，原型中简化展示） ===================== */
+function renderUsers() {
+  const f = state.filters.users;
+  const list = users.filter((u) => {
+    if (f.kw && !(u.name.includes(f.kw) || u.email.includes(f.kw))) return false;
+    if (f.status !== 'all' && u.status !== f.status) return false;
+    return true;
+  });
+  const rows = list.map((u) => [
+    `<div class="cell-main">${u.name}</div><div class="cell-sub">${u.email}</div>`,
+    u.dept,
+    badge(u.roles, 'primary'),
+    u.scope,
+    statusBadge(TONE.commonStatus, u.status),
+    u.lastLogin,
+    `<div class="actions"><button class="btn btn-ghost btn-sm" onclick="toast('原型演示：编辑员工')">编辑</button><button class="btn btn-ghost btn-sm" onclick="toast('原型演示：启用/停用员工')">${u.status === 'active' ? '停用' : '启用'}</button></div>`,
+  ]);
+  return `
+    <div class="page-head">
+      <div><h1>员工管理</h1><p class="page-desc">维护员工账号、部门归属、角色与数据范围（Phase 1 已实现）</p></div>
+      <div class="page-actions"><button class="btn" onclick="toast('原型演示：新增员工')">${icon('plus')}新增员工</button></div>
+    </div>
+    ${toolbar('users', '搜索姓名 / 邮箱', [
+      { key: 'status', options: selectOptions([['active', '启用'], ['disabled', '停用']]) },
+    ])}
+    ${table(['姓名 / 邮箱', '部门', '角色', '数据范围', '状态', '最近登录', '操作'], rows)}
+    ${pagination(list.length)}
+  `;
+}
+
+function renderDepartments() {
+  const rows = departments.map((d) => [
+    `<span class="cell-main" style="padding-left:${d.depth * 20}px">${d.depth > 0 ? '└ ' : ''}${d.name}</span>`,
+    d.code,
+    d.leader,
+    `${d.users} 人`,
+    d.sort,
+    statusBadge(TONE.commonStatus, d.status),
+    `<button class="btn btn-ghost btn-sm" onclick="toast('原型演示：编辑部门')">编辑</button>`,
+  ]);
+  return `
+    <div class="page-head">
+      <div><h1>部门管理</h1><p class="page-desc">维护组织架构、部门负责人与层级（Phase 1 已实现）</p></div>
+      <div class="page-actions"><button class="btn" onclick="toast('原型演示：新增部门')">${icon('plus')}新增部门</button></div>
+    </div>
+    ${table(['部门名称', '编码', '负责人', '人数', '排序', '状态', '操作'], rows)}
+  `;
+}
+
+function renderRoles() {
+  const rows = roles.map((r) => [
+    `<div class="cell-main">${r.name}</div><div class="cell-sub">${r.desc}</div>`,
+    `${r.count} 项`,
+    `${r.users} 人`,
+    r.protected ? badge('系统预置', 'warning') : badge('自定义', 'neutral'),
+    `<div class="actions"><button class="btn btn-ghost btn-sm" onclick="toast('原型演示：编辑角色权限')">编辑权限</button>${r.protected ? '' : `<button class="btn btn-ghost btn-sm" style="color:#b91c1c" onclick="toast('原型演示：删除角色')">删除</button>`}</div>`,
+  ]);
+  return `
+    <div class="page-head">
+      <div><h1>角色权限</h1><p class="page-desc">角色是权限集合，功能权限与数据范围共同决定可见内容（Phase 1 已实现）</p></div>
+      <div class="page-actions"><button class="btn" onclick="toast('原型演示：新增角色')">${icon('plus')}新增角色</button></div>
+    </div>
+    ${table(['角色名称 / 说明', '权限数量', '员工数', '类型', '操作'], rows)}
+  `;
+}
+
+function renderDictionaries() {
+  const rows = dictionaries.map((d) => [
+    `<div class="cell-main">${d.name}</div>`,
+    `<code style="font-size:12px;background:var(--muted);padding:1px 6px;border-radius:4px">${d.code}</code>`,
+    `${d.count} 项`,
+    d.remark,
+    statusBadge(TONE.commonStatus, d.status),
+    `<div class="actions"><button class="btn btn-ghost btn-sm" onclick="toast('原型演示：管理字典项')">管理字典项</button><button class="btn btn-ghost btn-sm" onclick="toast('原型演示：编辑字典')">编辑</button></div>`,
+  ]);
+  return `
+    <div class="page-head">
+      <div><h1>字典管理</h1><p class="page-desc">维护系统下拉选项等基础数据（Phase 1 已实现）</p></div>
+      <div class="page-actions"><button class="btn" onclick="toast('原型演示：新增字典')">${icon('plus')}新增字典</button></div>
+    </div>
+    ${table(['字典名称', '字典编码', '字典项', '备注', '状态', '操作'], rows)}
+  `;
+}
+
+function renderAuditLogs() {
+  const f = state.filters['audit-logs'];
+  const list = auditLogs.filter((l) => {
+    if (f.kw && !(l.action.includes(f.kw) || l.user.includes(f.kw))) return false;
+    if (f.action !== 'all' && l.action !== f.action) return false;
+    return true;
+  });
+  const rows = list.map((l) => [l.time, l.user, badge(l.action, 'info'), l.target, l.ip]);
+  return `
+    <div class="page-head">
+      <div><h1>操作日志</h1><p class="page-desc">关键操作留痕，用于审计与追溯（Phase 1 已实现）</p></div>
+    </div>
+    ${toolbar('audit-logs', '搜索动作 / 操作人', [
+      { key: 'action', options: selectOptions([['登录', '登录'], ['新增跟进记录', '新增跟进记录'], ['线索转客户', '线索转客户'], ['确认收款', '确认收款'], ['编辑员工', '编辑员工'], ['编辑角色权限', '编辑角色权限']]) },
+    ])}
+    ${list.length ? table(['操作时间', '操作人', '动作', '操作对象', 'IP 地址'], rows) : `<div class="card empty">暂无操作日志</div>`}
+    ${pagination(list.length)}
+  `;
+}
+
+const VIEWS = {
+  dashboard: renderDashboard,
+  customers: renderCustomers,
+  'customer-detail': renderCustomerDetail,
+  leads: renderLeads,
+  opportunities: renderOpportunities,
+  contracts: renderContracts,
+  orders: renderOrders,
+  cases: renderCases,
+  payments: renderPayments,
+  refunds: renderRefunds,
+  users: renderUsers,
+  departments: renderDepartments,
+  roles: renderRoles,
+  dictionaries: renderDictionaries,
+  'audit-logs': renderAuditLogs,
+};
+
+/* ===================== 导航与交互 ===================== */
+function isChildActive(viewKey) {
+  if (state.view === 'customer-detail') return viewKey === 'customers';
+  return state.view === viewKey;
+}
+
+function renderSidebar() {
+  const el = document.getElementById('sidebar');
+  el.className = 'sidebar' + (state.collapsed ? ' collapsed' : '');
+  const nav = MENU.map((group) => {
+    if (!group.children) {
+      return `<button class="nav-item ${state.view === group.view ? 'active' : ''}" onclick="go('${group.view}')" title="${group.label}">${icon(group.icon)}<span class="nav-label">${group.label}</span></button>`;
+    }
+    const open = state.openGroups[group.key] !== false;
+    const groupActive = group.children.some((c) => isChildActive(c.view));
+    return `<div class="nav-group">
+      <button class="nav-item ${groupActive ? 'group-active' : ''}" onclick="toggleGroup('${group.key}')" title="${group.label}">
+        ${icon(group.icon)}<span class="nav-label">${group.label}</span><span class="chevron ${open ? 'open' : ''}">${icon('chevron')}</span>
+      </button>
+      <div class="nav-children ${open ? '' : 'hidden'}">
+        ${group.children.map((c) => `<button class="nav-item nav-child ${isChildActive(c.view) ? 'active' : ''}" onclick="go('${c.view}')" title="${c.label}"><span class="nav-label">${c.label}</span></button>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="brand">
+      <div class="logo">知</div>
+      <div class="brand-text"><div class="brand-name">知枢 ZhiFlow</div><div class="brand-sub">IP CRM 管理端</div></div>
+    </div>
+    <nav class="nav">${nav}</nav>
+    <div class="sidebar-foot">原型演示 · v0.1 · 示例数据</div>
+  `;
+}
+
+function getBreadcrumb() {
+  for (const group of MENU) {
+    if (!group.children && group.view === state.view) return [group.label];
+    if (group.children) {
+      const child = group.children.find((c) => c.view === state.view);
+      if (child) return [group.label, child.label];
+      if (state.view === 'customer-detail' && group.key === 'customers') return [group.label, '客户管理', '客户详情'];
+    }
+  }
+  return ['工作台'];
+}
+
+function renderBreadcrumb() {
+  const parts = getBreadcrumb();
+  document.getElementById('breadcrumb').innerHTML = parts
+    .map((p, i) => (i === parts.length - 1 ? `<span class="current">${p}</span>` : `<span>${p}</span><span style="color:#d4d4d4">/</span>`))
+    .join('');
+}
+
+function render() {
+  renderSidebar();
+  renderBreadcrumb();
+  document.getElementById('content').innerHTML = (VIEWS[state.view] || renderDashboard)();
+  window.scrollTo(0, 0);
+}
+
+function go(view) {
+  state.view = view;
+  if (view !== 'customer-detail') state.customerId = null;
+  render();
+}
+
+function toggleGroup(key) {
+  state.openGroups[key] = state.openGroups[key] === false;
+  renderSidebar();
+}
+
+function toggleSidebar() {
+  state.collapsed = !state.collapsed;
+  renderSidebar();
+}
+
+function setFilter(view, key, value) {
+  state.filters[view][key] = value;
+  render();
+}
+
+function applySearch(view) {
+  const input = document.getElementById(`filter-${view}-kw`);
+  state.filters[view].kw = input ? input.value.trim() : '';
+  render();
+}
+
+function resetFilters(view) {
+  const defaults = {
+    customers: { kw: '', level: 'all', status: 'all', owner: 'all' },
+    leads: { kw: '', status: 'all', source: 'all' },
+    opportunities: { kw: '', stage: 'all', owner: 'all' },
+    contracts: { kw: '', status: 'all' },
+    orders: { kw: '', status: 'all' },
+    cases: { kw: '', type: 'all', status: 'all' },
+    payments: { kw: '', method: 'all', status: 'all' },
+    refunds: { kw: '', status: 'all' },
+    users: { kw: '', status: 'all' },
+    'audit-logs': { kw: '', action: 'all' },
+  };
+  state.filters[view] = { ...defaults[view] };
+  render();
+}
+
+function viewCustomer(id) {
+  state.customerId = id;
+  state.customerTab = 'basic';
+  state.view = 'customer-detail';
+  render();
+}
+
+function setCustomerTab(tab) {
+  state.customerTab = tab;
+  render();
+}
+
+/* ===================== 抽屉与表单 ===================== */
+function openCustomerForm() {
+  openFormDrawer('新增客户', [
+    { label: '客户名称', type: 'text', placeholder: '请输入客户名称', required: true, span: 2 },
+    { label: '客户类型', type: 'select', options: ['企业', '个人'] },
+    { label: '客户等级', type: 'select', options: ['普通', '重点', 'VIP'] },
+    { label: '客户来源', type: 'select', options: ['官网', '客户转介绍', '电话咨询', '展会', '其他'] },
+    { label: '负责人', type: 'select', options: ['王磊', '李娜', '张伟'] },
+    { label: '联系人', type: 'text', placeholder: '请输入联系人姓名' },
+    { label: '联系电话', type: 'text', placeholder: '请输入手机号或座机' },
+    { label: '备注', type: 'textarea', placeholder: '补充客户背景信息', span: 2 },
+  ]);
+}
+function openLeadForm() {
+  openFormDrawer('新增线索', [
+    { label: '线索名称 / 公司', type: 'text', placeholder: '请输入公司或个人名称', required: true, span: 2 },
+    { label: '联系人', type: 'text', placeholder: '请输入联系人' },
+    { label: '联系电话', type: 'text', placeholder: '请输入联系电话' },
+    { label: '线索来源', type: 'select', options: ['官网', '客户转介绍', '电话咨询', '展会', '其他'] },
+    { label: '负责人', type: 'select', options: ['暂不分配', '王磊', '李娜', '张伟'] },
+    { label: '备注', type: 'textarea', placeholder: '需求描述', span: 2 },
+  ]);
+}
+function openOpportunityForm() {
+  openFormDrawer('新增商机', [
+    { label: '商机名称', type: 'text', placeholder: '如：2027 年度商标续展', required: true, span: 2 },
+    { label: '关联客户', type: 'select', options: customers.map((c) => c.name) },
+    { label: '商机阶段', type: 'select', options: ['初步接洽', '需求确认', '方案报价', '商务谈判'] },
+    { label: '预计金额', type: 'text', placeholder: '0.00' },
+    { label: '预计成交日期', type: 'text', placeholder: '如 2027-01-31' },
+    { label: '负责人', type: 'select', options: ['王磊', '李娜', '张伟'] },
+    { label: '备注', type: 'textarea', placeholder: '需求与推进计划', span: 2 },
+  ]);
+}
+function openContractForm() {
+  openFormDrawer('新增合同', [
+    { label: '合同名称', type: 'text', placeholder: '请输入合同名称', required: true, span: 2 },
+    { label: '关联客户', type: 'select', options: customers.map((c) => c.name) },
+    { label: '服务项目', type: 'select', options: ['商标注册', '商标续展', '专利申请', '版权登记', '其他'] },
+    { label: '合同金额', type: 'text', placeholder: '0.00' },
+    { label: '负责人', type: 'select', options: ['王磊', '李娜', '张伟'] },
+    { label: '备注', type: 'textarea', placeholder: '付款条款、附件说明', span: 2 },
+  ]);
+}
+function openOrderForm() {
+  openFormDrawer('新增订单', [
+    { label: '关联客户', type: 'select', options: customers.map((c) => c.name), span: 2 },
+    { label: '服务内容', type: 'text', placeholder: '如：商标注册（6 件）', required: true, span: 2 },
+    { label: '订单金额', type: 'text', placeholder: '0.00' },
+    { label: '经办人', type: 'select', options: ['王磊', '李娜', '张伟'] },
+    { label: '是否生成案件', type: 'select', options: ['是', '否'] },
+    { label: '备注', type: 'textarea', placeholder: '办理要求', span: 2 },
+  ]);
+}
+function openCaseForm() {
+  openFormDrawer('新增案件', [
+    { label: '案件名称', type: 'text', placeholder: '请输入案件名称', required: true, span: 2 },
+    { label: '案件类型', type: 'select', options: ['商标', '专利', '版权', '其他'] },
+    { label: '关联客户', type: 'select', options: customers.map((c) => c.name) },
+    { label: '申请主体 / 权利人', type: 'text', placeholder: '可与客户不同', span: 2 },
+    { label: '经办人', type: 'select', options: ['王磊', '李娜', '张伟'] },
+    { label: '下一期限', type: 'text', placeholder: '如 2027-01-15' },
+    { label: '备注', type: 'textarea', placeholder: '案件说明', span: 2 },
+  ]);
+}
+function openPaymentForm() {
+  openFormDrawer('登记收款', [
+    { label: '关联客户', type: 'select', options: customers.map((c) => c.name), span: 2 },
+    { label: '关联订单', type: 'select', options: orders.map((o) => o.no + ' · ' + o.service) },
+    { label: '收款金额', type: 'text', placeholder: '0.00', required: true },
+    { label: '支付方式', type: 'select', options: ['银行转账', '在线支付', '现金', '其他'] },
+    { label: '收款日期', type: 'text', placeholder: '如 2026-12-26' },
+    { label: '备注', type: 'textarea', placeholder: '收款说明', span: 2 },
+  ]);
+}
+function openRefundForm() {
+  openFormDrawer('发起退款', [
+    { label: '关联客户', type: 'select', options: customers.map((c) => c.name), span: 2 },
+    { label: '原收款单', type: 'select', options: payments.filter((p) => p.status === 'confirmed').map((p) => p.no + ' · ' + fmtMoneyShort(p.amount)) },
+    { label: '退款金额', type: 'text', placeholder: '不得超过可退余额', required: true },
+    { label: '退款原因', type: 'textarea', placeholder: '请填写退款原因', span: 2 },
+  ]);
+}
+
+function openFormDrawer(title, fields) {
+  state.drawer = { type: 'form', title, fields };
+  renderDrawer();
+}
+
+function openCaseDrawer(id) {
+  state.drawer = { type: 'case', id };
+  renderDrawer();
+}
+
+function renderDrawer() {
+  const root = document.getElementById('drawer-root');
+  const panel = document.getElementById('drawer-panel');
+  if (!state.drawer) {
+    root.classList.remove('open');
+    panel.innerHTML = '';
+    return;
+  }
+  if (state.drawer.type === 'form') {
+    const { title, fields } = state.drawer;
+    const fieldsHtml = fields.map((f) => {
+      const span = f.span === 2 ? 'grid-column:1 / -1;' : '';
+      let control = '';
+      if (f.type === 'select') {
+        control = `<select class="select">${f.options.map((o) => `<option>${o}</option>`).join('')}</select>`;
+      } else if (f.type === 'textarea') {
+        control = `<textarea class="input" placeholder="${f.placeholder || ''}"></textarea>`;
+      } else {
+        control = `<input class="input" placeholder="${f.placeholder || ''}" />`;
+      }
+      return `<div class="field" style="margin-bottom:0;${span}"><label>${f.label}${f.required ? ' <span style="color:#dc2626">*</span>' : ''}</label>${control}</div>`;
+    }).join('');
+    panel.innerHTML = `
+      <div class="drawer-head">
+        <div><h2>${title}</h2><p>原型演示表单，保存不会提交到后端</p></div>
+        <button class="btn btn-ghost btn-sm" onclick="closeDrawer()">${icon('x')}</button>
+      </div>
+      <div class="drawer-body"><div class="form-grid">${fieldsHtml}</div></div>
+      <div class="drawer-foot">
+        <button class="btn btn-outline" onclick="closeDrawer()">取消</button>
+        <button class="btn" onclick="submitDrawer('${title}')">保存</button>
+      </div>
+    `;
+  } else if (state.drawer.type === 'case') {
+    const c = cases.find((x) => x.id === state.drawer.id);
+    if (!c) { closeDrawer(); return; }
+    panel.innerHTML = `
+      <div class="drawer-head">
+        <div>
+          <h2>${c.title}</h2>
+          <p>${c.no} · ${statusBadge(TONE.caseType, c.type)} ${statusBadge(TONE.caseStatus, c.status)}</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closeDrawer()">${icon('x')}</button>
+      </div>
+      <div class="drawer-body">
+        <div class="info-grid">
+          <div class="info-item"><div class="k">客户</div><div class="v">${customerName(c.customerId)}</div></div>
+          <div class="info-item"><div class="k">申请主体 / 权利人</div><div class="v">${c.applicant}</div></div>
+          <div class="info-item"><div class="k">经办人</div><div class="v">${c.handler}</div></div>
+          <div class="info-item"><div class="k">来源订单</div><div class="v">${c.orderNo}</div></div>
+          <div class="info-item"><div class="k">下一期限</div><div class="v" style="color:#b91c1c;font-weight:500">${c.nextDeadlineAt}</div></div>
+          <div class="info-item"><div class="k">最近更新</div><div class="v">${c.updatedAt}</div></div>
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:13px;margin-bottom:10px">进度事件</div>
+          <div class="timeline">
+            ${c.events.map((e) => `<div class="tl-item"><span class="tl-dot"></span><div class="tl-head"><span>${e.title}</span><span class="tl-time">${e.time} · ${e.user}</span></div><div class="tl-desc">${e.desc}</div></div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <button class="btn btn-outline" onclick="closeDrawer()">关闭</button>
+        <button class="btn" onclick="toast('原型演示：新增进度事件')">${icon('plus')}新增进度</button>
+      </div>
+    `;
+  }
+  root.classList.add('open');
+}
+
+function submitDrawer(title) {
+  closeDrawer();
+  toast(`「${title}」已保存（原型演示）`);
+}
+
+function closeDrawer() {
+  state.drawer = null;
+  renderDrawer();
+}
+
+/* ===================== Toast / 用户菜单 / 登录 ===================== */
+function toast(msg) {
+  const root = document.getElementById('toast-root');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `${icon('check')}<span>${msg}</span>`;
+  root.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('hide');
+    setTimeout(() => el.remove(), 250);
+  }, 2200);
+}
+
+function toggleUserMenu() {
+  document.getElementById('user-menu').classList.toggle('hidden');
+}
+
+function doLogin(e) {
+  e.preventDefault();
+  state.loggedIn = true;
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('shell').classList.remove('hidden');
+  state.view = 'dashboard';
+  render();
+  toast('登录成功（原型演示）');
+}
+
+function doLogout() {
+  state.loggedIn = false;
+  document.getElementById('user-menu').classList.add('hidden');
+  document.getElementById('shell').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+}
+
+document.addEventListener('click', (e) => {
+  const menu = document.getElementById('user-menu');
+  if (!menu.classList.contains('hidden') && !e.target.closest('.user-wrap')) {
+    menu.classList.add('hidden');
+  }
+});
+</script>
+</body>
+</html>
