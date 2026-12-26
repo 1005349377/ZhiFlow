@@ -11,6 +11,7 @@ import { PlusIcon } from "lucide-react"
 import { CustomerFormSheet } from "@/components/customers/customer-form-sheet"
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { FilterItem } from "@/components/shared/filter-bar"
+import { ImportExportActions } from "@/components/shared/import-export-actions"
 import { SearchForm } from "@/components/shared/search-form"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { Button } from "@/components/ui/button"
@@ -248,18 +249,36 @@ export default function CustomersPage() {
         }}
         onReset={handleReset}
         actions={
-          can("customers.create") ? (
-            <Button
-              type="button"
-              onClick={() => {
-                setEditingCustomer(null)
-                setSheetOpen(true)
+          <>
+            <ImportExportActions
+              module="customers"
+              query={{
+                keyword,
+                customer_type: typeFilter === "all" ? undefined : typeFilter,
+                level: levelFilter === "all" ? undefined : levelFilter,
+                source: sourceFilter === "all" ? undefined : sourceFilter,
+                status: statusFilter === "all" ? undefined : statusFilter,
+                owner_user_id: ownerFilter === "all" ? undefined : ownerFilter,
+                sort_by: sortBy,
+                sort_dir: sortDir,
               }}
-            >
-              <PlusIcon data-icon="inline-start" />
-              新增客户
-            </Button>
-          ) : undefined
+              canExport={can("customers.export")}
+              canImport={can("customers.import")}
+              label="客户"
+            />
+            {can("customers.create") && (
+              <Button
+                type="button"
+                onClick={() => {
+                  setEditingCustomer(null)
+                  setSheetOpen(true)
+                }}
+              >
+                <PlusIcon data-icon="inline-start" />
+                新增客户
+              </Button>
+            )}
+          </>
         }
       >
         <FilterItem label="客户类型" htmlFor="filter-customer-type">

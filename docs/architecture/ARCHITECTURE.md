@@ -13,6 +13,7 @@
 - 业务逻辑放 `app/Actions` 或 `app/Services`；复杂查询放 `Query/Repository` 适当封装。
 - 权限：Laravel Policies + Spatie Permission，功能权限与数据范围分层。
 - 统一异常处理、响应结构、分页、筛选、排序（白名单字段）。
+- 业务列表导入导出：`ListExportService`（按模块复用列表筛选与数据范围，输出 UTF-8 BOM CSV，单次最多 10000 行）、`ListImportService`（CSV 模板、表头与行级校验、全量校验通过后事务写入，单次最多 1000 行）、`ListTransferController` 统一分发 `/{module}/export`、`/{module}/import-template`、`/{module}/import`；`Support/Csv` 统一处理 BOM 与公式注入防护。导出/导入分别校验独立权限 `*.export` / `*.import` 并写审计日志。
 
 ## 多租户预留
 - 单公司部署，核心业务表保留 `tenant_id`，后端统一注入租户上下文。
@@ -34,6 +35,11 @@
 - 文档：`docs/ops/DEPLOYMENT.md`（生产配置与部署）、`docs/ops/BACKUP_RESTORE.md`（备份恢复与演练）、`docs/ops/PERFORMANCE.md`（慢查询与索引）、`docs/ops/RELEASE_CHECKLIST.md`（发布检查清单）。
 - 认证：API 未认证请求统一返回 401 JSON；CORS 仅允许配置的前端域名；位于本机反向代理后通过 `TRUSTED_PROXIES` 信任代理头。
 - 私有附件仍使用 `local` 私有磁盘 `backend/storage/app/private`，不进入 Web 根目录，备份脚本随数据库一起归档。
+
+## 前端后台交互（增量）
+- 多标签页：`DashboardShell` 内置 `PageTabs`，按用户维度在 `sessionStorage` 保留已打开页面，支持标签切换、单独关闭、滚动位置恢复；标签按菜单权限过滤，工作台固定不可关闭；退出登录清理全部标签与状态。
+- 页面状态保留：列表页通过 `useTabState` 按标签页保存筛选、分页、排序与搜索草稿；客户/商机详情页保存当前 Tab；`SearchForm` 支持输入草稿持久化。
+- 列表导入导出：共享组件 `ImportExportActions` 统一提供导出、模板下载与导入弹窗（展示行级校验错误）；按钮按独立 `*.export` / `*.import` 权限显示，成功后自动失效 TanStack Query 缓存。
 
 ## 待补充
 - [ ] 后续如需对象存储或队列异步任务，再补充对应部署与迁移方案

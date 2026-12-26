@@ -8,6 +8,7 @@ import { PlusIcon } from "lucide-react"
 
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { FilterItem } from "@/components/shared/filter-bar"
+import { ImportExportActions } from "@/components/shared/import-export-actions"
 import { SearchForm } from "@/components/shared/search-form"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { ServiceItemFormSheet } from "@/components/service-items/service-item-form-sheet"
@@ -152,18 +153,31 @@ export default function ServiceItemsPage() {
           setPage(1)
         }}
         actions={
-          can("service-items.manage") ? (
-            <Button
-              type="button"
-              onClick={() => {
-                setEditingItem(null)
-                setFormOpen(true)
+          <>
+            <ImportExportActions
+              module="service-items"
+              query={{
+                keyword,
+                category: categoryFilter === "all" ? undefined : categoryFilter,
+                status: statusFilter === "all" ? undefined : statusFilter,
               }}
-            >
-              <PlusIcon data-icon="inline-start" />
-              新增服务项目
-            </Button>
-          ) : undefined
+              canExport={can("service-items.export")}
+              canImport={can("service-items.import")}
+              label="服务项目"
+            />
+            {can("service-items.manage") && (
+              <Button
+                type="button"
+                onClick={() => {
+                  setEditingItem(null)
+                  setFormOpen(true)
+                }}
+              >
+                <PlusIcon data-icon="inline-start" />
+                新增服务项目
+              </Button>
+            )}
+          </>
         }
       >
         <FilterItem label="服务类别" htmlFor="filter-service-category">

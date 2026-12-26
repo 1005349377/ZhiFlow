@@ -89,7 +89,8 @@ php artisan key:generate --force
 
 # 3) 数据库迁移与首次初始化
 php artisan migrate --force
-# 仅首次部署执行；执行前设置 INITIAL_ADMIN_PASSWORD
+# 首次部署执行；执行前设置 INITIAL_ADMIN_PASSWORD
+# 已有环境新增权限点（如列表导入导出的 *.export / *.import）后也需重新执行以同步权限与默认角色
 php artisan db:seed --force
 
 # 4) 生成缓存

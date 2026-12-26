@@ -282,6 +282,19 @@
 | GET | `/reports/summary` | `reports.view` | 经营统计（强制租户 + 数据范围过滤）；筛选 `date_from`、`date_to`（`date_from` 不能晚于 `date_to`）；返回 `customers`（总数/新增/月度趋势）、`leads`（转化率）、`opportunities`（金额/赢单/阶段分布）、`contracts`（金额/已签署）、`orders`（金额/已收/待收/状态分布）、`finance`（收款/退款/待审批/净额/月度汇总）、`cases`（类型与状态分布）、`performance`（员工与部门业绩） |
 | GET | `/reports/export` | `reports.export` + `throttle:10,1` | 导出 CSV（UTF-8 BOM，最多 5000 行）；`type` 必填：`customers/leads/opportunities/contracts/orders/payments/refunds/ip_cases`；可选 `date_from`、`date_to`、`status`、`payment_method`、`case_type`；应用数据范围过滤并写审计 `report.exported`（含类型、筛选条件、行数） |
 
+### 业务列表导入导出
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/{module}/export` | 对应模块 `*.export` + `throttle:30,1` | 按当前列表筛选/排序参数导出 CSV（UTF-8 BOM，单次最多 10000 行，超出返回 422 `EXPORT_TOO_MANY_ROWS`）；严格执行租户与数据范围，写审计 `{实体}.exported`（含模块与行数） |
+| GET | `/{module}/import-template` | 对应模块 `*.import` + `throttle:30,1` | 下载 CSV 导入模板（仅表头）；仅支持导入的模块可用，复杂单据模块返回 404 |
+| POST | `/{module}/import` | 对应模块 `*.import` + `throttle:10,1` | 上传 `file`（CSV/TXT，最大 5MB，UTF-8，单次最多 1000 行）；全量校验，任意行失败返回 422 `IMPORT_VALIDATION_FAILED`（`errors` 按“第 N 行”列出原因，`meta.row_errors` 为结构化行错误），不写入任何数据；全部通过后事务写入并写审计 |
+
+- 支持导出的业务模块（14 个）：`customers`、`contacts`、`customer-tags`、`leads`、`follow-ups`、`opportunities`、`opportunity-stages`、`quotes`、`service-items`、`contracts`、`orders`、`ip-cases`、`payments`、`refunds`；导出权限为对应 `*.export`（如 `customers.export`、`contracts.export`）。
+- 支持导入的业务模块（8 个）：`customers`、`contacts`、`customer-tags`、`leads`、`follow-ups`、`opportunities`、`opportunity-stages`、`service-items`；导入权限为对应 `*.import`（如 `customers.import`、`service-items.import`），与查看/新增权限相互独立。
+- 报价、合同、订单、案件、收款、退款仅支持导出；导出筛选参数与对应列表接口保持一致（忽略 `page`、`per_page`）。
+- 导入模板使用中文表头；枚举字段兼容中文标签与英文值（如客户类型“企业/company”、状态“启用/active”）；关联数据（客户编号、线索编号、商机编号、阶段编码、标签、负责人邮箱）必须在当前租户且当前账号数据范围内可见。
+- 审计动作：`customer.exported/imported/import_failed`、`contact.*`、`customer_tag.*`、`lead.*`、`follow_up.*`、`opportunity.*`、`opportunity_stage.*`、`service_item.*`、`quote.exported`、`contract.exported`、`order.exported`、`ip_case.exported`、`payment.exported`、`refund.exported`。
+
 ## Phase 7 稳定性与部署（无新增业务端点）
 - 未认证的 API 请求统一返回 `401 UNAUTHENTICATED` JSON（不再重定向到不存在的登录页路由）。
 - 健康检查使用 Laravel 内置 `GET /up`（无需认证，返回 200）。

@@ -16,11 +16,11 @@
 | 分组 | 权限点 |
 |---|---|
 | 工作台 | `dashboard.view` |
-| 客户管理 | `customers.view` `customers.create` `customers.update` `customers.status` `customers.assign`；`contacts.view` `contacts.create` `contacts.update` `contacts.delete`；`customer-tags.view` `customer-tags.manage` |
-| 销售管理 | `leads.view` `leads.create` `leads.update` `leads.assign` `leads.status` `leads.convert`；`follow-ups.view` `follow-ups.create`；`opportunities.view` `opportunities.create` `opportunities.update` `opportunities.stage`；`opportunity-stages.view` `opportunity-stages.manage`；`quotes.view` `quotes.create` `quotes.update` `quotes.status` |
-| 合同与订单 | `service-items.view` `service-items.manage`；`contracts.view` `contracts.create` `contracts.update` `contracts.status` `contracts.attachments`；`orders.view` `orders.create` `orders.update` `orders.status` `orders.generate_cases` |
-| 案件管理 | `ip-cases.view` `ip-cases.create` `ip-cases.update` `ip-cases.status` `ip-cases.events` `ip-cases.attachments` |
-| 财务管理 | `payments.view` `payments.create` `payments.void`；`refunds.view` `refunds.create` `refunds.approve` `refunds.pay` |
+| 客户管理 | `customers.view` `customers.create` `customers.update` `customers.status` `customers.assign` `customers.export` `customers.import`；`contacts.view` `contacts.create` `contacts.update` `contacts.delete` `contacts.export` `contacts.import`；`customer-tags.view` `customer-tags.manage` `customer-tags.export` `customer-tags.import` |
+| 销售管理 | `leads.view` `leads.create` `leads.update` `leads.assign` `leads.status` `leads.convert` `leads.export` `leads.import`；`follow-ups.view` `follow-ups.create` `follow-ups.export` `follow-ups.import`；`opportunities.view` `opportunities.create` `opportunities.update` `opportunities.stage` `opportunities.export` `opportunities.import`；`opportunity-stages.view` `opportunity-stages.manage` `opportunity-stages.export` `opportunity-stages.import`；`quotes.view` `quotes.create` `quotes.update` `quotes.status` `quotes.export` |
+| 合同与订单 | `service-items.view` `service-items.manage` `service-items.export` `service-items.import`；`contracts.view` `contracts.create` `contracts.update` `contracts.status` `contracts.attachments` `contracts.export`；`orders.view` `orders.create` `orders.update` `orders.status` `orders.generate_cases` `orders.export` |
+| 案件管理 | `ip-cases.view` `ip-cases.create` `ip-cases.update` `ip-cases.status` `ip-cases.events` `ip-cases.attachments` `ip-cases.export` |
+| 财务管理 | `payments.view` `payments.create` `payments.void` `payments.export`；`refunds.view` `refunds.create` `refunds.approve` `refunds.pay` `refunds.export` |
 | 统计报表 | `reports.view` `reports.export` |
 | 组织与权限 | `users.view` `users.create` `users.update` `users.status`；`departments.view` `departments.create` `departments.update`；`roles.view` `roles.create` `roles.update` `roles.delete`；`permissions.view` |
 | 数据字典 | `dictionaries.view` `dictionaries.manage` |
@@ -28,12 +28,12 @@
 
 ### 预置角色默认授权（`DatabaseSeeder::ROLE_MATRIX`）
 - 超级管理员 / 企业管理员：全部权限（`*`）。
-- 销售经理：工作台 + 客户/联系人/标签（含 `customer-tags.manage`）+ 线索 + 跟进 + 商机（含阶段变更）+ 商机阶段维护（含 `opportunity-stages.manage`）+ 报价全部权限 + 服务项目维护（`service-items.view/manage`）+ 合同全部权限 + 订单全部权限（含 `orders.generate_cases`）+ 案件全部权限（`ip-cases.*`）+ 收款查看/登记（`payments.view/create`）+ 退款查看/申请（`refunds.view/create`）+ 报表查看（`reports.view`）。
-- 销售人员：工作台 + 客户/联系人/标签查看与维护（不含 `customer-tags.manage`）+ 线索与跟进 + 商机（含阶段变更）+ 商机阶段查看 + 报价全部权限（不含 `opportunity-stages.manage`）+ 服务项目查看 + 合同/订单全部业务权限（含附件管理与生成案件，不含服务项目维护）+ 案件全部权限（`ip-cases.*`）+ 收款查看/登记（`payments.view/create`）+ 退款查看/申请（`refunds.view/create`）+ 报表查看（`reports.view`）。
-- 案件主管：工作台 + 客户查看 + 订单查看 + 案件全部权限（`ip-cases.view/create/update/status/events/attachments`）。
-- 案件经办人：工作台 + 客户查看 + 订单查看 + 案件查看/编辑/状态/进度事件/附件（不含 `ip-cases.create`）。
-- 只读审计人员：工作台、操作审计、客户/线索/跟进/商机/商机阶段/报价/服务项目/合同/订单/案件查看 + 收款查看、退款查看、报表查看。
-- 财务人员：工作台 + 收款查看/登记/作废（`payments.view/create/void`）+ 退款查看/申请/审批/登记完成（`refunds.view/create/approve/pay`）+ 报表查看与导出（`reports.view/export`）。
+- 销售经理：工作台 + 客户/联系人/标签（含 `customer-tags.manage`）+ 线索 + 跟进 + 商机（含阶段变更）+ 商机阶段维护（含 `opportunity-stages.manage`）+ 报价全部权限 + 服务项目维护（`service-items.view/manage`）+ 合同全部权限 + 订单全部权限（含 `orders.generate_cases`）+ 案件全部权限（`ip-cases.*`）+ 收款查看/登记（`payments.view/create`）+ 退款查看/申请（`refunds.view/create`）+ 报表查看（`reports.view`）+ 14 个业务列表导出权限与 8 个模块导入权限。
+- 销售人员：工作台 + 客户/联系人/标签查看与维护（不含 `customer-tags.manage`）+ 线索与跟进 + 商机（含阶段变更）+ 商机阶段查看 + 报价全部权限（不含 `opportunity-stages.manage`）+ 服务项目查看 + 合同/订单全部业务权限（含附件管理与生成案件，不含服务项目维护）+ 案件全部权限（`ip-cases.*`）+ 收款查看/登记（`payments.view/create`）+ 退款查看/申请（`refunds.view/create`）+ 报表查看（`reports.view`）+ 14 个业务列表导出权限 + 客户/联系人/线索/跟进/商机导入权限（不含标签/阶段/服务项目导入）。
+- 案件主管：工作台 + 客户查看 + 订单查看 + 案件全部权限（`ip-cases.view/create/update/status/events/attachments`）+ `customers.export`、`orders.export`、`ip-cases.export`。
+- 案件经办人：工作台 + 客户查看 + 订单查看 + 案件查看/编辑/状态/进度事件/附件（不含 `ip-cases.create`）+ `ip-cases.export`。
+- 只读审计人员：工作台、操作审计、客户/线索/跟进/商机/商机阶段/报价/服务项目/合同/订单/案件查看 + 收款查看、退款查看、报表查看 + 14 个业务列表导出权限（不含导入）。
+- 财务人员：工作台 + 收款查看/登记/作废（`payments.view/create/void`）+ 退款查看/申请/审批/登记完成（`refunds.view/create/approve/pay`）+ 报表查看与导出（`reports.view/export`）+ `payments.export`、`refunds.export`。
 - 普通销售人员无作废收款、审批退款、登记退款完成、导出报表权限；财务记录不提供物理删除接口。
 
 - 命名规范：`{资源}.{动作}`（view / create / update / delete / status / export / assign / approve 等）。
@@ -63,6 +63,7 @@
 - Phase 4 新增：`service_item.created`、`service_item.updated`、`contract.created`、`contract.updated`、`contract.status_changed`、`contract.attachment_uploaded`、`contract.attachment_deleted`、`order.created`、`order.updated`、`order.status_changed`、`order.cases_generated`。
 - Phase 5 新增：`ip_case.created`、`ip_case.updated`、`ip_case.status_changed`、`ip_case.deadline_changed`、`ip_case.party_created`、`ip_case.party_updated`、`ip_case.party_deleted`、`ip_case.event_created`、`ip_case.attachment_uploaded`、`ip_case.attachment_deleted`；案件主体审计快照不记录 `identifier` 与 `contact_info`。
 - Phase 6 新增：`payment.created`、`payment.voided`、`refund.created`、`refund.approved`、`refund.rejected`、`refund.paid`、`report.exported`（记录导出类型、筛选条件与行数）。
+- 业务列表导入导出新增：`customer.exported/imported/import_failed`、`contact.*`、`customer_tag.*`、`lead.*`、`follow_up.*`、`opportunity.*`、`opportunity_stage.*`、`service_item.*`、`quote.exported`、`contract.exported`、`order.exported`、`ip_case.exported`、`payment.exported`、`refund.exported`。
 - `AuditLogger` 自动剔除敏感字段（password、token、remember_token 等）。
 - 审计日志仅可查询，无修改/删除接口。
 
@@ -76,6 +77,13 @@
 - 导出查询与报表统一应用租户隔离与当前用户数据范围，仅导出可见数据。
 - 每次导出写审计 `report.exported`（类型、筛选条件、行数）；CSV 最多 5000 行。
 - 客户/线索导出不包含手机号、邮箱、证件号等敏感字段。
+
+## 业务列表导入导出安全（增量）
+- 导出需对应模块 `*.export` 权限（14 个模块），导入与模板下载需对应模块 `*.import` 权限（8 个模块）；与 `*.view` / `*.create` / `*.manage` 相互独立，前端按钮与后端接口按同一权限校验。
+- 导出复用列表筛选与数据范围，单次最多 10000 行，写 `{实体}.exported` 审计；导入单次最多 1000 行、最大 5MB，全量校验失败整批不入库并写 `{实体}.import_failed` 审计，成功写 `{实体}.imported` 与逐条创建审计。
+- 导入引用的客户编号、线索编号、商机编号、阶段编码、标签、负责人邮箱均校验当前租户与当前用户数据范围；跨租户或范围外引用返回 422 行级错误。
+- CSV 导出对以 `= + - @` 开头的文本加单引号前缀，防止 Excel 公式注入。
+- 权限点新增后需执行 Seeder 同步到 `permissions` 表并更新默认角色权限；已有自定义角色需在角色权限页手动勾选新权限。
 
 ## 待补充（后续 Phase）
 - [ ] 敏感字段权限（手机号、邮箱、证件等字段级可见性）

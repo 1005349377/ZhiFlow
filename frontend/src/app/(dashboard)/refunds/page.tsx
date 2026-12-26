@@ -11,6 +11,7 @@ import { RefundDetailSheet } from "@/components/refunds/refund-detail-sheet"
 import { RefundFormSheet } from "@/components/refunds/refund-form-sheet"
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { FilterItem } from "@/components/shared/filter-bar"
+import { ImportExportActions } from "@/components/shared/import-export-actions"
 import { SearchForm } from "@/components/shared/search-form"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { Button } from "@/components/ui/button"
@@ -162,12 +163,25 @@ export default function RefundsPage() {
           setPage(1)
         }}
         actions={
-          can("refunds.create") ? (
-            <Button type="button" onClick={() => setFormOpen(true)}>
-              <PlusIcon data-icon="inline-start" />
-              申请退款
-            </Button>
-          ) : undefined
+          <>
+            <ImportExportActions
+              module="refunds"
+              query={{
+                keyword,
+                status: statusFilter === "all" ? undefined : statusFilter,
+                sort_by: sortBy,
+                sort_dir: sortDir,
+              }}
+              canExport={can("refunds.export")}
+              label="退款记录"
+            />
+            {can("refunds.create") && (
+              <Button type="button" onClick={() => setFormOpen(true)}>
+                <PlusIcon data-icon="inline-start" />
+                申请退款
+              </Button>
+            )}
+          </>
         }
       >
         <FilterItem label="状态" htmlFor="filter-refund-status">

@@ -22,6 +22,7 @@ import { OrderFormSheet } from "@/components/orders/order-form-sheet"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { EmptyState } from "@/components/shared/empty-state"
+import { ImportExportActions } from "@/components/shared/import-export-actions"
 import { LoadingState } from "@/components/shared/loading-state"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { Button } from "@/components/ui/button"
@@ -379,21 +380,30 @@ export default function CustomerDetailPage() {
 
         <TabsContent value="contacts">
           <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-muted-foreground">共 {contacts.length} 位联系人</p>
-              {can("contacts.create") && (
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => {
-                    setEditingContact(null)
-                    setContactOpen(true)
-                  }}
-                >
-                  <PlusIcon data-icon="inline-start" />
-                  新增联系人
-                </Button>
-              )}
+              <div className="flex items-center gap-2">
+                <ImportExportActions
+                  module="contacts"
+                  query={{ customer_id: customer?.id }}
+                  canExport={can("contacts.export")}
+                  canImport={can("contacts.import")}
+                  label="联系人"
+                />
+                {can("contacts.create") && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      setEditingContact(null)
+                      setContactOpen(true)
+                    }}
+                  >
+                    <PlusIcon data-icon="inline-start" />
+                    新增联系人
+                  </Button>
+                )}
+              </div>
             </div>
             <DataTable
               columns={contactColumns}

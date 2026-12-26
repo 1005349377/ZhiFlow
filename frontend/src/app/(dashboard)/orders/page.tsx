@@ -11,6 +11,7 @@ import { OrderDetailSheet } from "@/components/orders/order-detail-sheet"
 import { OrderFormSheet } from "@/components/orders/order-form-sheet"
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { FilterItem } from "@/components/shared/filter-bar"
+import { ImportExportActions } from "@/components/shared/import-export-actions"
 import { SearchForm } from "@/components/shared/search-form"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { Button } from "@/components/ui/button"
@@ -165,18 +166,31 @@ export default function OrdersPage() {
           setPage(1)
         }}
         actions={
-          can("orders.create") ? (
-            <Button
-              type="button"
-              onClick={() => {
-                setEditingOrder(null)
-                setFormOpen(true)
+          <>
+            <ImportExportActions
+              module="orders"
+              query={{
+                keyword,
+                status: statusFilter === "all" ? undefined : statusFilter,
+                sort_by: sortBy,
+                sort_dir: sortDir,
               }}
-            >
-              <PlusIcon data-icon="inline-start" />
-              新增订单
-            </Button>
-          ) : undefined
+              canExport={can("orders.export")}
+              label="订单"
+            />
+            {can("orders.create") && (
+              <Button
+                type="button"
+                onClick={() => {
+                  setEditingOrder(null)
+                  setFormOpen(true)
+                }}
+              >
+                <PlusIcon data-icon="inline-start" />
+                新增订单
+              </Button>
+            )}
+          </>
         }
       >
         <FilterItem label="状态" htmlFor="filter-order-status">

@@ -12,6 +12,7 @@ import { OpportunityFormSheet } from "@/components/opportunities/opportunity-for
 import { OpportunityStageDialog } from "@/components/opportunities/opportunity-stage-dialog"
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { FilterItem } from "@/components/shared/filter-bar"
+import { ImportExportActions } from "@/components/shared/import-export-actions"
 import { SearchForm } from "@/components/shared/search-form"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { Button } from "@/components/ui/button"
@@ -251,18 +252,34 @@ export default function OpportunitiesPage() {
           setPage(1)
         }}
         actions={
-          can("opportunities.create") ? (
-            <Button
-              type="button"
-              onClick={() => {
-                setEditingOpportunity(null)
-                setFormOpen(true)
+          <>
+            <ImportExportActions
+              module="opportunities"
+              query={{
+                keyword,
+                stage: stageFilter === "all" ? undefined : stageFilter,
+                status: statusFilter === "all" ? undefined : statusFilter,
+                owner_user_id: ownerFilter === "all" ? undefined : ownerFilter,
+                sort_by: sortBy,
+                sort_dir: sortDir,
               }}
-            >
-              <PlusIcon data-icon="inline-start" />
-              新增商机
-            </Button>
-          ) : undefined
+              canExport={can("opportunities.export")}
+              canImport={can("opportunities.import")}
+              label="商机"
+            />
+            {can("opportunities.create") && (
+              <Button
+                type="button"
+                onClick={() => {
+                  setEditingOpportunity(null)
+                  setFormOpen(true)
+                }}
+              >
+                <PlusIcon data-icon="inline-start" />
+                新增商机
+              </Button>
+            )}
+          </>
         }
       >
         <FilterItem label="阶段" htmlFor="filter-opportunity-stage">

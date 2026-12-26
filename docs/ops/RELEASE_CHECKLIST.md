@@ -39,7 +39,7 @@
 - [ ] 可选：开启维护模式 `php artisan down`。
 - [ ] 拉取目标版本代码（tag/commit）。
 - [ ] 后端：`composer install --no-dev --optimize-autoloader`。
-- [ ] 后端：`php artisan migrate --force`（首次部署另执行 `php artisan db:seed --force`）。
+- [ ] 后端：`php artisan migrate --force`（首次部署执行 `php artisan db:seed --force`；如本次新增权限点，也需重新执行以同步 `permissions` 表与默认角色，自定义角色随后手动勾选新权限）。
 - [ ] 后端：`php artisan optimize`。
 - [ ] 前端：`npm ci && npm run build`。
 - [ ] 重启服务：`zhiflow-web`、`zhiflow-queue`；重载 Nginx。
@@ -55,6 +55,7 @@
 - [ ] 权限与数据范围抽检：不同角色/数据范围账号可见范围符合预期；无权限接口返回 403。
 - [ ] 附件上传、详情不暴露存储路径、鉴权下载、删除清理正常。
 - [ ] 报表统计数字与业务单据一致；CSV 导出成功并写审计日志。
+- [ ] 业务列表导入导出抽检：有 `*.export` / `*.import` 权限的账号可见对应按钮并成功导出/导入模板；无权限账号接口返回 403；导入错误行整批回滚且提示行级错误。
 - [ ] 关键操作审计日志正常记录。
 - [ ] 队列与定时任务日志无异常；Laravel 日志无新增错误。
 - [ ] 浏览器控制台无 error，静态资源加载正常。

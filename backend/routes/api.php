@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\FollowUpController;
 use App\Http\Controllers\Api\V1\IpCaseController;
 use App\Http\Controllers\Api\V1\LeadAssignmentController;
 use App\Http\Controllers\Api\V1\LeadController;
+use App\Http\Controllers\Api\V1\ListTransferController;
 use App\Http\Controllers\Api\V1\OpportunityController;
 use App\Http\Controllers\Api\V1\OpportunityStageController;
 use App\Http\Controllers\Api\V1\OptionController;
@@ -25,6 +26,8 @@ use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\ServiceItemController;
 use App\Http\Controllers\Api\V1\UserController;
+use App\Services\ListExportService;
+use App\Services\ListImportService;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -39,6 +42,17 @@ Route::prefix('v1')->group(function () {
 
         // 通用选项（业务表单与筛选用，登录即可访问）
         Route::get('options', [OptionController::class, 'index']);
+
+        // 业务列表导入导出（需置于具体资源路由之前，避免与 {id} 冲突）
+        Route::get('{module}/export', [ListTransferController::class, 'export'])
+            ->whereIn('module', array_keys(ListExportService::MODULES))
+            ->middleware('throttle:30,1');
+        Route::get('{module}/import-template', [ListTransferController::class, 'importTemplate'])
+            ->whereIn('module', array_keys(ListImportService::TEMPLATE_HEADERS))
+            ->middleware('throttle:30,1');
+        Route::post('{module}/import', [ListTransferController::class, 'import'])
+            ->whereIn('module', array_keys(ListImportService::TEMPLATE_HEADERS))
+            ->middleware('throttle:10,1');
 
         // 客户
         Route::get('customers', [CustomerController::class, 'index'])->middleware('can:customers.view');

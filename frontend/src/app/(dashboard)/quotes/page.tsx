@@ -12,6 +12,7 @@ import { QuoteDetailSheet } from "@/components/quotes/quote-detail-sheet"
 import { QuoteFormSheet } from "@/components/quotes/quote-form-sheet"
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { FilterItem } from "@/components/shared/filter-bar"
+import { ImportExportActions } from "@/components/shared/import-export-actions"
 import { SearchForm } from "@/components/shared/search-form"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { Button } from "@/components/ui/button"
@@ -174,18 +175,31 @@ export default function QuotesPage() {
           setPage(1)
         }}
         actions={
-          can("quotes.create") ? (
-            <Button
-              type="button"
-              onClick={() => {
-                setEditingQuote(null)
-                setFormOpen(true)
+          <>
+            <ImportExportActions
+              module="quotes"
+              query={{
+                keyword,
+                status: statusFilter === "all" ? undefined : statusFilter,
+                sort_by: sortBy,
+                sort_dir: sortDir,
               }}
-            >
-              <PlusIcon data-icon="inline-start" />
-              新增报价
-            </Button>
-          ) : undefined
+              canExport={can("quotes.export")}
+              label="报价"
+            />
+            {can("quotes.create") && (
+              <Button
+                type="button"
+                onClick={() => {
+                  setEditingQuote(null)
+                  setFormOpen(true)
+                }}
+              >
+                <PlusIcon data-icon="inline-start" />
+                新增报价
+              </Button>
+            )}
+          </>
         }
       >
         <FilterItem label="状态" htmlFor="filter-quote-status">

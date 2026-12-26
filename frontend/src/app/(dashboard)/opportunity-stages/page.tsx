@@ -13,6 +13,7 @@ import { z } from "zod"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { FilterItem } from "@/components/shared/filter-bar"
+import { ImportExportActions } from "@/components/shared/import-export-actions"
 import { SearchForm } from "@/components/shared/search-form"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { Button } from "@/components/ui/button"
@@ -369,18 +370,30 @@ export default function OpportunityStagesPage() {
           setStatusFilter("all")
         }}
         actions={
-          can("opportunity-stages.manage") ? (
-            <Button
-              type="button"
-              onClick={() => {
-                setEditingStage(null)
-                setSheetOpen(true)
+          <>
+            <ImportExportActions
+              module="opportunity-stages"
+              query={{
+                keyword,
+                status: statusFilter === "all" ? undefined : statusFilter,
               }}
-            >
-              <PlusIcon data-icon="inline-start" />
-              新增阶段
-            </Button>
-          ) : undefined
+              canExport={can("opportunity-stages.export")}
+              canImport={can("opportunity-stages.import")}
+              label="商机阶段"
+            />
+            {can("opportunity-stages.manage") && (
+              <Button
+                type="button"
+                onClick={() => {
+                  setEditingStage(null)
+                  setSheetOpen(true)
+                }}
+              >
+                <PlusIcon data-icon="inline-start" />
+                新增阶段
+              </Button>
+            )}
+          </>
         }
       >
         <FilterItem label="状态" htmlFor="filter-stage-status">

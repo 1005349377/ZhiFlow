@@ -12,6 +12,8 @@
 - Phase 5：知识产权案件（案件、主体、进度、期限提醒、附件）—— 已完成。
 - Phase 6：财务与报表（收款、退款、经营统计、CSV 导出）—— 已完成。
 - **Phase 7：稳定性与部署**（关键流程/租户隔离/数据权限/文件安全测试、索引检查、生产部署配置、备份恢复演练、发布检查清单）—— 已完成，文档见 `docs/ops/`。
+- **增量功能：后台多标签页** —— 已完成（标签会话持久化、快速切换、单独关闭、滚动位置与列表筛选/分页/排序/详情 Tab 状态保留）。
+- **增量功能：业务列表导入导出** —— 已完成（14 个业务列表导出、8 个模块 CSV 导入与模板下载、全量校验事务写入、独立 `*.export` / `*.import` 权限、租户与数据范围校验、审计；报价/合同/订单/案件/收款/退款仅支持导出）。
 
 ## 技术栈
 - 管理端：Next.js 16（App Router）+ TypeScript + Tailwind CSS v4 + shadcn/ui + TanStack Query + React Hook Form + Zod + TanStack Table v8
@@ -62,6 +64,9 @@ cd backend && php artisan test
 # 前端类型检查 / Lint / 构建
 cd frontend && npx tsc --noEmit && npm run lint && npm run build
 ```
+
+### 权限同步说明
+新增权限点（如列表导入导出的 `*.export` / `*.import`）后，需重新执行 `cd backend && php artisan db:seed --force` 将权限同步到 `permissions` 表并更新默认角色；已有自定义角色需在「角色权限」页面手动勾选新权限。
 
 ### 环境变量
 - 后端模板：`backend/.env.example`（本地已生成 `backend/.env`，含数据库密码，不入库）

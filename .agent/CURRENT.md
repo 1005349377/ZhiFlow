@@ -9,8 +9,9 @@
 - Phase 4：合同与订单（服务项目、合同、合同附件、订单、订单生成案件入口） —— 已完成并已提交推送（`3d6ae19`、`99c6210`）。
 - Phase 5：知识产权案件（案件列表/详情、商标/专利/版权类型字段、案件主体、进度事件、期限提醒、案件附件） —— 已完成并已提交推送（`557481e`、`c8df4fc`）。
 - Phase 6：财务与报表（收款登记、退款申请与审批、收款退款汇总、经营统计、权限范围内 CSV 导出） —— 已完成并已提交推送（`5ac66de`、`fdf2b40`）。
-- Phase 7：稳定性与部署（测试补齐、索引检查、生产配置与部署文档、备份恢复演练、发布检查清单） —— 已完成，待用户确认后提交推送。
-- 增量功能：后台多标签页 —— 已完成（标签列表会话持久化、快速切换、单独关闭、滚动位置恢复、列表筛选/分页/排序与详情 Tab 状态保留、退出登录清理）。
+- Phase 7：稳定性与部署（测试补齐、索引检查、生产配置与部署文档、备份恢复演练、发布检查清单） —— 已完成并已提交推送（`7e1f957`，与多标签页合并提交）。
+- 增量功能：后台多标签页 —— 已完成并已提交推送（`7e1f957`；标签列表会话持久化、快速切换、单独关闭、滚动位置恢复、列表筛选/分页/排序与详情 Tab 状态保留、退出登录清理）。
+- 增量功能：业务列表导入导出 —— 已完成，待用户确认后提交推送（14 个业务列表导出、8 个模块 CSV 导入、模板下载、全量校验事务写入、权限/租户/数据范围/审计、前后端联调验证）。
 
 ## 当前模块
 - Phase 1–6 业务模块保持稳定：组织权限、客户与线索、商机/报价/提醒、服务项目/合同/订单/案件、收款/退款/报表。
@@ -37,13 +38,19 @@
   - 新增 `config/cors.php`（仅允许 `FRONTEND_URL` / `CORS_ALLOWED_ORIGINS`）与 `config/trustedproxy.php`（`TRUSTED_PROXIES` 按需信任代理）。
   - `DatabaseSeeder` 支持 `INITIAL_ADMIN_PASSWORD`，生产环境提示不再输出默认密码。
   - 新增性能索引：各软删除业务表 `(tenant_id, deleted_at, created_at)`、`quotes/follow_ups (tenant_id, created_at)`、`refunds (tenant_id, status, refunded_at)`。
-- 测试：`tests/Feature` 85 个测试 / 全部通过（SQLite 内存库，1351 assertions）；全量测试已执行。
+- 测试：`tests/Feature` 92 个测试 / 全部通过（SQLite 内存库，1508 assertions）；全量测试已执行。
+- 业务列表导入导出（增量）：
+  - 服务：`ListExportService`（14 个模块导出查询、筛选复用、数据范围、10000 行上限）、`ListImportService`（8 个模块模板与导入、全量校验、事务写入、审计）、`Support/Csv`（UTF-8 BOM、公式注入防护）。
+  - 控制器与路由：`ListTransferController`（`/{module}/export`、`/{module}/import-template`、`/{module}/import`）；新增独立权限点 14 个 `*.export` 与 8 个 `*.import`（`config/permissions.php`），`DatabaseSeeder` 已为默认角色分配并已重新执行 Seeder 同步本地库；复杂单据（报价/合同/订单/案件/收款/退款）仅支持导出。
+  - 导入规则：CSV UTF-8，最大 5MB / 1000 行；表头必须与模板一致；枚举兼容中文标签与英文值；关联数据校验租户与数据范围；任意行失败整批不入库并返回行级错误；成功写 `{实体}.imported` 与逐条创建审计。
+  - 测试：新增 `ListTransferTest`（7 个测试 / 157 assertions），覆盖独立导出/导入权限校验，全量 92 个测试通过。
 
 ## 前端现状（frontend/，Next.js 16.5.3）
 - 共享组件与登记表见 `docs/frontend/COMPONENT_REGISTRY.md`。
 - 多标签页：`components/layout/page-tabs.tsx` + `hooks/use-tab-state.ts`，已接入 `DashboardShell`；列表页筛选/分页/排序、`SearchForm` 输入草稿与客户/商机详情页 `activeTab` 按标签页保留；退出登录调用 `clearAllTabStorage()` 清理。
 - Phase 7 未改动前端业务代码；`frontend/.env.example` 补充生产 API 地址示例与构建期注入说明；本地 IP 访问新增 `frontend/.env.local` 与 `next.config.ts` 的 `allowedDevOrigins`。
-- Phase 7 收尾验证：`npx tsc --noEmit`、`npm run lint`、`npm run build` 均通过（26 个页面路由）。
+- 业务列表导入导出（增量）：新增 `services/transfer.ts`、`components/shared/import-export-actions.tsx`，已接入客户、联系人（客户详情 Tab）、客户标签、线索、跟进、商机、商机阶段、服务项目、报价、合同、订单、案件、收款、退款列表；导出携带当前筛选/排序参数，按钮按独立 `*.export` / `*.import` 权限显示，导入弹窗支持下载模板、上传文件与行级错误展示。
+- 收尾验证：`npx tsc --noEmit`、`npm run lint`、`npm run build` 均通过（26 个页面路由）；浏览器实测客户列表导出成功提示、导入弹窗与模板下载入口正常。
 
 ## 部署与运维资产（Phase 7）
 - 生产配置模板：`backend/.env.example`（含 `CORS_ALLOWED_ORIGINS`、`TRUSTED_PROXIES`、`INITIAL_ADMIN_PASSWORD` 等生产说明）。
@@ -54,9 +61,9 @@
 - 文档：`docs/ops/DEPLOYMENT.md`、`docs/ops/BACKUP_RESTORE.md`、`docs/ops/PERFORMANCE.md`、`docs/ops/RELEASE_CHECKLIST.md`；同步更新 README、API、DATABASE、ARCHITECTURE、DECISIONS（D-022）。
 
 ## 阻塞项 / 待确认
-- Phase 7 改动尚未提交 Git；待用户确认后执行 commit + push。
+- 业务列表导入导出（增量）尚未提交 Git；待用户确认后执行 commit + push。
 - 本地开发库中留有 Phase 3–6 联调数据（`Phase3 联调客户`、`HT-2026-0001`、`DD-2026-0001`、`AJ-2026-0001/0002/0003`、`SK-2026-0001`、`TK-2026-0001` 等）；需要干净数据可执行 `php artisan migrate:fresh --seed`（仅本地开发库，属破坏性操作，需明确授权）。
 - 生产上线前需按 `docs/ops/DEPLOYMENT.md` 配置真实域名、HTTPS、强密码、`INITIAL_ADMIN_PASSWORD`、Nginx/systemd，并按 `docs/ops/RELEASE_CHECKLIST.md` 执行发布检查。
 
 ## 下一任务
-- 提交并推送 Phase 7；随后按 `docs/ops/DEPLOYMENT.md` 与 `docs/ops/RELEASE_CHECKLIST.md` 准备生产环境上线。
+- 提交并推送业务列表导入导出增量功能；随后按 `docs/ops/DEPLOYMENT.md` 与 `docs/ops/RELEASE_CHECKLIST.md` 准备生产环境上线。

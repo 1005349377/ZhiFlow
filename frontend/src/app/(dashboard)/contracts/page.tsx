@@ -12,6 +12,7 @@ import { ContractFormSheet } from "@/components/contracts/contract-form-sheet"
 import { OrderFormSheet } from "@/components/orders/order-form-sheet"
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { FilterItem } from "@/components/shared/filter-bar"
+import { ImportExportActions } from "@/components/shared/import-export-actions"
 import { SearchForm } from "@/components/shared/search-form"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { Button } from "@/components/ui/button"
@@ -163,18 +164,31 @@ export default function ContractsPage() {
           setPage(1)
         }}
         actions={
-          can("contracts.create") ? (
-            <Button
-              type="button"
-              onClick={() => {
-                setEditingContract(null)
-                setFormOpen(true)
+          <>
+            <ImportExportActions
+              module="contracts"
+              query={{
+                keyword,
+                status: statusFilter === "all" ? undefined : statusFilter,
+                sort_by: sortBy,
+                sort_dir: sortDir,
               }}
-            >
-              <PlusIcon data-icon="inline-start" />
-              新增合同
-            </Button>
-          ) : undefined
+              canExport={can("contracts.export")}
+              label="合同"
+            />
+            {can("contracts.create") && (
+              <Button
+                type="button"
+                onClick={() => {
+                  setEditingContract(null)
+                  setFormOpen(true)
+                }}
+              >
+                <PlusIcon data-icon="inline-start" />
+                新增合同
+              </Button>
+            )}
+          </>
         }
       >
         <FilterItem label="状态" htmlFor="filter-contract-status">

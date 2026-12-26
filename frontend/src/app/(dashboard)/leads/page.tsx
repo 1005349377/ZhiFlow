@@ -19,6 +19,7 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { DatePicker } from "@/components/shared/date-picker"
 import { FilterItem } from "@/components/shared/filter-bar"
+import { ImportExportActions } from "@/components/shared/import-export-actions"
 import { SearchForm } from "@/components/shared/search-form"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { Button } from "@/components/ui/button"
@@ -331,18 +332,36 @@ export default function LeadsPage() {
         }}
         onReset={handleReset}
         actions={
-          can("leads.create") ? (
-            <Button
-              type="button"
-              onClick={() => {
-                setEditingLead(null)
-                setFormOpen(true)
+          <>
+            <ImportExportActions
+              module="leads"
+              query={{
+                keyword,
+                status: statusFilter === "all" ? undefined : statusFilter,
+                source: sourceFilter === "all" ? undefined : sourceFilter,
+                owner_user_id: ownerFilter === "all" ? undefined : ownerFilter,
+                created_from: createdFrom || undefined,
+                created_to: createdTo || undefined,
+                sort_by: sortBy,
+                sort_dir: sortDir,
               }}
-            >
-              <PlusIcon data-icon="inline-start" />
-              新增线索
-            </Button>
-          ) : undefined
+              canExport={can("leads.export")}
+              canImport={can("leads.import")}
+              label="线索"
+            />
+            {can("leads.create") && (
+              <Button
+                type="button"
+                onClick={() => {
+                  setEditingLead(null)
+                  setFormOpen(true)
+                }}
+              >
+                <PlusIcon data-icon="inline-start" />
+                新增线索
+              </Button>
+            )}
+          </>
         }
       >
         <FilterItem label="状态" htmlFor="filter-lead-status">

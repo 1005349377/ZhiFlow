@@ -12,6 +12,7 @@ import { CaseFormSheet } from "@/components/cases/case-form-sheet"
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { DatePicker } from "@/components/shared/date-picker"
 import { FilterItem } from "@/components/shared/filter-bar"
+import { ImportExportActions } from "@/components/shared/import-export-actions"
 import { SearchForm } from "@/components/shared/search-form"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { Button } from "@/components/ui/button"
@@ -209,18 +210,35 @@ export default function CasesPage() {
           setPage(1)
         }}
         actions={
-          can("ip-cases.create") ? (
-            <Button
-              type="button"
-              onClick={() => {
-                setEditingCase(null)
-                setFormOpen(true)
+          <>
+            <ImportExportActions
+              module="ip-cases"
+              query={{
+                keyword,
+                case_type: typeFilter === "all" ? undefined : typeFilter,
+                status: statusFilter === "all" ? undefined : statusFilter,
+                handler_user_id: handlerFilter === "all" ? undefined : handlerFilter,
+                deadline_from: deadlineFrom ?? undefined,
+                deadline_to: deadlineTo ?? undefined,
+                sort_by: sortBy,
+                sort_dir: sortDir,
               }}
-            >
-              <PlusIcon data-icon="inline-start" />
-              新增案件
-            </Button>
-          ) : undefined
+              canExport={can("ip-cases.export")}
+              label="案件"
+            />
+            {can("ip-cases.create") && (
+              <Button
+                type="button"
+                onClick={() => {
+                  setEditingCase(null)
+                  setFormOpen(true)
+                }}
+              >
+                <PlusIcon data-icon="inline-start" />
+                新增案件
+              </Button>
+            )}
+          </>
         }
       >
         <FilterItem label="案件类型" htmlFor="filter-case-type">

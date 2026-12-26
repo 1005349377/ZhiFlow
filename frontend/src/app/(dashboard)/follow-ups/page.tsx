@@ -10,6 +10,7 @@ import { PlusIcon } from "lucide-react"
 import { FollowUpFormSheet } from "@/components/follow-ups/follow-up-form-sheet"
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { FilterItem } from "@/components/shared/filter-bar"
+import { ImportExportActions } from "@/components/shared/import-export-actions"
 import { SearchForm } from "@/components/shared/search-form"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { Button } from "@/components/ui/button"
@@ -184,12 +185,24 @@ export default function FollowUpsPage() {
           setPage(1)
         }}
         actions={
-          can("follow-ups.create") ? (
-            <Button type="button" onClick={() => setFormOpen(true)}>
-              <PlusIcon data-icon="inline-start" />
-              新增跟进
-            </Button>
-          ) : undefined
+          <>
+            <ImportExportActions
+              module="follow-ups"
+              query={{
+                keyword,
+                type: typeFilter === "all" ? undefined : typeFilter,
+              }}
+              canExport={can("follow-ups.export")}
+              canImport={can("follow-ups.import")}
+              label="跟进记录"
+            />
+            {can("follow-ups.create") && (
+              <Button type="button" onClick={() => setFormOpen(true)}>
+                <PlusIcon data-icon="inline-start" />
+                新增跟进
+              </Button>
+            )}
+          </>
         }
       >
         <FilterItem label="跟进方式" htmlFor="filter-follow-up-type">

@@ -12,6 +12,7 @@ import { PaymentFormSheet } from "@/components/payments/payment-form-sheet"
 import { RefundFormSheet } from "@/components/refunds/refund-form-sheet"
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { FilterItem } from "@/components/shared/filter-bar"
+import { ImportExportActions } from "@/components/shared/import-export-actions"
 import { SearchForm } from "@/components/shared/search-form"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { Button } from "@/components/ui/button"
@@ -201,12 +202,26 @@ export default function PaymentsPage() {
           setPage(1)
         }}
         actions={
-          can("payments.create") ? (
-            <Button type="button" onClick={() => setFormOpen(true)}>
-              <PlusIcon data-icon="inline-start" />
-              登记收款
-            </Button>
-          ) : undefined
+          <>
+            <ImportExportActions
+              module="payments"
+              query={{
+                keyword,
+                status: statusFilter === "all" ? undefined : statusFilter,
+                payment_method: methodFilter === "all" ? undefined : methodFilter,
+                sort_by: sortBy,
+                sort_dir: sortDir,
+              }}
+              canExport={can("payments.export")}
+              label="收款记录"
+            />
+            {can("payments.create") && (
+              <Button type="button" onClick={() => setFormOpen(true)}>
+                <PlusIcon data-icon="inline-start" />
+                登记收款
+              </Button>
+            )}
+          </>
         }
       >
         <FilterItem label="状态" htmlFor="filter-payment-status">

@@ -71,6 +71,7 @@
 | StatusBadge | `shared/status-badge.tsx` | `StatusBadge`, `StatusTone`, `StatusOption` | 状态标签：`status` 英文枚举 + `options` 字典映射 `{ label, tone }`，tone：success/warning/danger/info/primary/neutral；各模块维护自己的状态字典 |
 | EmptyState | `shared/empty-state.tsx` | `EmptyState` | 统一空状态（图标 + 标题 + 描述 + 操作）。属性：`icon`、`title`、`description`、`action` |
 | LoadingState | `shared/loading-state.tsx` | `LoadingState` | 统一加载状态，`variant: "spinner" \| "skeleton"`，`text`、`rows` |
+| ImportExportActions | `shared/import-export-actions.tsx` | `ImportExportActions`, `ImportExportActionsProps` | 列表导入导出操作组：按当前筛选条件导出 CSV、下载导入模板、弹窗上传 CSV 导入并展示行级错误，成功后自动失效查询缓存。属性：`module`、`query`（当前筛选/排序参数）、`canExport`（传入 `*.export` 权限结果）、`canImport`（传入 `*.import` 权限结果）、`label`；已接入客户、联系人（客户详情 Tab）、客户标签、线索、跟进、商机、商机阶段、服务项目及报价/合同/订单/案件/收款/退款列表 |
 
 ### 使用示例（列表页标准组合）
 ```tsx

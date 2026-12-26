@@ -24,14 +24,20 @@
 - 前端校验：`npx tsc --noEmit`、`npm run lint`、`npm run build` 均通过（26 个页面路由）。
 - 健康检查：本地 `GET http://127.0.0.1:8000/up` 返回 200。
 
+## 增量功能：业务列表导入导出（2026-12-26）
+- 后端：`ListExportService`（14 模块导出）、`ListImportService`（8 模块导入与模板）、`ListTransferController`、`Support/Csv`；路由 `GET /{module}/export`、`GET /{module}/import-template`、`POST /{module}/import`；新增独立权限点 14 个 `*.export` 与 8 个 `*.import`，已重新执行 Seeder 同步本地默认角色。
+- 前端：`services/transfer.ts`、`components/shared/import-export-actions.tsx`，接入客户、联系人（客户详情 Tab）、客户标签、线索、跟进、商机、商机阶段、服务项目、报价、合同、订单、案件、收款、退款列表。
+- 测试：`php artisan test` → 92 passed（1508 assertions）；`npx tsc --noEmit`、`npm run lint`、`npm run build` 通过；浏览器实测客户列表导出成功提示、导入弹窗与模板下载入口正常；真实接口验证管理员已获得 `customers.export` / `customers.import`。
+- 文档：更新 API.md、COMPONENT_REGISTRY.md、CURRENT.md、TASKS.md、SESSION.md。
+
 ## Known Issues
-- Phase 7 改动尚未提交推送，等待用户确认。
+- 业务列表导入导出增量功能尚未提交推送，等待用户确认；Phase 7 与多标签页已于 `7e1f957` 提交推送。
 - 本地开发库保留 Phase 3–6 联调数据；清理需明确授权执行 `migrate:fresh --seed`。
 - 生产恢复账号需具备目标库创建/恢复权限，或由 DBA 预建目标库并授权（本地开发账号无 `CREATE DATABASE` 权限）。
 - 本地数据量小，部分报表聚合查询优化器仍可能选择 `tenant_id` 前缀；生产需开启慢查询日志并按 `docs/ops/PERFORMANCE.md` 复核。
 
 ## Next Task
-- 提交并推送 Phase 7；随后按 `docs/ops/DEPLOYMENT.md` 与 `docs/ops/RELEASE_CHECKLIST.md` 准备生产环境上线。
+- 提交并推送业务列表导入导出增量功能；随后按 `docs/ops/DEPLOYMENT.md` 与 `docs/ops/RELEASE_CHECKLIST.md` 准备生产环境上线。
 
 ## Context To Load
 - `AGENTS.md`、`.agent/CURRENT.md`、`.agent/TASKS.md`
