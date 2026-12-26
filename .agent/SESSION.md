@@ -23,7 +23,7 @@
 - 浏览器实测：`/payments`、收款详情（含退款记录）、`/refunds`、`/reports` 与导出成功提示，控制台无 error。
 
 ## Known Issues
-- Phase 6 改动尚未提交 Git（等待用户确认后 commit + push）。
+- Phase 6 已提交并推送至 origin/main（`5ac66de`）。
 - 本地开发库含 Phase 3–6 联调数据（含 `SK-2026-0001`、`TK-2026-0001`）。
 - 退款并发控制依赖 MySQL 行锁；SQLite 测试环境忽略行锁，生产 MySQL 生效。
 - 报表按模型数据范围与业务日期过滤；数据量增长后建议在 Phase 7 评估报表查询索引与缓存。
