@@ -17,7 +17,7 @@
 - PHP 8.3.37 / Composer 2.11.4 / Node 26.15.1 / npm 11.21.3（Node 位于 `/home/lizhenyu/.trae-cn/binaries/node/versions/26.15.1/bin`，非登录 Shell 需手动加入 PATH）。
 - MySQL 8.0.46（库 `zhiflow`，账号 `zhiflow@127.0.0.1`，密码在 `backend/.env`）。
 - Redis 6.0.16（本机无密码，仅开发用）。
-- Git：分支 main，远程 origin 已推送至 GitHub（Phase 3 结束提交 `f4e727d`；Phase 4 改动尚未提交）。
+- Git：分支 main，远程 origin 已推送至 GitHub（Phase 3 结束提交 `f4e727d`；Phase 4 已提交并推送 `3d6ae19`）。
 
 ## 后端现状（backend/，Laravel 12.78.0）
 - 依赖：laravel/sanctum、spatie/laravel-permission 8.6（团队模式，团队键 `tenant_id`）。
@@ -43,7 +43,7 @@
 
 ## 阻塞项 / 待确认
 - 是否进入 Phase 5（知识产权案件）。
-- Phase 4 改动尚未执行 Git commit / push，等待用户确认。
+- Phase 4 已完成 Git commit 并推送至 origin/main（`3d6ae19`）。
 - 本地开发库中留有 Phase 3–4 联调数据（`Phase3 联调客户`、`HT-2026-0001`、`DD-2026-0001`、`AJ-2026-0001/0002` 等）；需要干净数据可执行 `php artisan migrate:fresh --seed`（仅本地开发库，属破坏性操作，需明确授权）。
 
 ## 下一任务
