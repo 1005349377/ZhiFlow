@@ -7,7 +7,7 @@
 - Phase 2：客户与线索 —— 已完成。
 - Phase 3：销售管理（商机、报价、提醒） —— 已完成。
 - Phase 4：合同与订单（服务项目、合同、合同附件、订单、订单生成案件入口） —— 已完成并已提交推送（`3d6ae19`、`99c6210`）。
-- Phase 5：知识产权案件（案件列表/详情、商标/专利/版权类型字段、案件主体、进度事件、期限提醒、案件附件） —— 已完成（后端 API + 前端页面 + 72 个测试通过 + 真实接口与浏览器联调验证），待用户确认后提交。
+- Phase 5：知识产权案件（案件列表/详情、商标/专利/版权类型字段、案件主体、进度事件、期限提醒、案件附件） —— 已完成并已提交推送（后端 API + 前端页面 + 72 个测试通过 + 真实接口与浏览器联调验证，`557481e`）。
 - 下一步：Phase 6 财务与报表，等待用户确认。
 
 ## 当前模块
@@ -19,7 +19,7 @@
 - PHP 8.3.37 / Composer 2.11.4 / Node 26.15.1 / npm 11.21.3（Node 位于 `/home/lizhenyu/.trae-cn/binaries/node/versions/26.15.1/bin`，非登录 Shell 需手动加入 PATH）。
 - MySQL 8.0.46（库 `zhiflow`，账号 `zhiflow@127.0.0.1`，密码在 `backend/.env`）。
 - Redis 6.0.16（本机无密码，仅开发用）。
-- Git：分支 main，远程 origin 已推送至 GitHub（Phase 4 提交 `3d6ae19`、`99c6210`；Phase 5 改动尚未提交）。
+- Git：分支 main，远程 origin 已推送至 GitHub（Phase 4 提交 `3d6ae19`、`99c6210`；Phase 5 已提交并推送 `557481e`）。
 
 ## 后端现状（backend/，Laravel 12.78.0）
 - 依赖：laravel/sanctum、spatie/laravel-permission 8.6（团队模式，团队键 `tenant_id`）。
@@ -42,7 +42,7 @@
 
 ## 阻塞项 / 待确认
 - 是否进入 Phase 6（财务与报表）。
-- Phase 5 改动尚未提交，等待用户确认后 commit + push。
+- Phase 5 已提交并推送至 origin/main（`557481e`）。
 - 本地开发库中留有 Phase 3–5 联调数据（`Phase3 联调客户`、`HT-2026-0001`、`DD-2026-0001`、`AJ-2026-0001/0002/0003` 等）；需要干净数据可执行 `php artisan migrate:fresh --seed`（仅本地开发库，属破坏性操作，需明确授权）。
 
 ## 下一任务
