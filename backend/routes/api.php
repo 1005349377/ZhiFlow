@@ -17,8 +17,11 @@ use App\Http\Controllers\Api\V1\OpportunityController;
 use App\Http\Controllers\Api\V1\OpportunityStageController;
 use App\Http\Controllers\Api\V1\OptionController;
 use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\QuoteController;
+use App\Http\Controllers\Api\V1\RefundController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\ServiceItemController;
 use App\Http\Controllers\Api\V1\UserController;
@@ -135,6 +138,23 @@ Route::prefix('v1')->group(function () {
         Route::delete('ip-cases/{ipCase}/attachments/{attachment}', [IpCaseController::class, 'deleteAttachment'])->middleware('can:ip-cases.attachments');
         Route::get('ip-cases/{ipCase}/attachments/{attachment}/download', [IpCaseController::class, 'downloadAttachment'])->middleware('can:ip-cases.view');
         Route::get('ip-case-deadlines', [IpCaseController::class, 'deadlines'])->middleware('can:ip-cases.view');
+
+        // 财务：收款与退款
+        Route::get('payments/options', [PaymentController::class, 'options'])->middleware('can:payments.view');
+        Route::get('payments', [PaymentController::class, 'index'])->middleware('can:payments.view');
+        Route::post('payments', [PaymentController::class, 'store'])->middleware('can:payments.create');
+        Route::get('payments/{payment}', [PaymentController::class, 'show'])->middleware('can:payments.view');
+        Route::patch('payments/{payment}/void', [PaymentController::class, 'void'])->middleware('can:payments.void');
+
+        Route::get('refunds', [RefundController::class, 'index'])->middleware('can:refunds.view');
+        Route::post('refunds', [RefundController::class, 'store'])->middleware('can:refunds.create');
+        Route::get('refunds/{refund}', [RefundController::class, 'show'])->middleware('can:refunds.view');
+        Route::patch('refunds/{refund}/status', [RefundController::class, 'status'])->middleware('can:refunds.approve');
+        Route::patch('refunds/{refund}/paid', [RefundController::class, 'paid'])->middleware('can:refunds.pay');
+
+        // 统计报表与导出
+        Route::get('reports/summary', [ReportController::class, 'summary'])->middleware('can:reports.view');
+        Route::get('reports/export', [ReportController::class, 'export'])->middleware(['can:reports.export', 'throttle:10,1']);
 
         // 部门
         Route::get('departments', [DepartmentController::class, 'index'])->middleware('can:departments.view');

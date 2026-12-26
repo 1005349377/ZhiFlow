@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
+  BarChart3,
   BellRing,
   BookOpen,
   Building2,
@@ -18,6 +19,7 @@ import {
   Network,
   Package,
   Receipt,
+  RotateCcw,
   ScrollText,
   Settings,
   ShieldCheck,
@@ -25,6 +27,7 @@ import {
   Target,
   TrendingUp,
   Users,
+  Wallet,
   Workflow,
   type LucideIcon,
 } from "lucide-react"
@@ -53,6 +56,9 @@ const ICONS: Record<string, LucideIcon> = {
   Package,
   Briefcase,
   CalendarClock,
+  Wallet,
+  RotateCcw,
+  BarChart3,
 }
 
 function MenuIcon({ name, className }: { name: string; className?: string }) {

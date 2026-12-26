@@ -96,6 +96,25 @@ export const REMINDER_STATUS_OPTIONS = {
   upcoming: { label: "即将到期", tone: "warning" as const },
 }
 
+export const PAYMENT_STATUS_OPTIONS = {
+  confirmed: { label: "已确认", tone: "success" as const },
+  voided: { label: "已作废", tone: "neutral" as const },
+}
+
+export const PAYMENT_METHOD_OPTIONS: { value: string; label: string }[] = [
+  { value: "cash", label: "现金" },
+  { value: "bank", label: "银行转账" },
+  { value: "online", label: "在线支付" },
+  { value: "other", label: "其他" },
+]
+
+export const REFUND_STATUS_OPTIONS = {
+  pending: { label: "待审批", tone: "warning" as const },
+  approved: { label: "已批准", tone: "info" as const },
+  paid: { label: "已退款", tone: "success" as const },
+  rejected: { label: "已驳回", tone: "danger" as const },
+}
+
 export function caseTypeFieldLabels(caseType: string): {
   applicationNo: string
   categoryOrClass: string
@@ -227,6 +246,13 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   "ip_case.event_created": "登记案件进度",
   "ip_case.attachment_uploaded": "上传案件附件",
   "ip_case.attachment_deleted": "删除案件附件",
+  "payment.created": "登记收款",
+  "payment.voided": "作废收款",
+  "refund.created": "申请退款",
+  "refund.approved": "审批通过退款",
+  "refund.rejected": "驳回退款",
+  "refund.paid": "登记退款完成",
+  "report.exported": "导出报表数据",
 }
 
 export const AUDIT_ACTION_OPTIONS = Object.entries(AUDIT_ACTION_LABELS).map(([value, label]) => ({
@@ -296,6 +322,8 @@ export const SUBJECT_TYPE_LABELS: Record<string, string> = {
   "App\\Models\\IpCaseParty": "案件主体",
   "App\\Models\\IpCaseEvent": "案件进度",
   "App\\Models\\IpCaseAttachment": "案件附件",
+  "App\\Models\\Payment": "收款记录",
+  "App\\Models\\Refund": "退款记录",
 }
 
 export function subjectTypeLabel(type: string | null): string {

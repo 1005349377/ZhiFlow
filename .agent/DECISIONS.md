@@ -2,6 +2,18 @@
 
 按时间倒序记录影响架构、数据模型、权限边界或业务流程的决策。
 
+## D-021 Phase 6 财务与报表关键业务规则
+- 日期：2026-12-26
+- 背景：需要落地收款登记、退款申请与审批、收款退款汇总、经营统计与权限范围内数据导出。
+- 决策：
+  - 新增 `payments`、`refunds` 独立表，编号 `SK-YYYY-NNNN` / `TK-YYYY-NNNN`；财务记录仅状态流转、软删除，不提供物理删除接口。
+  - 收款可关联订单（须同客户且非已取消），关联时由 `PaymentService::recalculateOrderReceived()` 事务内同步 `orders.received_amount = max(Σ已确认收款 - Σ已退款, 0)`；作废仅 `confirmed` 且无未驳回退款时允许。
+  - 退款状态机 `pending → approved/rejected`、`approved → paid`；申请退款对原收款行 `lockForUpdate` 校验可退余额（原收款金额 - `pending/approved/paid` 退款占用），超额 422 `REFUND_EXCEEDS_BALANCE`；审批与退款完成分别要求 `refunds.approve` / `refunds.pay`。
+  - 数据范围：`Payment::scopeVisibleTo` 优先按关联订单、无订单时按关联客户可见性；`Refund::scopeVisibleTo` 跟随原收款；报表与导出统一复用各模型 `visibleTo`。
+  - 报表 `GET /reports/summary` 由 `ReportService` 汇总客户/线索/商机/合同/订单/财务/案件与员工/部门业绩；员工与部门业绩基于订单/合同及订单已收金额（已由收款退款同步），按当前账号数据范围裁剪；日期筛选口径按业务日期（合同 `sign_date`、订单 `order_date`、收款 `paid_at`、退款 `created_at`，其余 `created_at`）。
+  - 导出 `GET /reports/export` 输出 UTF-8 BOM CSV（最多 5000 行），需 `reports.export` 且限流 `throttle:10,1`；每次导出写审计 `report.exported`；客户/线索导出不含手机号、邮箱、证件号等敏感字段。
+- 影响：财务报表与业务单据金额一致；后续 Phase 7 可在此基础上补充性能索引检查与更多安全测试。
+
 ## D-020 Phase 5 知识产权案件关键业务规则
 - 日期：2026-12-26
 - 状态机：`draft → preparing → submitted → in_review → completed / rejected`，进行中状态均可 `withdrawn`；终态 `completed / rejected / withdrawn`；非法流转 422 `CASE_STATUS_INVALID`。

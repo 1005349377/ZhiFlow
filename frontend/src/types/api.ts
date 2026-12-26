@@ -567,3 +567,158 @@ export interface Order {
   created_at: string | null
   updated_at: string | null
 }
+
+export type PaymentStatus = "confirmed" | "voided"
+export type PaymentMethod = "cash" | "bank" | "online" | "other"
+
+export interface Payment {
+  id: number
+  tenant_id: number
+  payment_no: string
+  customer_id: number
+  customer?: { id: number; name: string; customer_no: string } | null
+  order_id: number | null
+  order?: {
+    id: number
+    order_no: string
+    order_date?: string | null
+    total_amount?: string
+  } | null
+  amount: string
+  payment_method: PaymentMethod
+  payment_method_label: string
+  paid_at: string
+  status: PaymentStatus
+  status_label: string
+  reference_no: string | null
+  received_by: number
+  receiver?: { id: number; name: string } | null
+  remark: string | null
+  creator?: { id: number; name: string } | null
+  refunded_amount: string
+  reserved_refund_amount: string
+  refundable_amount: string
+  refunds?: Refund[]
+  created_at: string | null
+  updated_at: string | null
+}
+
+export type RefundStatus = "pending" | "approved" | "paid" | "rejected"
+
+export interface Refund {
+  id: number
+  tenant_id: number
+  refund_no: string
+  payment_id: number
+  payment?: {
+    id: number
+    payment_no: string
+    amount: string
+    payment_method: PaymentMethod
+    payment_method_label: string
+    paid_at: string | null
+    status: PaymentStatus
+    status_label: string
+    customer?: { id: number; name: string; customer_no: string } | null
+  } | null
+  order_id: number | null
+  order?: { id: number; order_no: string; order_date?: string | null } | null
+  amount: string
+  reason: string | null
+  status: RefundStatus
+  status_label: string
+  requested_by: number
+  requester?: { id: number; name: string } | null
+  approved_by: number | null
+  approver?: { id: number; name: string } | null
+  approved_at: string | null
+  refunded_at: string | null
+  created_at: string | null
+  updated_at: string | null
+}
+
+export interface PaymentFormOptions {
+  customers: { id: number; name: string; customer_no: string }[]
+  orders: {
+    id: number
+    order_no: string
+    customer_id: number
+    customer_name: string | null
+    order_date: string | null
+    total_amount: string
+    received_amount: string
+    status: OrderStatus
+    status_label: string
+  }[]
+}
+
+export interface ReportSummary {
+  range: { date_from: string | null; date_to: string | null }
+  customers: {
+    total: number
+    new_count: number
+    trend: { month: string; count: number }[]
+  }
+  leads: {
+    total: number
+    converted: number
+    conversion_rate: number
+  }
+  opportunities: {
+    count: number
+    total_amount: string
+    won_count: number
+    won_amount: string
+    stages: { stage: string; stage_name: string; count: number; amount: string }[]
+  }
+  contracts: {
+    count: number
+    total_amount: string
+    signed_count: number
+    signed_amount: string
+  }
+  orders: {
+    count: number
+    total_amount: string
+    received_amount: string
+    outstanding_amount: string
+    statuses: { status: string; status_label: string; count: number; amount: string }[]
+  }
+  finance: {
+    payment_count: number
+    payment_total: string
+    voided_count: number
+    refund_total: string
+    refund_paid_total: string
+    refund_pending_count: number
+    refund_pending_amount: string
+    net_received: string
+    monthly: { month: string; payment_amount: string; refund_amount: string }[]
+  }
+  cases: {
+    total: number
+    by_type: { case_type: string; case_type_label: string; count: number }[]
+    by_status: { status: string; status_label: string; count: number }[]
+  }
+  performance: {
+    by_owner: {
+      owner_user_id: number
+      owner_name: string
+      department_name: string | null
+      contracts_count: number
+      contract_amount: string
+      orders_count: number
+      order_amount: string
+      received_amount: string
+    }[]
+    by_department: {
+      department_id: number
+      department_name: string
+      contracts_count: number
+      contract_amount: string
+      orders_count: number
+      order_amount: string
+      received_amount: string
+    }[]
+  }
+}

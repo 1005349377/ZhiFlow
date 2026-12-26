@@ -74,4 +74,14 @@ class Order extends Model
     {
         return $this->hasMany(IpCase::class)->orderBy('id');
     }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->orderBy('id');
+    }
+
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(Refund::class)->orderBy('id');
+    }
 }

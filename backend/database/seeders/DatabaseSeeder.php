@@ -38,6 +38,7 @@ class DatabaseSeeder extends Seeder
             'contracts.view', 'contracts.create', 'contracts.update', 'contracts.status', 'contracts.attachments',
             'orders.view', 'orders.create', 'orders.update', 'orders.status', 'orders.generate_cases',
             'ip-cases.view', 'ip-cases.create', 'ip-cases.update', 'ip-cases.status', 'ip-cases.events', 'ip-cases.attachments',
+            'payments.view', 'payments.create', 'refunds.view', 'refunds.create', 'reports.view',
         ],
         '销售人员' => [
             'dashboard.view',
@@ -53,6 +54,7 @@ class DatabaseSeeder extends Seeder
             'contracts.view', 'contracts.create', 'contracts.update', 'contracts.status', 'contracts.attachments',
             'orders.view', 'orders.create', 'orders.update', 'orders.status', 'orders.generate_cases',
             'ip-cases.view', 'ip-cases.create', 'ip-cases.update', 'ip-cases.status', 'ip-cases.events', 'ip-cases.attachments',
+            'payments.view', 'payments.create', 'refunds.view', 'refunds.create', 'reports.view',
         ],
         '案件主管' => [
             'dashboard.view', 'customers.view', 'orders.view',
@@ -62,11 +64,17 @@ class DatabaseSeeder extends Seeder
             'dashboard.view', 'customers.view', 'orders.view',
             'ip-cases.view', 'ip-cases.update', 'ip-cases.status', 'ip-cases.events', 'ip-cases.attachments',
         ],
-        '财务人员' => ['dashboard.view'],
+        '财务人员' => [
+            'dashboard.view',
+            'payments.view', 'payments.create', 'payments.void',
+            'refunds.view', 'refunds.create', 'refunds.approve', 'refunds.pay',
+            'reports.view', 'reports.export',
+        ],
         '只读审计人员' => [
             'dashboard.view', 'audit-logs.view', 'customers.view', 'leads.view', 'follow-ups.view',
             'opportunities.view', 'opportunity-stages.view', 'quotes.view',
             'service-items.view', 'contracts.view', 'orders.view', 'ip-cases.view',
+            'payments.view', 'refunds.view', 'reports.view',
         ],
     ];
 

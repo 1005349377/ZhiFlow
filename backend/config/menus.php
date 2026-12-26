@@ -132,6 +132,36 @@ return [
         ],
     ],
     [
+        'key' => 'finance',
+        'label' => '财务管理',
+        'icon' => 'Wallet',
+        'path' => null,
+        'permission' => null,
+        'children' => [
+            [
+                'key' => 'payments',
+                'label' => '收款记录',
+                'icon' => 'Wallet',
+                'path' => '/payments',
+                'permission' => 'payments.view',
+            ],
+            [
+                'key' => 'refunds',
+                'label' => '退款记录',
+                'icon' => 'RotateCcw',
+                'path' => '/refunds',
+                'permission' => 'refunds.view',
+            ],
+        ],
+    ],
+    [
+        'key' => 'reports',
+        'label' => '统计报表',
+        'icon' => 'BarChart3',
+        'path' => '/reports',
+        'permission' => 'reports.view',
+    ],
+    [
         'key' => 'system',
         'label' => '系统设置',
         'icon' => 'Settings',

@@ -256,10 +256,31 @@
 | DELETE | `/ip-cases/{id}/attachments/{attachmentId}` | `ip-cases.attachments` | 删除附件并清理私有文件 |
 | GET | `/ip-cases/{id}/attachments/{attachmentId}/download` | `ip-cases.view` | 鉴权下载附件（流式响应，不暴露存储路径） |
 
+## Phase 6 已实现端点
+
+### 收款
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/payments/options` | `payments.view` | 表单选项：当前用户数据范围内客户（最多 200）与订单（最多 200，可按 `customer_id` 过滤）；不暴露敏感字段 |
+| GET | `/payments` | `payments.view` | 分页列表（数据范围跟随关联订单/客户）；筛选 `keyword`（收款编号/外部流水号/客户名/订单号）、`status`、`payment_method`、`customer_id`、`order_id`、`received_by`、`paid_at_from/to`、`created_from/to`；排序 `sort_by`（created_at/updated_at/paid_at/amount）；返回 `refunded_amount`、`reserved_refund_amount`、`refundable_amount` |
+| POST | `/payments` | `payments.create` | 登记收款；自动生成 `payment_no`（`SK-YYYY-NNNN`）；`customer_id`、`amount`、`payment_method`、`paid_at` 必填；`order_id` 可空，须属于所选客户（422 `ORDER_CUSTOMER_MISMATCH`）且不能为已取消订单（422 `ORDER_CANCELLED`）；关联订单时同步 `orders.received_amount`；写审计 `payment.created` |
+| GET | `/payments/{id}` | `payments.view` | 收款详情（含客户、订单、经办人、创建人、退款记录与可退金额）；跨租户 404 |
+| PATCH | `/payments/{id}/void` | `payments.void` | 作废收款；仅 `confirmed` 可作废（422 `PAYMENT_STATUS_INVALID`）；存在未驳回退款时禁止（422 `PAYMENT_HAS_REFUNDS`）；写审计 `payment.voided` 并重算订单已收金额 |
+
+### 退款
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/refunds` | `refunds.view` | 分页列表（数据范围跟随原收款）；筛选 `keyword`（退款编号/原收款编号/客户名/订单号）、`status`、`payment_id`、`order_id`、`requested_by`、`approved_by`、`created_from/to`；排序 `sort_by`（created_at/updated_at/amount） |
+| POST | `/refunds` | `refunds.create` | 申请退款；自动生成 `refund_no`（`TK-YYYY-NNNN`）；`payment_id`、`amount`、`reason` 必填；原收款须为 `confirmed`（422 `PAYMENT_NOT_REFUNDABLE`）且金额不超过可退余额（422 `REFUND_EXCEEDS_BALANCE`，事务行锁）；写审计 `refund.created` |
+| GET | `/refunds/{id}` | `refunds.view` | 退款详情（含原收款与客户、订单、申请人、审批人、时间节点）；跨租户 404 |
+| PATCH | `/refunds/{id}/status` | `refunds.approve` | 退款审批：`status=approved` 通过或 `rejected` 驳回；仅 `pending` 可审批（422 `REFUND_STATUS_INVALID`）；写审计 `refund.approved` / `refund.rejected` |
+| PATCH | `/refunds/{id}/paid` | `refunds.pay` | 登记退款完成：仅 `approved` 可操作（422 `REFUND_STATUS_INVALID`）；写审计 `refund.paid` 并重算关联订单已收金额 |
+
+### 统计报表与导出
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/reports/summary` | `reports.view` | 经营统计（强制租户 + 数据范围过滤）；筛选 `date_from`、`date_to`（`date_from` 不能晚于 `date_to`）；返回 `customers`（总数/新增/月度趋势）、`leads`（转化率）、`opportunities`（金额/赢单/阶段分布）、`contracts`（金额/已签署）、`orders`（金额/已收/待收/状态分布）、`finance`（收款/退款/待审批/净额/月度汇总）、`cases`（类型与状态分布）、`performance`（员工与部门业绩） |
+| GET | `/reports/export` | `reports.export` + `throttle:10,1` | 导出 CSV（UTF-8 BOM，最多 5000 行）；`type` 必填：`customers/leads/opportunities/contracts/orders/payments/refunds/ip_cases`；可选 `date_from`、`date_to`、`status`、`payment_method`、`case_type`；应用数据范围过滤并写审计 `report.exported`（含类型、筛选条件、行数） |
+
 ## 后续 Phase 端点（规划）
-```
-/api/v1/payments
-/api/v1/refunds
-/api/v1/reports
-```
-按 Phase 落地后逐个补充。
+- Phase 7：稳定性与部署，无新增业务端点规划。

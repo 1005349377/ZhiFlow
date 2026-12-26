@@ -13,6 +13,8 @@ return [
         'sales' => '销售管理',
         'contract' => '合同与订单',
         'case' => '案件管理',
+        'finance' => '财务管理',
+        'report' => '统计报表',
         'system' => '组织与权限',
         'audit' => '操作审计',
         'dictionary' => '数据字典',
@@ -82,6 +84,18 @@ return [
         'ip-cases.status' => ['label' => '变更案件状态', 'group' => 'case'],
         'ip-cases.events' => ['label' => '登记案件进度', 'group' => 'case'],
         'ip-cases.attachments' => ['label' => '管理案件附件', 'group' => 'case'],
+
+        'payments.view' => ['label' => '查看收款记录', 'group' => 'finance'],
+        'payments.create' => ['label' => '登记收款', 'group' => 'finance'],
+        'payments.void' => ['label' => '作废收款', 'group' => 'finance'],
+
+        'refunds.view' => ['label' => '查看退款记录', 'group' => 'finance'],
+        'refunds.create' => ['label' => '申请退款', 'group' => 'finance'],
+        'refunds.approve' => ['label' => '审批退款', 'group' => 'finance'],
+        'refunds.pay' => ['label' => '登记退款完成', 'group' => 'finance'],
+
+        'reports.view' => ['label' => '查看统计报表', 'group' => 'report'],
+        'reports.export' => ['label' => '导出报表数据', 'group' => 'report'],
 
         'users.view' => ['label' => '查看员工', 'group' => 'system'],
         'users.create' => ['label' => '新增员工', 'group' => 'system'],

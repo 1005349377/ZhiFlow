@@ -88,6 +88,16 @@ class Customer extends Model
         return $this->hasMany(Lead::class);
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(Refund::class);
+    }
+
     /**
      * 负责人变更历史（来自操作审计）
      */

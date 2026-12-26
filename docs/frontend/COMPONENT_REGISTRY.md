@@ -135,22 +135,32 @@
 | CaseEventDialog | `cases/case-event-dialog.tsx` | `CaseEventDialog` | 案件进度事件登记弹窗（event_type、event_date、title、content、可空 next_deadline_at） |
 | CaseDeadlineDialog | `cases/case-deadline-dialog.tsx` | `CaseDeadlineDialog` | 调整/清除案件下一期限弹窗；关闭时卸载内部表单以保证重新打开以最新期限初始化 |
 
+## 二（补充）、业务组件（Phase 6，`frontend/src/components/{payments,refunds}/`）
+
+| 组件 | 文件 | 导出 | 说明 |
+|---|---|---|---|
+| PaymentFormSheet | `payments/payment-form-sheet.tsx` | `PaymentFormSheet` | 收款登记抽屉（RHF + Zod）；客户必选、订单可选（按客户联动，自动带出待收金额并展示订单金额/已收/待收）、金额、收款方式、收款时间 DatePicker、外部流水号、备注；选项来自 `/payments/options` |
+| PaymentDetailSheet | `payments/payment-detail-sheet.tsx` | `PaymentDetailSheet` | 收款详情抽屉；展示收款信息、已退/退款占用中/可退余额与退款记录表格；按权限与状态展示「申请退款」「作废收款」（ConfirmDialog） |
+| RefundFormSheet | `refunds/refund-form-sheet.tsx` | `RefundFormSheet` | 退款申请抽屉（RHF + Zod）；支持从收款列表/详情预设原收款或从已确认收款中选择，展示可退余额并校验退款金额上限，填写退款原因 |
+| RefundDetailSheet | `refunds/refund-detail-sheet.tsx` | `RefundDetailSheet` | 退款详情抽屉；展示退款状态、原收款与客户、订单、申请人/审批人、时间节点与退款原因；按状态与权限展示通过审批/驳回申请/登记退款完成（ConfirmDialog） |
+
 ## 三、新增组件流程
 1. 先检索本表与 `src/components/`，确认无同类组件。
 2. 通用 UI 优先用 `npx shadcn@latest add <name>` 引入；业务通用组件放 `src/components/shared/`。
 3. 必须支持加载、空、错误、禁用等必要状态，文案使用简体中文。
 4. 完成后登记到本表（文件、导出、属性、用途）。
 
-## 四、页面与请求约定（Phase 1–5）
+## 四、页面与请求约定（Phase 1–6）
 - 请求封装：`src/lib/api.ts`（`request` / `requestData` / `requestPage` / `ApiError`，并导出 `API_BASE_URL`；Token 存 `localStorage` 的 `zhiflow_token`；401 时清 Token 并派发 `zhiflow:unauthorized` 事件）。
 - 登录态：`src/hooks/use-auth.ts` 的 `useAuth()`（基于 TanStack Query 拉取 `/auth/me`，提供 `user`、`roles`、`permissions`、`menus`、`can(permission)`、`logout()`）。
-- 接口服务：`src/services/*.ts`（auth、users、departments、roles、dictionaries、audit-logs、dashboard；Phase 2 新增 options、customers、contacts、customer-tags、leads、follow-ups；Phase 3 新增 opportunity-stages、opportunities、quotes，并在 follow-ups 中增加提醒接口 `fetchFollowUpReminders`；Phase 4 新增 service-items、contracts（含附件上传/删除/鉴权 blob 下载）、orders（含 `generateOrderCases`），并在 options 增加 `service_items`；Phase 5 新增 `ip-cases`（案件 CRUD、状态、期限、主体、进度事件、附件上传/删除/鉴权 blob 下载、期限提醒 `fetchIpCaseDeadlines`））。
-- 页面：`/login`、`/dashboard`、`/system/{users,departments,roles,dictionaries,audit-logs}`；Phase 2 新增 `/customers`、`/customers/[id]`、`/leads`、`/follow-ups`、`/customer-tags`；Phase 3 新增 `/opportunities`、`/opportunities/[id]`、`/quotes`、`/opportunity-stages`、`/follow-up-reminders`，并将 `/customers/[id]` 商机 Tab 替换为真实商机列表与新增入口；Phase 4 新增 `/contracts`、`/orders`、`/service-items`，并将 `/customers/[id]` 合同 Tab、订单 Tab 替换为真实列表、新增入口与详情弹层；Phase 5 新增 `/cases`（列表/筛选/排序/详情/新增编辑）、`/case-deadlines`（期限提醒统计与卡片列表），并将 `/customers/[id]` 案件 Tab 替换为真实列表、新增入口与详情弹层。
+- 接口服务：`src/services/*.ts`（auth、users、departments、roles、dictionaries、audit-logs、dashboard；Phase 2 新增 options、customers、contacts、customer-tags、leads、follow-ups；Phase 3 新增 opportunity-stages、opportunities、quotes，并在 follow-ups 中增加提醒接口 `fetchFollowUpReminders`；Phase 4 新增 service-items、contracts（含附件上传/删除/鉴权 blob 下载）、orders（含 `generateOrderCases`），并在 options 增加 `service_items`；Phase 5 新增 `ip-cases`（案件 CRUD、状态、期限、主体、进度事件、附件上传/删除/鉴权 blob 下载、期限提醒 `fetchIpCaseDeadlines`）；Phase 6 新增 `payments`（列表/详情/登记/作废/表单选项）、`refunds`（列表/详情/申请/审批/退款完成）、`reports`（统计汇总 `fetchReportSummary`、鉴权 blob CSV 导出 `downloadReportExport`））。
+- 页面：`/login`、`/dashboard`、`/system/{users,departments,roles,dictionaries,audit-logs}`；Phase 2 新增 `/customers`、`/customers/[id]`、`/leads`、`/follow-ups`、`/customer-tags`；Phase 3 新增 `/opportunities`、`/opportunities/[id]`、`/quotes`、`/opportunity-stages`、`/follow-up-reminders`，并将 `/customers/[id]` 商机 Tab 替换为真实商机列表与新增入口；Phase 4 新增 `/contracts`、`/orders`、`/service-items`，并将 `/customers/[id]` 合同 Tab、订单 Tab 替换为真实列表、新增入口与详情弹层；Phase 5 新增 `/cases`（列表/筛选/排序/详情/新增编辑）、`/case-deadlines`（期限提醒统计与卡片列表），并将 `/customers/[id]` 案件 Tab 替换为真实列表、新增入口与详情弹层；Phase 6 新增 `/payments`（收款列表/筛选/登记/详情/作废/申请退款）、`/refunds`（退款列表/筛选/申请/详情/审批/登记退款完成）、`/reports`（经营统计卡片、客户新增趋势、收款退款月度汇总、商机/订单/案件分布、员工与部门业绩、日期筛选与 CSV 导出）。
 - 表单统一使用 React Hook Form + Zod，弹层新增/编辑使用 Sheet，二次确认使用 ConfirmDialog，状态标签使用 StatusBadge + 常量映射（`src/lib/constants.ts`）。
-- 业务枚举与颜色映射集中在 `src/lib/constants.ts`：`CUSTOMER_STATUS_OPTIONS`、`CUSTOMER_TYPE_OPTIONS`、`LEAD_STATUS_OPTIONS`、`FOLLOW_UP_TYPE_OPTIONS`、`OPPORTUNITY_STATUS_OPTIONS`、`QUOTE_STATUS_OPTIONS`、`SERVICE_CATEGORY_OPTIONS`、`CONTRACT_STATUS_OPTIONS`、`ORDER_STATUS_OPTIONS`、`CASE_STATUS_OPTIONS`、`REMINDER_STATUS_OPTIONS`、`SERVICE_TYPE_OPTIONS`、`PARTY_TYPE_OPTIONS`、`EVENT_TYPE_OPTIONS`、`caseTypeFieldLabels`、`TAG_COLOR_OPTIONS` / `tagTone`、`formatMoney`，并补充审计动作与主体类型中文映射。
+- 业务枚举与颜色映射集中在 `src/lib/constants.ts`：`CUSTOMER_STATUS_OPTIONS`、`CUSTOMER_TYPE_OPTIONS`、`LEAD_STATUS_OPTIONS`、`FOLLOW_UP_TYPE_OPTIONS`、`OPPORTUNITY_STATUS_OPTIONS`、`QUOTE_STATUS_OPTIONS`、`SERVICE_CATEGORY_OPTIONS`、`CONTRACT_STATUS_OPTIONS`、`ORDER_STATUS_OPTIONS`、`CASE_STATUS_OPTIONS`、`REMINDER_STATUS_OPTIONS`、`PAYMENT_STATUS_OPTIONS`、`PAYMENT_METHOD_OPTIONS`、`REFUND_STATUS_OPTIONS`、`SERVICE_TYPE_OPTIONS`、`PARTY_TYPE_OPTIONS`、`EVENT_TYPE_OPTIONS`、`caseTypeFieldLabels`、`TAG_COLOR_OPTIONS` / `tagTone`、`formatMoney`，并补充审计动作（含 Phase 6 收款/退款/导出）与主体类型中文映射。
 - 业务表单的负责人/部门/字典/服务项目选项统一来自 `GET /options`（`services/options.ts`），避免依赖系统管理权限。
 - 前端金额仅做预览展示，报价、合同、订单最终金额始终以后端返回为准；状态流转均有二次确认或明确校验提示。
 - 合同附件与案件附件下载均通过 `downloadContractAttachment` / `downloadIpCaseAttachment` 携带 Bearer Token 请求 blob 后触发浏览器下载，不直接使用公开文件 URL。
+- 报表导出通过 `downloadReportExport` 携带 Bearer Token 请求 CSV blob 并触发浏览器下载，导出类型与日期筛选由前端传入，权限、数据范围、限流与审计由后端强制校验。
 
 ## 五、已知约定与注意事项
 - `next.config.ts` 已关闭 `cacheComponents` / `partialPrefetching`：TanStack Table v8 内部在渲染期调用 `Date.now()`，与 Cache Components 预渲染检查冲突；如后续启用需重新评估。

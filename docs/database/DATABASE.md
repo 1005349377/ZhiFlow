@@ -75,6 +75,18 @@
 - 案件下一期限 `next_deadline_at` 仅通过专用期限接口或登记事件同步变更，并写审计 `ip_case.deadline_changed`。
 - 案件附件使用 `local` 私有磁盘 `cases/{tenant_id}/{case_id}/`，删除附件记录时同步删除文件。
 
+## 已建表（Phase 6）
+| 表 | 说明 | 关键字段与约束 |
+|---|---|---|
+| `payments` | 收款记录 | `tenant_id`、`payment_no`（唯一 `(tenant_id, payment_no)`，`SK-YYYY-NNNN`）、`customer_id`、`order_id`（可空）、`amount` decimal(12,2)、`payment_method`(cash/bank/online/other)、`paid_at`、`status`(confirmed/voided)、`reference_no`(100)、`received_by`、`remark`、`created_by`、`updated_by`、软删除 `deleted_at`；索引 customer/order/status/paid_at/received_by；外键 tenant/customer/order(nullOnDelete)/received_by |
+| `refunds` | 退款记录 | `tenant_id`、`refund_no`（唯一 `(tenant_id, refund_no)`，`TK-YYYY-NNNN`）、`payment_id`、`order_id`（可空）、`amount` decimal(12,2)、`reason`、`status`(pending/approved/paid/rejected)、`requested_by`、`approved_by`（可空）、`approved_at`、`refunded_at`、软删除 `deleted_at`；索引 payment/order/status/requested_by；外键 tenant/payment/order(nullOnDelete)/requested_by/approved_by(nullOnDelete) |
+
+### Phase 6 说明
+- 财务记录不允许物理删除（软删除 + 状态流转），作废、审批、退款完成均写审计。
+- 退款申请在事务内对原收款行加锁校验可退余额；可退余额 = 原收款金额 - 占用中退款（pending/approved/paid）。
+- `orders.received_amount` 由收款/退款服务在事务内重算：Σ已确认收款 - Σ已退款（下限 0）。
+- 收款数据范围跟随关联订单（优先）或客户；退款数据范围跟随原收款；报表与导出统一复用这些可见性规则。
+
 ## 租户隔离实现
 - 模型层：`App\Models\Concerns\BelongsToTenant` 全局作用域自动追加 `tenant_id` 条件，创建时自动填充 `tenant_id`。
 - 请求层：`SetTenantContext` 中间件在认证后注入租户上下文，并设置 Spatie 团队 ID。
@@ -86,7 +98,7 @@
 | CRM 与销售 | opportunities, opportunity_stages, quotes, quote_items | 已完成（Phase 3） |
 | 合同/订单/案件 | service_items, contracts, contract_items, contract_attachments, orders, order_items, ip_cases | 已完成（Phase 4 最小表） |
 | 案件完善 | ip_case_parties, ip_case_events, ip_case_attachments（及 ip_cases.department_id 扩展） | 已完成（Phase 5） |
-| 财务 | payments, refunds | Phase 6 |
+| 财务 | payments, refunds | 已完成（Phase 6） |
 
 ## 关系完整性
 - 删除客户不得级联删除合同、订单、案件和财务记录；重要记录优先停用/归档。
@@ -98,3 +110,4 @@
 - 合同明细、订单明细在各自可编辑状态下整体替换并重算金额；合同附件使用 `local` 私有磁盘，删除附件记录时同步删除文件。
 - 订单明细生成案件通过 `ip_cases.order_item_id` 唯一索引 `(tenant_id, order_item_id)` 保证幂等（该列为空时不受限制，兼容 Phase 5 手动创建案件）。
 - `contracts.quote_id` 使用 `nullOnDelete` 保留合同历史；合同/订单/案件禁止无痕物理删除，统一软删除。
+- 收款/退款使用软删除且仅允许状态流转（作废、审批、退款完成），不提供删除接口；删除订单时 `payments.order_id`/`refunds.order_id` 置空保留财务历史。
