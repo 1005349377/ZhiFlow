@@ -30,6 +30,12 @@
 - 测试：`php artisan test` → 92 passed（1508 assertions）；`npx tsc --noEmit`、`npm run lint`、`npm run build` 通过；浏览器实测客户列表导出成功提示、导入弹窗与模板下载入口正常；真实接口验证管理员已获得 `customers.export` / `customers.import`。
 - 文档：更新 API.md、COMPONENT_REGISTRY.md、CURRENT.md、TASKS.md、SESSION.md。
 
+## 增量功能：工作台经营看板（2026-12-26）
+- 前端：`frontend/src/app/(dashboard)/dashboard/page.tsx` 重构为权限感知看板；复用 `/reports/summary`、`/follow-up-reminders`、`/ip-case-deadlines`、`/follow-ups`、`/ip-cases` 接口，不新增后端接口与迁移。
+- 模块：经营概览 8 卡片、待办与提醒（跟进提醒/案件期限）、趋势与动态（近 6 个月回款趋势/最近跟进/最近案件）、当前账号与快捷入口。
+- 验证：`npx tsc --noEmit`、`npm run lint`、`npm run build` 通过；浏览器实测管理员工作台 8 张经营概览卡片、跟进提醒（已逾期 0 / 即将到期 2）、案件期限（已逾期 0 / 即将到期 1）、回款趋势、最近跟进与最近案件均正常渲染，控制台无错误。
+- 文档：更新 README.md、CURRENT.md、TASKS.md、SESSION.md；尚未提交 Git。
+
 ## Known Issues
 - 暂无代码阻塞项；Phase 7 与多标签页已于 `7e1f957` 提交推送，业务列表导入导出与独立权限控制已于 `787c1c1` 提交推送；生产上线前需同步执行 Seeder 以写入新增权限点。
 - 本地开发库保留 Phase 3–6 联调数据；清理需明确授权执行 `migrate:fresh --seed`。
