@@ -4,6 +4,7 @@ import { useCallback } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
 
+import { clearAllTabStorage } from "@/hooks/use-tab-state"
 import { clearToken, hasToken } from "@/lib/api"
 import { fetchMe, logout as logoutApi } from "@/services/auth"
 import type { MenuItem, User } from "@/types/api"
@@ -34,6 +35,7 @@ export function useAuth() {
     } catch {
       // 退出接口失败时仍清理本地登录态
     }
+    clearAllTabStorage()
     clearToken()
     queryClient.clear()
     router.replace("/login")

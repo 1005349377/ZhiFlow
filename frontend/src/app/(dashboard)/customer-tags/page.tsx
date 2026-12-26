@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+
+import { useTabState } from "@/hooks/use-tab-state"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Loader2Icon, PlusIcon } from "lucide-react"
@@ -204,8 +206,8 @@ export default function CustomerTagsPage() {
   const { can } = useAuth()
   const queryClient = useQueryClient()
 
-  const [keyword, setKeyword] = React.useState("")
-  const [statusFilter, setStatusFilter] = React.useState("all")
+  const [keyword, setKeyword] = useTabState("keyword", "")
+  const [statusFilter, setStatusFilter] = useTabState("statusFilter", "all")
   const [sheetOpen, setSheetOpen] = React.useState(false)
   const [editingTag, setEditingTag] = React.useState<CustomerTag | null>(null)
   const [deleteTarget, setDeleteTarget] = React.useState<CustomerTag | null>(null)

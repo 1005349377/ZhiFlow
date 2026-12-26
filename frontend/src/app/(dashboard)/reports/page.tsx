@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+
+import { useTabState } from "@/hooks/use-tab-state"
 import { useQuery } from "@tanstack/react-query"
 import { DownloadIcon, Loader2Icon, RotateCcwIcon, SearchIcon } from "lucide-react"
 import { toast } from "sonner"
@@ -84,10 +86,10 @@ function SectionCard({
 export default function ReportsPage() {
   const { can } = useAuth()
 
-  const [dateFrom, setDateFrom] = React.useState("")
-  const [dateTo, setDateTo] = React.useState("")
-  const [appliedFilters, setAppliedFilters] = React.useState<ReportFilters>({})
-  const [exportType, setExportType] = React.useState("payments")
+  const [dateFrom, setDateFrom] = useTabState("dateFrom", "")
+  const [dateTo, setDateTo] = useTabState("dateTo", "")
+  const [appliedFilters, setAppliedFilters] = useTabState<ReportFilters>("appliedFilters", {})
+  const [exportType, setExportType] = useTabState("exportType", "payments")
   const [exporting, setExporting] = React.useState(false)
 
   const summaryQuery = useQuery({

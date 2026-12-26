@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+
+import { useTabState } from "@/hooks/use-tab-state"
 import { useRouter } from "next/navigation"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { SortingState } from "@tanstack/react-table"
@@ -45,15 +47,15 @@ export default function LeadsPage() {
   const { can } = useAuth()
   const queryClient = useQueryClient()
 
-  const [keyword, setKeyword] = React.useState("")
-  const [statusFilter, setStatusFilter] = React.useState("all")
-  const [sourceFilter, setSourceFilter] = React.useState("all")
-  const [ownerFilter, setOwnerFilter] = React.useState("all")
-  const [createdFrom, setCreatedFrom] = React.useState("")
-  const [createdTo, setCreatedTo] = React.useState("")
-  const [page, setPage] = React.useState(1)
-  const [pageSize, setPageSize] = React.useState(20)
-  const [sorting, setSorting] = React.useState<SortingState>([])
+  const [keyword, setKeyword] = useTabState("keyword", "")
+  const [statusFilter, setStatusFilter] = useTabState("statusFilter", "all")
+  const [sourceFilter, setSourceFilter] = useTabState("sourceFilter", "all")
+  const [ownerFilter, setOwnerFilter] = useTabState("ownerFilter", "all")
+  const [createdFrom, setCreatedFrom] = useTabState("createdFrom", "")
+  const [createdTo, setCreatedTo] = useTabState("createdTo", "")
+  const [page, setPage] = useTabState("page", 1)
+  const [pageSize, setPageSize] = useTabState("pageSize", 20)
+  const [sorting, setSorting] = useTabState<SortingState>("sorting", [])
 
   const [formOpen, setFormOpen] = React.useState(false)
   const [editingLead, setEditingLead] = React.useState<Lead | null>(null)

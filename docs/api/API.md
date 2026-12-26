@@ -282,5 +282,8 @@
 | GET | `/reports/summary` | `reports.view` | 经营统计（强制租户 + 数据范围过滤）；筛选 `date_from`、`date_to`（`date_from` 不能晚于 `date_to`）；返回 `customers`（总数/新增/月度趋势）、`leads`（转化率）、`opportunities`（金额/赢单/阶段分布）、`contracts`（金额/已签署）、`orders`（金额/已收/待收/状态分布）、`finance`（收款/退款/待审批/净额/月度汇总）、`cases`（类型与状态分布）、`performance`（员工与部门业绩） |
 | GET | `/reports/export` | `reports.export` + `throttle:10,1` | 导出 CSV（UTF-8 BOM，最多 5000 行）；`type` 必填：`customers/leads/opportunities/contracts/orders/payments/refunds/ip_cases`；可选 `date_from`、`date_to`、`status`、`payment_method`、`case_type`；应用数据范围过滤并写审计 `report.exported`（含类型、筛选条件、行数） |
 
-## 后续 Phase 端点（规划）
-- Phase 7：稳定性与部署，无新增业务端点规划。
+## Phase 7 稳定性与部署（无新增业务端点）
+- 未认证的 API 请求统一返回 `401 UNAUTHENTICATED` JSON（不再重定向到不存在的登录页路由）。
+- 健康检查使用 Laravel 内置 `GET /up`（无需认证，返回 200）。
+- CORS 仅允许 `FRONTEND_URL` / `CORS_ALLOWED_ORIGINS` 配置的前端来源；跨域响应暴露 `Content-Disposition` 以便前端下载附件。
+- 新增索引迁移不改变任何接口字段与响应结构；部署、备份恢复与发布检查见 `docs/ops/`。

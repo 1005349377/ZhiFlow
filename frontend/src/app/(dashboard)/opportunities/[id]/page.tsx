@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+
+import { useTabState } from "@/hooks/use-tab-state"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
@@ -37,6 +39,7 @@ export default function OpportunityDetailPage() {
   const params = useParams<{ id: string }>()
   const opportunityId = Number(params.id)
   const { can } = useAuth()
+  const [activeTab, setActiveTab] = useTabState("activeTab", "basic")
 
   const [editOpen, setEditOpen] = React.useState(false)
   const [stageOpen, setStageOpen] = React.useState(false)
@@ -189,7 +192,7 @@ export default function OpportunityDetailPage() {
         </div>
       </div>
 
-      <Tabs defaultValue="basic" className="gap-4">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-4">
         <TabsList>
           <TabsTrigger value="basic">基本信息</TabsTrigger>
           <TabsTrigger value="followups">跟进记录（{followUps.length}）</TabsTrigger>

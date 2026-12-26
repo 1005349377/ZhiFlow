@@ -1,0 +1,18 @@
+[Unit]
+Description=ZhiFlow Next.js Web
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/zhiflow/frontend
+Environment=NODE_ENV=production
+Environment=PORT=3000
+# 按服务器实际 Node 路径调整（例如 /usr/bin/npm）
+ExecStart=/usr/bin/npm run start -- -p 3000
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

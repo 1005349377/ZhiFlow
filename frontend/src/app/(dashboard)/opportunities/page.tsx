@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+
+import { useTabState } from "@/hooks/use-tab-state"
 import { useRouter } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
 import type { SortingState } from "@tanstack/react-table"
@@ -45,13 +47,13 @@ export default function OpportunitiesPage() {
   const router = useRouter()
   const { can } = useAuth()
 
-  const [keyword, setKeyword] = React.useState("")
-  const [stageFilter, setStageFilter] = React.useState("all")
-  const [statusFilter, setStatusFilter] = React.useState("all")
-  const [ownerFilter, setOwnerFilter] = React.useState("all")
-  const [page, setPage] = React.useState(1)
-  const [pageSize, setPageSize] = React.useState(20)
-  const [sorting, setSorting] = React.useState<SortingState>([])
+  const [keyword, setKeyword] = useTabState("keyword", "")
+  const [stageFilter, setStageFilter] = useTabState("stageFilter", "all")
+  const [statusFilter, setStatusFilter] = useTabState("statusFilter", "all")
+  const [ownerFilter, setOwnerFilter] = useTabState("ownerFilter", "all")
+  const [page, setPage] = useTabState("page", 1)
+  const [pageSize, setPageSize] = useTabState("pageSize", 20)
+  const [sorting, setSorting] = useTabState<SortingState>("sorting", [])
 
   const [formOpen, setFormOpen] = React.useState(false)
   const [editingOpportunity, setEditingOpportunity] = React.useState<Opportunity | null>(null)

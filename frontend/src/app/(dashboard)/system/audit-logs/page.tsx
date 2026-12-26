@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+
+import { useTabState } from "@/hooks/use-tab-state"
 import { useQuery } from "@tanstack/react-query"
 
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
@@ -32,12 +34,12 @@ import { fetchAuditLogs } from "@/services/audit-logs"
 import type { AuditLog } from "@/types/api"
 
 export default function AuditLogsPage() {
-  const [keyword, setKeyword] = React.useState("")
-  const [action, setAction] = React.useState("all")
-  const [dateFrom, setDateFrom] = React.useState<string | undefined>(undefined)
-  const [dateTo, setDateTo] = React.useState<string | undefined>(undefined)
-  const [page, setPage] = React.useState(1)
-  const [pageSize, setPageSize] = React.useState(20)
+  const [keyword, setKeyword] = useTabState("keyword", "")
+  const [action, setAction] = useTabState("action", "all")
+  const [dateFrom, setDateFrom] = useTabState<string | undefined>("dateFrom", undefined)
+  const [dateTo, setDateTo] = useTabState<string | undefined>("dateTo", undefined)
+  const [page, setPage] = useTabState("page", 1)
+  const [pageSize, setPageSize] = useTabState("pageSize", 20)
   const [detail, setDetail] = React.useState<AuditLog | null>(null)
 
   const logsQuery = useQuery({

@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+
+import { useTabState } from "@/hooks/use-tab-state"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -52,6 +54,7 @@ export default function CustomerDetailPage() {
   const customerId = Number(params.id)
   const { can } = useAuth()
   const queryClient = useQueryClient()
+  const [activeTab, setActiveTab] = useTabState("activeTab", "basic")
 
   const [editOpen, setEditOpen] = React.useState(false)
   const [contactOpen, setContactOpen] = React.useState(false)
@@ -301,7 +304,7 @@ export default function CustomerDetailPage() {
         </div>
       </div>
 
-      <Tabs defaultValue="basic" className="gap-4">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-4">
         <TabsList>
           <TabsTrigger value="basic">基本信息</TabsTrigger>
           <TabsTrigger value="contacts">联系人（{contacts.length}）</TabsTrigger>

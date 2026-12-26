@@ -49,9 +49,14 @@
 
 | 组件 | 文件 | 说明 |
 |---|---|---|
-| DashboardShell | `layout/dashboard-shell.tsx` | 后台整体布局：侧边栏（桌面折叠 + 移动端 Sheet）、顶栏、内容区；负责登录态守卫与 401 失效跳转（监听 `zhiflow:unauthorized` 事件） |
+| DashboardShell | `layout/dashboard-shell.tsx` | 后台整体布局：侧边栏（桌面折叠 + 移动端 Sheet）、顶栏、多标签页栏、内容区；负责登录态守卫与 401 失效跳转（监听 `zhiflow:unauthorized` 事件） |
 | Sidebar | `layout/sidebar.tsx` | 左侧导航，菜单由后端 `/auth/me` 按权限下发；支持折叠与分组展开；图标名通过固定映射解析 lucide 图标 |
 | Topbar | `layout/topbar.tsx` | 顶部导航：折叠/移动端菜单按钮、面包屑（按菜单配置与当前路由生成）、当前用户下拉菜单（角色展示 + 退出登录） |
+| PageTabs | `layout/page-tabs.tsx` | 后台多标签页栏：按用户维度在 sessionStorage 保留已打开页面，支持标签切换、单独关闭、当前标签滚动可见与滚动位置恢复；标签按菜单权限过滤，工作台固定不可关闭；详情页标题自动显示“客户详情 #ID / 商机详情 #ID” |
+
+### 多标签页状态 Hook（`frontend/src/hooks/use-tab-state.ts`）
+- `useTabState(key, initialValue)`：按当前 `pathname` 将筛选、分页、排序、详情 Tab 等状态持久化到 `sessionStorage`，切换标签或刷新后恢复；关闭标签时清理对应路径状态，退出登录时清理全部标签与状态。
+- 列表页的 `keyword`、筛选条件、`page`、`pageSize`、`sorting`，以及客户/商机详情页的 `activeTab` 已接入；`SearchForm` 的输入草稿也按路径保留。
 
 ## 二、业务共享组件（`frontend/src/components/shared/`）
 
@@ -59,7 +64,7 @@
 |---|---|---|---|
 | DataTable | `shared/data-table.tsx` | `DataTable`, `DataTableColumn<TData>`, `DataTableProps` | 通用数据表格。内置：加载骨架、错误状态（含重试）、空状态、受控排序、服务端分页栏、行点击、工具栏。属性：`columns`、`data`、`getRowId`、`loading`、`error`、`onRetry`、`emptyTitle`、`emptyDescription`、`emptyAction`、`sorting`、`onSortingChange`、`manualSorting`、`page`、`pageSize`、`total`、`onPageChange`、`onPageSizeChange`、`onRowClick`、`toolbar`、`skeletonRows` |
 | Pagination | `shared/pagination.tsx` | `Pagination` | 服务端分页栏：总条数、每页条数切换、页码（带省略号）、上一页/下一页。属性：`page`（从 1 开始）、`pageSize`、`total`、`onPageChange`、`onPageSizeChange`、`pageSizeOptions`、`disabled` |
-| SearchForm | `shared/search-form.tsx` | `SearchForm` | 关键词搜索表单：输入框 + 查询 + 重置，可放额外筛选控件（`children`）与右侧操作按钮（`actions`）。属性：`defaultValue`、`placeholder`、`loading`、`onSearch(keyword)`、`onReset`、`actions` |
+| SearchForm | `shared/search-form.tsx` | `SearchForm` | 关键词搜索表单：输入框 + 查询 + 重置，可放额外筛选控件（`children`）与右侧操作按钮（`actions`）。属性：`defaultValue`、`placeholder`、`loading`、`onSearch(keyword)`、`onReset`、`actions`；输入草稿通过 `useTabState` 按页面路径保留 |
 | FilterBar | `shared/filter-bar.tsx` | `FilterBar`, `FilterItem` | 筛选区容器与单项（标签 + 控件），统一间距与响应式换行。属性：`FilterBar`：`children`、`actions`；`FilterItem`：`label`、`htmlFor` |
 | DatePicker | `shared/date-picker.tsx` | `DatePicker`, `DATE_FORMAT` | 单日期选择器（Popover + Calendar，中文 locale，`yyyy-MM-dd` 字符串受控）。属性：`value`、`onChange`、`placeholder`、`disabled`、`clearable`、`minDate`、`maxDate` |
 | ConfirmDialog | `shared/confirm-dialog.tsx` | `ConfirmDialog` | 二次确认弹窗，支持 `variant: "destructive"`、`loading` 防重复提交。属性：`open`、`onOpenChange`、`title`、`description`、`confirmText`、`cancelText`、`variant`、`loading`、`onConfirm` |

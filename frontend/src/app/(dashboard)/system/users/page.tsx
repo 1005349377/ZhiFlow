@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+
+import { useTabState } from "@/hooks/use-tab-state"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { SortingState } from "@tanstack/react-table"
@@ -339,12 +341,12 @@ export default function UsersPage() {
   const { can } = useAuth()
   const queryClient = useQueryClient()
 
-  const [keyword, setKeyword] = React.useState("")
-  const [departmentId, setDepartmentId] = React.useState("all")
-  const [statusFilter, setStatusFilter] = React.useState("all")
-  const [page, setPage] = React.useState(1)
-  const [pageSize, setPageSize] = React.useState(20)
-  const [sorting, setSorting] = React.useState<SortingState>([])
+  const [keyword, setKeyword] = useTabState("keyword", "")
+  const [departmentId, setDepartmentId] = useTabState("departmentId", "all")
+  const [statusFilter, setStatusFilter] = useTabState("statusFilter", "all")
+  const [page, setPage] = useTabState("page", 1)
+  const [pageSize, setPageSize] = useTabState("pageSize", 20)
+  const [sorting, setSorting] = useTabState<SortingState>("sorting", [])
   const [sheetOpen, setSheetOpen] = React.useState(false)
   const [editingUser, setEditingUser] = React.useState<User | null>(null)
   const [statusTarget, setStatusTarget] = React.useState<User | null>(null)

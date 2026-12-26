@@ -1,37 +1,39 @@
 # Session Handoff
 
 ## Completed
-- Phase 6 后端：新增 `payments`、`refunds` 迁移/模型/枚举/Policy/Request/Resource；`PaymentService`（登记、作废、订单已收金额重算）、`RefundService`（申请行锁余额校验、审批、退款完成）、`ReportService`（经营统计与 8 类 CSV 导出）；`PaymentController`、`RefundController`、`ReportController`；权限/菜单/Seeder/路由/审计全部接入。
-- Phase 6 前端：`services/{payments,refunds,reports}.ts`；`components/payments/{payment-form-sheet,payment-detail-sheet}.tsx`；`components/refunds/{refund-form-sheet,refund-detail-sheet}.tsx`；页面 `/payments`、`/refunds`、`/reports`；类型、常量与侧边栏图标扩展。
-- 验证：后端全量 77 个测试通过；前端 TypeScript、ESLint、生产构建通过；真实接口联调（收款→退款→审批→退款完成→订单回写→报表→导出）与浏览器实测（收款/退款/报表页面与导出，控制台无 error）通过。
-- 文档更新：API、DATABASE、FINANCE、PERMISSIONS、COMPONENT_REGISTRY、DECISIONS（D-021）、CURRENT、TASKS。
+- Phase 7 测试补齐：新增 `BusinessTenantIsolationTest`（业务跨租户列表/详情/导出/附件）、`DataScopeAccessTest`（四种数据范围与部门子树、跨模块列表/报表/写操作）、`FileAccessSecurityTest`（合同/案件附件认证、租户、数据范围、IDOR、类型/大小、缺失文件）、`CriticalFlowTest`（线索→客户→商机→报价→合同→订单→案件→收款→退款→报表/导出/审计）。
+- 后端加固与配置：未认证 API 请求统一 401 JSON（修复重定向到不存在登录路由）；新增 `config/cors.php` 限制来源；`TRUSTED_PROXIES` 支持；`DatabaseSeeder` 支持 `INITIAL_ADMIN_PASSWORD`；新增迁移 `2026_12_26_000014_add_query_performance_indexes`。
+- 运维资产：`deploy/nginx/{zhiflow-api,zhiflow-web}.conf`、`deploy/systemd/{zhiflow-web,zhiflow-queue,zhiflow-scheduler}.service|.timer`、`deploy/scripts/{backup.sh,restore.sh}`。
+- 备份恢复演练：使用 `/tmp` 临时独立 MySQL 实例（端口 3307）恢复备份，逐表对比 44 张表 / 564 行行数与 `CHECKSUM TABLE` 0 差异；私有附件 2/2 文件 SHA-256 一致；临时库、临时实例与临时目录已清理，开发库未修改。
+- 文档：新增 `docs/ops/{DEPLOYMENT,BACKUP_RESTORE,PERFORMANCE,RELEASE_CHECKLIST}.md`；更新 README、API、DATABASE、ARCHITECTURE、DECISIONS（D-022）、CURRENT、TASKS、SESSION。
 
 ## Changed Files
-- 后端新增/修改：`backend/app/Enums/{PaymentStatus,PaymentMethod,RefundStatus}.php`、`backend/app/Models/{Payment,Refund,Order,Customer}.php`、`backend/app/Policies/{PaymentPolicy,RefundPolicy}.php`、`backend/app/Http/Requests/{Payment,Refund}/**`、`backend/app/Http/Controllers/Api/V1/{PaymentController,RefundController,ReportController}.php`、`backend/app/Http/Resources/{PaymentResource,RefundResource}.php`、`backend/app/Services/{PaymentService,RefundService,ReportService}.php`、`backend/database/migrations/2026_12_26_000013_create_payments_and_refunds_tables.php`、`backend/database/seeders/DatabaseSeeder.php`、`backend/config/{permissions,menus}.php`、`backend/routes/api.php`、`backend/tests/Feature/{PaymentRefundTest,ReportTest}.php`。
-- 前端新增/修改：`frontend/src/app/(dashboard)/{payments,refunds,reports}/page.tsx`、`frontend/src/components/payments/*`、`frontend/src/components/refunds/*`、`frontend/src/services/{payments,refunds,reports}.ts`、`frontend/src/types/api.ts`、`frontend/src/lib/constants.ts`、`frontend/src/components/layout/sidebar.tsx`。
-- 文档：`docs/{api/API.md,database/DATABASE.md,business/FINANCE.md,permissions/PERMISSIONS.md,frontend/COMPONENT_REGISTRY.md}`、`.agent/{CURRENT,TASKS,DECISIONS,SESSION}.md`。
+- 后端新增/修改：`backend/tests/Feature/{BusinessTenantIsolationTest,DataScopeAccessTest,FileAccessSecurityTest,CriticalFlowTest}.php`、`backend/database/migrations/2026_12_26_000014_add_query_performance_indexes.php`、`backend/bootstrap/app.php`、`backend/config/{cors,trustedproxy}.php`、`backend/database/seeders/DatabaseSeeder.php`、`backend/.env.example`。
+- 部署与脚本：`deploy/nginx/{zhiflow-api,zhiflow-web}.conf`、`deploy/systemd/{zhiflow-web,zhiflow-queue,zhiflow-scheduler}.service|.timer`、`deploy/scripts/{backup.sh,restore.sh}`。
+- 前端：`frontend/.env.example`。
+- 文档：`docs/ops/*`、`docs/{api/API.md,database/DATABASE.md,architecture/ARCHITECTURE.md}`、`README.md`、`.agent/{CURRENT,TASKS,DECISIONS,SESSION}.md`。
 
 ## Decisions
-- D-021：收款/退款软删除仅状态流转；退款申请行锁校验可退余额；收款可见性跟随关联订单/客户、退款跟随原收款；报表与导出统一应用租户与数据范围；导出需 `reports.export` + 限流 + 审计且不含敏感字段。
+- D-022：API 未认证统一 401 JSON；CORS 仅允许配置来源；新增列表/报表组合索引；备份恢复脚本通过 `MYSQL_PWD` 传递密码并默认拒绝覆盖已有库/业务库；生产管理员初始密码通过 `INITIAL_ADMIN_PASSWORD` 设置；运维文档统一放在 `docs/ops/`。
 
 ## Tests
-- `cd backend && php artisan test` → 77 passed（Phase 6 新增 `PaymentRefundTest` 3 个、`ReportTest` 2 个）
-- `cd frontend && npx tsc --noEmit` → 通过
-- `cd frontend && npm run lint` → 通过（0 error / 0 warning）
-- `cd frontend && npm run build` → 成功（新增 `/payments`、`/refunds`、`/reports`）
-- 真实接口联调（本地 MySQL）：创建收款 `SK-2026-0001`（订单 `DD-2026-0001` 500 元）→ 退款 `TK-2026-0001` 100 元 → 审批通过 → 登记退款完成 → 订单已收回写 400 元；报表与 CSV 导出正常。
-- 浏览器实测：`/payments`、收款详情（含退款记录）、`/refunds`、`/reports` 与导出成功提示，控制台无 error。
+- `cd backend && php artisan test` → 85 passed（1351 assertions，SQLite 内存库；Phase 7 新增 8 个测试）。
+- `cd backend && php artisan migrate --force` → 已执行 `2026_12_26_000014_add_query_performance_indexes`。
+- 本地 MySQL `EXPLAIN` 验证：列表查询命中新增索引并消除 filesort；案件期限查询命中 `ip_cases_tenant_id_next_deadline_at_index`。
+- 备份恢复演练：`backup.sh` 生成 db + storage 备份；`restore.sh` 恢复到临时库与临时附件目录；44 表 / 564 行行数与 CHECKSUM 0 差异；附件 2/2 文件 SHA 一致。
+- 前端校验：`npx tsc --noEmit`、`npm run lint`、`npm run build` 均通过（26 个页面路由）。
+- 健康检查：本地 `GET http://127.0.0.1:8000/up` 返回 200。
 
 ## Known Issues
-- Phase 6 已提交并推送至 origin/main（`5ac66de`）。
-- 本地开发库含 Phase 3–6 联调数据（含 `SK-2026-0001`、`TK-2026-0001`）。
-- 退款并发控制依赖 MySQL 行锁；SQLite 测试环境忽略行锁，生产 MySQL 生效。
-- 报表按模型数据范围与业务日期过滤；数据量增长后建议在 Phase 7 评估报表查询索引与缓存。
+- Phase 7 改动尚未提交推送，等待用户确认。
+- 本地开发库保留 Phase 3–6 联调数据；清理需明确授权执行 `migrate:fresh --seed`。
+- 生产恢复账号需具备目标库创建/恢复权限，或由 DBA 预建目标库并授权（本地开发账号无 `CREATE DATABASE` 权限）。
+- 本地数据量小，部分报表聚合查询优化器仍可能选择 `tenant_id` 前缀；生产需开启慢查询日志并按 `docs/ops/PERFORMANCE.md` 复核。
 
 ## Next Task
-- Phase 7：稳定性与部署（关键流程/租户隔离/数据权限/文件访问安全测试、慢查询与索引检查、生产配置与部署文档、备份恢复演练、发布检查清单）。
+- 提交并推送 Phase 7；随后按 `docs/ops/DEPLOYMENT.md` 与 `docs/ops/RELEASE_CHECKLIST.md` 准备生产环境上线。
 
 ## Context To Load
 - `AGENTS.md`、`.agent/CURRENT.md`、`.agent/TASKS.md`
-- `PROJECT_SPEC.md` 第 4、5、6、7 节（按需）
-- `docs/api/API.md`、`docs/database/DATABASE.md`、`docs/business/FINANCE.md`、`docs/permissions/PERMISSIONS.md`、`docs/frontend/COMPONENT_REGISTRY.md`
+- `docs/ops/DEPLOYMENT.md`、`docs/ops/BACKUP_RESTORE.md`、`docs/ops/PERFORMANCE.md`、`docs/ops/RELEASE_CHECKLIST.md`
+- `deploy/` 模板与脚本

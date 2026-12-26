@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+
+import { useTabState } from "@/hooks/use-tab-state"
 import { useRouter } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
 import type { SortingState } from "@tanstack/react-table"
@@ -39,15 +41,15 @@ export default function CustomersPage() {
   const router = useRouter()
   const { can } = useAuth()
 
-  const [keyword, setKeyword] = React.useState("")
-  const [typeFilter, setTypeFilter] = React.useState("all")
-  const [levelFilter, setLevelFilter] = React.useState("all")
-  const [sourceFilter, setSourceFilter] = React.useState("all")
-  const [statusFilter, setStatusFilter] = React.useState("all")
-  const [ownerFilter, setOwnerFilter] = React.useState("all")
-  const [page, setPage] = React.useState(1)
-  const [pageSize, setPageSize] = React.useState(20)
-  const [sorting, setSorting] = React.useState<SortingState>([])
+  const [keyword, setKeyword] = useTabState("keyword", "")
+  const [typeFilter, setTypeFilter] = useTabState("typeFilter", "all")
+  const [levelFilter, setLevelFilter] = useTabState("levelFilter", "all")
+  const [sourceFilter, setSourceFilter] = useTabState("sourceFilter", "all")
+  const [statusFilter, setStatusFilter] = useTabState("statusFilter", "all")
+  const [ownerFilter, setOwnerFilter] = useTabState("ownerFilter", "all")
+  const [page, setPage] = useTabState("page", 1)
+  const [pageSize, setPageSize] = useTabState("pageSize", 20)
+  const [sorting, setSorting] = useTabState<SortingState>("sorting", [])
   const [sheetOpen, setSheetOpen] = React.useState(false)
   const [editingCustomer, setEditingCustomer] = React.useState<Customer | null>(null)
 

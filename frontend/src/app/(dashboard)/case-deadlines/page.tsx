@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+
+import { useTabState } from "@/hooks/use-tab-state"
 import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
 import { CalendarClockIcon } from "lucide-react"
@@ -27,8 +29,11 @@ import { fetchIpCaseDeadlines } from "@/services/ip-cases"
 
 export default function CaseDeadlinesPage() {
   const { can } = useAuth()
-  const [days, setDays] = React.useState("7")
-  const [statusFilter, setStatusFilter] = React.useState<"all" | "overdue" | "upcoming">("all")
+  const [days, setDays] = useTabState("days", "7")
+  const [statusFilter, setStatusFilter] = useTabState<"all" | "overdue" | "upcoming">(
+    "statusFilter",
+    "all"
+  )
   const [detailOpen, setDetailOpen] = React.useState(false)
   const [detailCaseId, setDetailCaseId] = React.useState<number | null>(null)
 

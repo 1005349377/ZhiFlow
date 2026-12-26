@@ -27,6 +27,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'tenant.context' => SetTenantContext::class,
         ]);
+
+        // 本项目后端仅提供 API，未认证请求统一抛出 AuthenticationException 由异常处理返回 401 JSON
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

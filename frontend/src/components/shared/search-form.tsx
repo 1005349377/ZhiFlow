@@ -5,6 +5,7 @@ import { Loader2Icon, RotateCcwIcon, SearchIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useTabState } from "@/hooks/use-tab-state"
 import { cn } from "@/lib/utils"
 
 export interface SearchFormProps {
@@ -34,7 +35,14 @@ export function SearchForm({
   actions,
   className,
 }: SearchFormProps) {
-  const [keyword, setKeyword] = React.useState(defaultValue)
+  const [keyword, setKeyword] = useTabState(`searchDraft:${placeholder}`, defaultValue)
+  const [previousDefaultValue, setPreviousDefaultValue] = React.useState(defaultValue)
+
+  // 外部默认值变化时（如标签页状态恢复）同步输入框内容
+  if (defaultValue !== previousDefaultValue) {
+    setPreviousDefaultValue(defaultValue)
+    setKeyword(defaultValue)
+  }
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()

@@ -28,6 +28,12 @@
 - MySQL、Redis 由 systemd 管理（`systemctl status mysql redis-server`）。
 - 详细启动命令在 Phase 1 框架初始化后补充到 `README.md`。
 
+## 部署与运维（Phase 7）
+- 部署拓扑：Nginx（`crm.example.com` → Next.js 3000，`api.example.com` → PHP-FPM → Laravel `public/`）+ MySQL 8 + Redis + 私有附件存储。
+- 模板与脚本：`deploy/nginx/*.conf`、`deploy/systemd/*.service|*.timer`、`deploy/scripts/backup.sh|restore.sh`。
+- 文档：`docs/ops/DEPLOYMENT.md`（生产配置与部署）、`docs/ops/BACKUP_RESTORE.md`（备份恢复与演练）、`docs/ops/PERFORMANCE.md`（慢查询与索引）、`docs/ops/RELEASE_CHECKLIST.md`（发布检查清单）。
+- 认证：API 未认证请求统一返回 401 JSON；CORS 仅允许配置的前端域名；位于本机反向代理后通过 `TRUSTED_PROXIES` 信任代理头。
+- 私有附件仍使用 `local` 私有磁盘 `backend/storage/app/private`，不进入 Web 根目录，备份脚本随数据库一起归档。
+
 ## 待补充
-- [ ] Phase 1：后端/前端实际初始化配置与端口约定
-- [ ] Phase 7：部署拓扑、Nginx、备份与恢复方案
+- [ ] 后续如需对象存储或队列异步任务，再补充对应部署与迁移方案

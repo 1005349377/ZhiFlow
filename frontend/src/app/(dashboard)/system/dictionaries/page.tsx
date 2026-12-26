@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+
+import { useTabState } from "@/hooks/use-tab-state"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Loader2Icon, PlusIcon, Trash2Icon } from "lucide-react"
@@ -77,7 +79,7 @@ export default function DictionariesPage() {
   const queryClient = useQueryClient()
   const canManage = can("dictionaries.manage")
 
-  const [keyword, setKeyword] = React.useState("")
+  const [keyword, setKeyword] = useTabState("keyword", "")
   const [formOpen, setFormOpen] = React.useState(false)
   const [editing, setEditing] = React.useState<Dictionary | null>(null)
   const [itemsTarget, setItemsTarget] = React.useState<Dictionary | null>(null)

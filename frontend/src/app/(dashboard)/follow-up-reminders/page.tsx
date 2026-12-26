@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+
+import { useTabState } from "@/hooks/use-tab-state"
 import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
 import { BellRingIcon, PlusIcon } from "lucide-react"
@@ -60,8 +62,8 @@ function reminderTarget(reminder: FollowUpReminder): FollowUpPreset {
 export default function FollowUpRemindersPage() {
   const { can } = useAuth()
 
-  const [days, setDays] = React.useState("7")
-  const [statusFilter, setStatusFilter] = React.useState("all")
+  const [days, setDays] = useTabState("days", "7")
+  const [statusFilter, setStatusFilter] = useTabState("statusFilter", "all")
   const [formOpen, setFormOpen] = React.useState(false)
   const [preset, setPreset] = React.useState<FollowUpPreset>({})
 

@@ -1,0 +1,18 @@
+[Unit]
+Description=ZhiFlow Laravel Queue Worker
+After=network.target mysql.service redis-server.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/zhiflow/backend
+ExecStart=/usr/bin/php artisan queue:work redis --sleep=3 --tries=3 --max-time=3600
+Restart=always
+RestartSec=5
+# 输出进入 systemd journal：journalctl -u zhiflow-queue -f
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

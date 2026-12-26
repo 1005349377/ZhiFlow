@@ -111,3 +111,14 @@
 - 订单明细生成案件通过 `ip_cases.order_item_id` 唯一索引 `(tenant_id, order_item_id)` 保证幂等（该列为空时不受限制，兼容 Phase 5 手动创建案件）。
 - `contracts.quote_id` 使用 `nullOnDelete` 保留合同历史；合同/订单/案件禁止无痕物理删除，统一软删除。
 - 收款/退款使用软删除且仅允许状态流转（作废、审批、退款完成），不提供删除接口；删除订单时 `payments.order_id`/`refunds.order_id` 置空保留财务历史。
+
+## Phase 7 索引补充（性能检查）
+迁移：`2026_12_26_000014_add_query_performance_indexes`，仅新增索引，不改字段与数据。
+
+| 表 | 新增索引 | 用途 |
+|---|---|---|
+| `customers` / `leads` / `opportunities` / `contracts` / `orders` / `ip_cases` / `payments` / `refunds` | `(tenant_id, deleted_at, created_at)` | 列表按创建时间倒序分页、日期筛选与报表时间范围统计，避免 filesort |
+| `quotes` / `follow_ups` | `(tenant_id, created_at)` | 无软删除表的列表按创建时间倒序分页 |
+| `refunds` | `(tenant_id, status, refunded_at)` | 报表已退款月度汇总 |
+
+检查方法、EXPLAIN 结果与生产慢查询监控建议见 `docs/ops/PERFORMANCE.md`。

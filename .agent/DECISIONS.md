@@ -2,6 +2,18 @@
 
 按时间倒序记录影响架构、数据模型、权限边界或业务流程的决策。
 
+## D-022 Phase 7 稳定性与部署关键决策
+- 日期：2026-12-26
+- 背景：上线前需要补齐关键流程、租户隔离、数据权限、文件访问安全测试，完成索引与慢查询检查、生产配置、备份恢复演练与发布检查清单。
+- 决策：
+  - 新增 `BusinessTenantIsolationTest`、`DataScopeAccessTest`、`FileAccessSecurityTest`、`CriticalFlowTest`，覆盖业务跨租户列表/详情/导出/附件、四种数据范围、附件 IDOR/跨租户/类型大小/物理文件缺失及线索到退款报表的完整闭环。
+  - 后端仅提供 API，通过 `redirectGuestsTo(fn () => null)` 让未认证请求统一抛出 `AuthenticationException` 并返回 401 JSON，避免重定向到不存在的 `login` 路由导致 500。
+  - 新增 `config/cors.php`，仅允许 `FRONTEND_URL` / `CORS_ALLOWED_ORIGINS` 配置的来源；`TRUSTED_PROXIES` 通过 `config/trustedproxy.php` 由框架 `TrustProxies` 中间件按需信任反向代理头。
+  - 新增迁移 `2026_12_26_000014_add_query_performance_indexes`，为列表/报表查询补充 `(tenant_id, deleted_at, created_at)`、`(tenant_id, created_at)` 与退款 `(tenant_id, status, refunded_at)` 索引，不改动字段与数据。
+  - 备份恢复脚本采用 `mysqldump --single-transaction` + 私有附件 `tar.gz`，通过 `MYSQL_PWD` 传递密码；恢复脚本默认拒绝覆盖已存在库与业务库，必须显式 `--allow-overwrite` 并确认。
+  - 生产模板包含 Nginx、systemd、`.env.example` 与 `INITIAL_ADMIN_PASSWORD`（Seeder 首次初始化管理员密码，默认开发密码仅本地环境提示）；部署、备份恢复、性能与发布检查文档统一放在 `docs/ops/`。
+- 影响：上线前安全边界与运维流程可验证、可回滚；本地开发库数据未因演练被修改；后续新增模块需继续补充租户/数据范围/附件安全测试。
+
 ## D-021 Phase 6 财务与报表关键业务规则
 - 日期：2026-12-26
 - 背景：需要落地收款登记、退款申请与审批、收款退款汇总、经营统计与权限范围内数据导出。

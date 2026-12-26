@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+
+import { useTabState } from "@/hooks/use-tab-state"
 import { useQuery } from "@tanstack/react-query"
 import { PlusIcon } from "lucide-react"
 
@@ -30,11 +32,11 @@ import type { ServiceItem } from "@/types/api"
 export default function ServiceItemsPage() {
   const { can } = useAuth()
 
-  const [keyword, setKeyword] = React.useState("")
-  const [categoryFilter, setCategoryFilter] = React.useState("all")
-  const [statusFilter, setStatusFilter] = React.useState("all")
-  const [page, setPage] = React.useState(1)
-  const [pageSize, setPageSize] = React.useState(20)
+  const [keyword, setKeyword] = useTabState("keyword", "")
+  const [categoryFilter, setCategoryFilter] = useTabState("categoryFilter", "all")
+  const [statusFilter, setStatusFilter] = useTabState("statusFilter", "all")
+  const [page, setPage] = useTabState("page", 1)
+  const [pageSize, setPageSize] = useTabState("pageSize", 20)
 
   const [formOpen, setFormOpen] = React.useState(false)
   const [editingItem, setEditingItem] = React.useState<ServiceItem | null>(null)

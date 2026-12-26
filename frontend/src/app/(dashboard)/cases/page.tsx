@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+
+import { useTabState } from "@/hooks/use-tab-state"
 import { useQuery } from "@tanstack/react-query"
 import type { SortingState } from "@tanstack/react-table"
 import { PlusIcon } from "lucide-react"
@@ -36,15 +38,15 @@ const SORTABLE_FIELDS = ["created_at", "filing_date", "next_deadline_at"]
 export default function CasesPage() {
   const { can } = useAuth()
 
-  const [keyword, setKeyword] = React.useState("")
-  const [typeFilter, setTypeFilter] = React.useState("all")
-  const [statusFilter, setStatusFilter] = React.useState("all")
-  const [handlerFilter, setHandlerFilter] = React.useState("all")
-  const [deadlineFrom, setDeadlineFrom] = React.useState<string | null>(null)
-  const [deadlineTo, setDeadlineTo] = React.useState<string | null>(null)
-  const [page, setPage] = React.useState(1)
-  const [pageSize, setPageSize] = React.useState(20)
-  const [sorting, setSorting] = React.useState<SortingState>([])
+  const [keyword, setKeyword] = useTabState("keyword", "")
+  const [typeFilter, setTypeFilter] = useTabState("typeFilter", "all")
+  const [statusFilter, setStatusFilter] = useTabState("statusFilter", "all")
+  const [handlerFilter, setHandlerFilter] = useTabState("handlerFilter", "all")
+  const [deadlineFrom, setDeadlineFrom] = useTabState<string | null>("deadlineFrom", null)
+  const [deadlineTo, setDeadlineTo] = useTabState<string | null>("deadlineTo", null)
+  const [page, setPage] = useTabState("page", 1)
+  const [pageSize, setPageSize] = useTabState("pageSize", 20)
+  const [sorting, setSorting] = useTabState<SortingState>("sorting", [])
 
   const [formOpen, setFormOpen] = React.useState(false)
   const [editingCase, setEditingCase] = React.useState<IpCase | null>(null)

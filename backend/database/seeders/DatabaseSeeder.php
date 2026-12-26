@@ -128,13 +128,15 @@ class DatabaseSeeder extends Seeder
             ['name' => '财务部', 'parent_id' => $hq->id, 'sort' => 30, 'status' => 'active']
         );
 
-        // 默认管理员（仅用于本地开发与初始化，请首次登录后修改密码）
+        // 默认管理员（仅用于初始化；生产环境通过 INITIAL_ADMIN_PASSWORD 设置强密码，首次登录后立即修改）
+        $initialPassword = (string) (env('INITIAL_ADMIN_PASSWORD') ?: 'Admin@123456');
+
         $admin = User::query()->withoutGlobalScope('tenant')->firstOrCreate(
             ['tenant_id' => $tenant->id, 'email' => 'admin@zhiflow.test'],
             [
                 'name' => '系统管理员',
                 'phone' => null,
-                'password' => Hash::make('Admin@123456'),
+                'password' => Hash::make($initialPassword),
                 'department_id' => $sales->id,
                 'status' => CommonStatus::Active,
                 'data_scope' => DataScope::Company,
@@ -148,7 +150,11 @@ class DatabaseSeeder extends Seeder
 
         app(\App\Support\TenantContext::class)->clear();
 
-        $this->command?->info('初始化完成：管理员账号 admin@zhiflow.test / Admin@123456（仅限本地开发，请及时修改）');
+        if (app()->environment(['local', 'testing'])) {
+            $this->command?->info('初始化完成：管理员账号 admin@zhiflow.test / '.$initialPassword.'（仅限本地开发，请及时修改）');
+        } else {
+            $this->command?->info('初始化完成：管理员账号 admin@zhiflow.test（请使用 INITIAL_ADMIN_PASSWORD 设置的初始密码登录并立即修改）');
+        }
     }
 
     private function seedDictionaries(Tenant $tenant): void

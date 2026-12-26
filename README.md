@@ -3,10 +3,15 @@
 知识产权行业 CRM 管理系统。产品与技术基线见 `PROJECT_SPEC.md`，Agent 协作规则见 `AGENTS.md`。
 
 ## 当前状态
-- Phase 0 已完成（环境初始化、目录骨架、文档骨架）。
-- Phase 0.5 已完成（前端框架与共享组件库，见 `docs/frontend/COMPONENT_REGISTRY.md`）。
-- **Phase 1 已完成**：基础框架与权限（登录、员工、部门、角色权限、字典、操作日志、数据范围中间层、租户隔离）。
-- 下一步：Phase 2 客户与线索（等待确认）。
+- Phase 0：环境初始化、目录骨架、文档骨架 —— 已完成。
+- Phase 0.5：前端框架与共享组件库（见 `docs/frontend/COMPONENT_REGISTRY.md`）—— 已完成。
+- Phase 1：基础框架与权限（登录、员工、部门、角色权限、字典、操作日志、数据范围中间层、租户隔离）—— 已完成。
+- Phase 2：客户与线索 —— 已完成。
+- Phase 3：销售管理（商机、阶段配置、报价、跟进提醒）—— 已完成。
+- Phase 4：合同与订单（服务项目、合同及附件、订单、订单生成案件）—— 已完成。
+- Phase 5：知识产权案件（案件、主体、进度、期限提醒、附件）—— 已完成。
+- Phase 6：财务与报表（收款、退款、经营统计、CSV 导出）—— 已完成。
+- **Phase 7：稳定性与部署**（关键流程/租户隔离/数据权限/文件安全测试、索引检查、生产部署配置、备份恢复演练、发布检查清单）—— 已完成，文档见 `docs/ops/`。
 
 ## 技术栈
 - 管理端：Next.js 16（App Router）+ TypeScript + Tailwind CSS v4 + shadcn/ui + TanStack Query + React Hook Form + Zod + TanStack Table v8
@@ -80,3 +85,8 @@ cd frontend && npx tsc --noEmit && npm run lint && npm run build
 - `docs/permissions/PERMISSIONS.md`：权限与数据范围
 - `docs/frontend/COMPONENT_REGISTRY.md`：前端组件登记表
 - `docs/decisions/ADR.md`：架构决策记录
+- `docs/ops/DEPLOYMENT.md`：生产环境配置与部署指南
+- `docs/ops/BACKUP_RESTORE.md`：备份恢复策略、脚本用法与演练记录
+- `docs/ops/PERFORMANCE.md`：慢查询与索引检查
+- `docs/ops/RELEASE_CHECKLIST.md`：发布检查清单
+- `deploy/`：Nginx、systemd 与备份恢复脚本模板

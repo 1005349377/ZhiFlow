@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+
+import { useTabState } from "@/hooks/use-tab-state"
 import { useQuery } from "@tanstack/react-query"
 import type { SortingState } from "@tanstack/react-table"
 import { PlusIcon } from "lucide-react"
@@ -30,11 +32,11 @@ const SORTABLE_FIELDS = ["created_at", "sign_date", "total_amount"]
 export default function ContractsPage() {
   const { can } = useAuth()
 
-  const [keyword, setKeyword] = React.useState("")
-  const [statusFilter, setStatusFilter] = React.useState("all")
-  const [page, setPage] = React.useState(1)
-  const [pageSize, setPageSize] = React.useState(20)
-  const [sorting, setSorting] = React.useState<SortingState>([])
+  const [keyword, setKeyword] = useTabState("keyword", "")
+  const [statusFilter, setStatusFilter] = useTabState("statusFilter", "all")
+  const [page, setPage] = useTabState("page", 1)
+  const [pageSize, setPageSize] = useTabState("pageSize", 20)
+  const [sorting, setSorting] = useTabState<SortingState>("sorting", [])
 
   const [formOpen, setFormOpen] = React.useState(false)
   const [editingContract, setEditingContract] = React.useState<Contract | null>(null)

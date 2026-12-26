@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { useAuth } from "@/hooks/use-auth"
 import { UNAUTHORIZED_EVENT, hasToken } from "@/lib/api"
 
+import { PageTabs } from "./page-tabs"
 import { Sidebar } from "./sidebar"
 import { Topbar } from "./topbar"
 
@@ -79,6 +80,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           onOpenMobileMenu={() => setMobileOpen(true)}
           onLogout={() => void logout()}
         />
+        <PageTabs key={user.id} menus={menus} userId={user.id} />
         <main className="flex-1 p-4 md:p-6">{children}</main>
       </div>
     </div>

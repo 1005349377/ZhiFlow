@@ -77,12 +77,19 @@
 - [x] 权限范围内的数据导出
 - [x] 后端 Feature Tests（77 个通过）与真实接口/浏览器联调验证
 
-## Phase 7：稳定性与部署
-- [ ] 关键流程 Feature Tests
-- [ ] 租户隔离测试
-- [ ] 数据权限测试
-- [ ] 文件访问安全测试
-- [ ] 慢查询和索引检查
-- [ ] 生产环境配置与部署文档
-- [ ] 数据备份与恢复演练
-- [ ] 发布检查清单
+## Phase 7：稳定性与部署（已完成）
+- [x] 关键流程 Feature Tests（`CriticalFlowTest`：线索→客户→商机→报价→合同→订单→案件→收款→退款→报表/导出→审计）
+- [x] 租户隔离测试（`BusinessTenantIsolationTest`：11 类业务列表、报表、导出与附件跨租户隔离）
+- [x] 数据权限测试（`DataScopeAccessTest`：四种数据范围、部门子树、跨模块列表/报表/写操作）
+- [x] 文件访问安全测试（`FileAccessSecurityTest`：认证、租户、数据范围、IDOR、类型/大小、物理文件缺失）
+- [x] 慢查询和索引检查（`2026_12_26_000014_add_query_performance_indexes` + `docs/ops/PERFORMANCE.md`）
+- [x] 生产环境配置与部署文档（`deploy/nginx`、`deploy/systemd`、`.env.example`、`docs/ops/DEPLOYMENT.md`）
+- [x] 数据备份与恢复演练（`deploy/scripts/backup.sh|restore.sh`，临时实例逐表校验 44 表/564 行 0 差异 + 附件校验，`docs/ops/BACKUP_RESTORE.md`）
+- [x] 发布检查清单（`docs/ops/RELEASE_CHECKLIST.md`）
+- [x] 后端 Feature Tests（85 个通过）
+
+## 增量功能：后台多标签页（已完成）
+- [x] 多标签页栏（工作台固定、其他页面可单独关闭、按菜单权限过滤）
+- [x] 标签列表与页面状态会话持久化（筛选、分页、排序、搜索草稿、详情 Tab）
+- [x] 滚动位置恢复与退出登录清理
+- [x] 前端 TypeScript / ESLint / 构建校验与浏览器交互验证
