@@ -2,6 +2,18 @@
 
 按时间倒序记录影响架构、数据模型、权限边界或业务流程的决策。
 
+## D-019 Phase 4 合同与订单关键业务规则
+- 日期：2026-12-26
+- 背景：需要落地服务项目、合同及附件、订单及明细、订单生成案件入口，并保证金额与状态流转由后端可信执行。
+- 决策：
+  - 服务项目独立表 `service_items`，类别 `trademark/patent/copyright/other`，租户内 code/name 唯一；通过 `/options` 下发启用项目供合同/订单表单复用。
+  - 合同金额由 `ContractService` 按明细后端计算（总额 = Σ 数量×单价），忽略前端合计；仅 `draft` 可编辑且明细整体替换；状态机 `draft→pending→signed→terminated/expired`，非法流转 422 `CONTRACT_STATUS_INVALID`。
+  - 合同附件使用独立 `contract_attachments` 表 + `local` 私有磁盘（路径 `contracts/{tenant_id}/{contract_id}/...`）；下载必须登录且具备 `contracts.view` 与合同数据范围，流式返回不暴露存储路径；前端用带 Token 的 blob 请求触发下载。
+  - 订单可由 `signed` 合同生成（后端从合同明细带出客户/明细/金额并锁定不可编辑）或手动创建（需客户与至少 1 条明细）；金额后端计算，`received_amount` Phase 4 初始化为 0；仅 `pending` 手动订单可编辑；状态机 `pending→in_progress/cancelled`、`in_progress→completed/cancelled`。
+  - Phase 4 建立最小 `ip_cases` 表支撑订单生成案件：`POST /orders/{id}/generate-cases` 按明细逐条生成 `AJ-YYYY-NNNN` 案件，记录 `order_id/order_item_id`；通过先查（含软删除）+ `(tenant_id, order_item_id)` 唯一索引保证幂等；已取消订单禁止生成；每次生成写审计 `order.cases_generated`。完整案件功能在 Phase 5 扩展。
+  - 合同与订单使用 `ScopesByDataScope::visibleTo`（负责人/部门）+ Policy 双层校验；跨租户统一 404；`UpdateServiceItemRequest::authorize()` 显式校验租户边界，避免路由绑定先于租户中间件导致校验信息泄露。
+- 影响：合同/订单业务规则集中在 Service 与 Request；金额与状态以服务端为准；Phase 5 可直接在 `ip_cases` 最小表上扩展案件主体、进度、期限与附件。
+
 ## D-018 Phase 3 销售管理关键业务规则
 - 日期：2026-12-26
 - 背景：需要落地商机阶段、商机状态、报价金额与状态流转、销售跟进提醒等规则。

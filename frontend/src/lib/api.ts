@@ -1,6 +1,6 @@
 import type { ApiErrorBody, ApiResponse, PaginationMeta } from "@/types/api"
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1"
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1"
 const TOKEN_KEY = "zhiflow_token"
 
 /** 登录失效事件名（由 DashboardShell 监听并跳转登录页） */

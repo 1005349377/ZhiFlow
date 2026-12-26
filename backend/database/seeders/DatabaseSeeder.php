@@ -34,6 +34,9 @@ class DatabaseSeeder extends Seeder
             'opportunities.view', 'opportunities.create', 'opportunities.update', 'opportunities.stage',
             'opportunity-stages.view', 'opportunity-stages.manage',
             'quotes.view', 'quotes.create', 'quotes.update', 'quotes.status',
+            'service-items.view', 'service-items.manage',
+            'contracts.view', 'contracts.create', 'contracts.update', 'contracts.status', 'contracts.attachments',
+            'orders.view', 'orders.create', 'orders.update', 'orders.status', 'orders.generate_cases',
         ],
         '销售人员' => [
             'dashboard.view',
@@ -45,6 +48,9 @@ class DatabaseSeeder extends Seeder
             'opportunities.view', 'opportunities.create', 'opportunities.update', 'opportunities.stage',
             'opportunity-stages.view',
             'quotes.view', 'quotes.create', 'quotes.update', 'quotes.status',
+            'service-items.view',
+            'contracts.view', 'contracts.create', 'contracts.update', 'contracts.status', 'contracts.attachments',
+            'orders.view', 'orders.create', 'orders.update', 'orders.status', 'orders.generate_cases',
         ],
         '案件主管' => ['dashboard.view'],
         '案件经办人' => ['dashboard.view'],
@@ -52,6 +58,7 @@ class DatabaseSeeder extends Seeder
         '只读审计人员' => [
             'dashboard.view', 'audit-logs.view', 'customers.view', 'leads.view', 'follow-ups.view',
             'opportunities.view', 'opportunity-stages.view', 'quotes.view',
+            'service-items.view', 'contracts.view', 'orders.view',
         ],
     ];
 
@@ -121,6 +128,7 @@ class DatabaseSeeder extends Seeder
 
         $this->seedDictionaries($tenant);
         $this->seedOpportunityStages($tenant);
+        $this->seedServiceItems($tenant);
 
         app(\App\Support\TenantContext::class)->clear();
 
@@ -180,6 +188,27 @@ class DatabaseSeeder extends Seeder
                     ['label' => $item['label'], 'sort' => $index * 10, 'status' => 'active']
                 );
             }
+        }
+    }
+
+    private function seedServiceItems(Tenant $tenant): void
+    {
+        $items = [
+            ['code' => 'TM-REG', 'name' => '商标注册', 'category' => 'trademark', 'default_price' => 800.00],
+            ['code' => 'PT-APP', 'name' => '发明专利申请', 'category' => 'patent', 'default_price' => 4500.00],
+            ['code' => 'CR-REG', 'name' => '软件著作权登记', 'category' => 'copyright', 'default_price' => 1200.00],
+        ];
+
+        foreach ($items as $item) {
+            \App\Models\ServiceItem::query()->firstOrCreate(
+                ['tenant_id' => $tenant->id, 'code' => $item['code']],
+                [
+                    'name' => $item['name'],
+                    'category' => $item['category'],
+                    'default_price' => $item['default_price'],
+                    'status' => 'active',
+                ]
+            );
         }
     }
 

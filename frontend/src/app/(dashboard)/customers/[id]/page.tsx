@@ -9,8 +9,12 @@ import { toast } from "sonner"
 
 import { ContactFormSheet } from "@/components/customers/contact-form-sheet"
 import { CustomerFormSheet } from "@/components/customers/customer-form-sheet"
+import { ContractDetailSheet } from "@/components/contracts/contract-detail-sheet"
+import { ContractFormSheet } from "@/components/contracts/contract-form-sheet"
 import { FollowUpFormSheet } from "@/components/follow-ups/follow-up-form-sheet"
 import { OpportunityFormSheet } from "@/components/opportunities/opportunity-form-sheet"
+import { OrderDetailSheet } from "@/components/orders/order-detail-sheet"
+import { OrderFormSheet } from "@/components/orders/order-form-sheet"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { EmptyState } from "@/components/shared/empty-state"
@@ -21,18 +25,22 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useAuth } from "@/hooks/use-auth"
 import { ApiError } from "@/lib/api"
 import {
+  CONTRACT_STATUS_OPTIONS,
   CUSTOMER_STATUS_OPTIONS,
   OPPORTUNITY_STATUS_OPTIONS,
+  ORDER_STATUS_OPTIONS,
   formatDate,
   formatDateTime,
   formatMoney,
   tagTone,
 } from "@/lib/constants"
 import { deleteContact } from "@/services/contacts"
+import { fetchContracts } from "@/services/contracts"
 import { fetchCustomer, updateCustomerStatus } from "@/services/customers"
 import { fetchFollowUps } from "@/services/follow-ups"
 import { fetchOpportunities } from "@/services/opportunities"
 import { fetchOptions } from "@/services/options"
+import { fetchOrders } from "@/services/orders"
 import type { Contact } from "@/types/api"
 
 export default function CustomerDetailPage() {
@@ -47,6 +55,13 @@ export default function CustomerDetailPage() {
   const [deletingContact, setDeletingContact] = React.useState<Contact | null>(null)
   const [followUpOpen, setFollowUpOpen] = React.useState(false)
   const [opportunityOpen, setOpportunityOpen] = React.useState(false)
+  const [contractOpen, setContractOpen] = React.useState(false)
+  const [detailContractId, setDetailContractId] = React.useState<number | null>(null)
+  const [contractDetailOpen, setContractDetailOpen] = React.useState(false)
+  const [orderOpen, setOrderOpen] = React.useState(false)
+  const [orderContractId, setOrderContractId] = React.useState<number | undefined>(undefined)
+  const [detailOrderId, setDetailOrderId] = React.useState<number | null>(null)
+  const [orderDetailOpen, setOrderDetailOpen] = React.useState(false)
   const [statusOpen, setStatusOpen] = React.useState(false)
 
   const customerQuery = useQuery({
@@ -70,6 +85,18 @@ export default function CustomerDetailPage() {
     queryKey: ["opportunities", { customer_id: customerId }],
     queryFn: () => fetchOpportunities({ customer_id: customerId, per_page: 50 }),
     enabled: Number.isFinite(customerId) && can("opportunities.view"),
+  })
+
+  const contractsQuery = useQuery({
+    queryKey: ["contracts", { customer_id: customerId }],
+    queryFn: () => fetchContracts({ customer_id: customerId, per_page: 50 }),
+    enabled: Number.isFinite(customerId) && can("contracts.view"),
+  })
+
+  const ordersQuery = useQuery({
+    queryKey: ["orders", { customer_id: customerId }],
+    queryFn: () => fetchOrders({ customer_id: customerId, per_page: 50 }),
+    enabled: Number.isFinite(customerId) && can("orders.view"),
   })
 
   const statusMutation = useMutation({
@@ -102,6 +129,8 @@ export default function CustomerDetailPage() {
   const contacts = customer?.contacts ?? []
   const followUps = followUpsQuery.data?.items ?? []
   const opportunities = opportunitiesQuery.data?.items ?? []
+  const contracts = contractsQuery.data?.items ?? []
+  const orders = ordersQuery.data?.items ?? []
   const levelOptions = optionsQuery.data?.dictionaries.customer_level ?? []
   const sourceOptions = optionsQuery.data?.dictionaries.customer_source ?? []
   const levelLabel =
@@ -264,7 +293,8 @@ export default function CustomerDetailPage() {
           <TabsTrigger value="contacts">联系人（{contacts.length}）</TabsTrigger>
           <TabsTrigger value="followups">跟进记录（{followUps.length}）</TabsTrigger>
           <TabsTrigger value="opportunities">商机（{opportunities.length}）</TabsTrigger>
-          <TabsTrigger value="contracts">合同</TabsTrigger>
+          <TabsTrigger value="contracts">合同（{contracts.length}）</TabsTrigger>
+          <TabsTrigger value="orders">订单（{orders.length}）</TabsTrigger>
           <TabsTrigger value="cases">案件</TabsTrigger>
         </TabsList>
 
@@ -502,7 +532,144 @@ export default function CustomerDetailPage() {
           )}
         </TabsContent>
         <TabsContent value="contracts">
-          <EmptyState title="合同" description="合同管理将在 Phase 4 开放" />
+          {!can("contracts.view") ? (
+            <EmptyState title="无查看合同权限" />
+          ) : (
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-muted-foreground">共 {contracts.length} 份合同</p>
+                {can("contracts.create") && (
+                  <Button type="button" size="sm" onClick={() => setContractOpen(true)}>
+                    <PlusIcon data-icon="inline-start" />
+                    新增合同
+                  </Button>
+                )}
+              </div>
+              {contractsQuery.isLoading ? (
+                <LoadingState />
+              ) : contractsQuery.isError ? (
+                <EmptyState
+                  title="合同加载失败"
+                  description={
+                    contractsQuery.error instanceof Error
+                      ? contractsQuery.error.message
+                      : undefined
+                  }
+                  action={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void contractsQuery.refetch()}
+                    >
+                      重试
+                    </Button>
+                  }
+                />
+              ) : contracts.length === 0 ? (
+                <EmptyState title="暂无合同" description="点击「新增合同」为该客户创建服务合同" />
+              ) : (
+                <div className="flex flex-col gap-3">
+                  {contracts.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="rounded-xl border bg-card p-4 text-left text-sm transition-colors hover:bg-muted/40"
+                      onClick={() => {
+                        setDetailContractId(item.id)
+                        setContractDetailOpen(true)
+                      }}
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium">{item.name}</span>
+                        <StatusBadge status={item.status} options={CONTRACT_STATUS_OPTIONS} />
+                        <span className="ml-auto text-xs text-muted-foreground">
+                          {item.contract_no}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                        <span>合同金额：{formatMoney(item.total_amount)}</span>
+                        <span>签约日期：{formatDate(item.sign_date)}</span>
+                        <span>负责人：{item.owner?.name ?? "-"}</span>
+                        {item.quote && <span>关联报价：{item.quote.quote_no}</span>}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </TabsContent>
+        <TabsContent value="orders">
+          {!can("orders.view") ? (
+            <EmptyState title="无查看订单权限" />
+          ) : (
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-muted-foreground">共 {orders.length} 个订单</p>
+                {can("orders.create") && (
+                  <Button type="button" size="sm" onClick={() => setOrderOpen(true)}>
+                    <PlusIcon data-icon="inline-start" />
+                    新增订单
+                  </Button>
+                )}
+              </div>
+              {ordersQuery.isLoading ? (
+                <LoadingState />
+              ) : ordersQuery.isError ? (
+                <EmptyState
+                  title="订单加载失败"
+                  description={
+                    ordersQuery.error instanceof Error
+                      ? ordersQuery.error.message
+                      : undefined
+                  }
+                  action={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void ordersQuery.refetch()}
+                    >
+                      重试
+                    </Button>
+                  }
+                />
+              ) : orders.length === 0 ? (
+                <EmptyState title="暂无订单" description="点击「新增订单」为该客户创建订单" />
+              ) : (
+                <div className="flex flex-col gap-3">
+                  {orders.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="rounded-xl border bg-card p-4 text-left text-sm transition-colors hover:bg-muted/40"
+                      onClick={() => {
+                        setDetailOrderId(item.id)
+                        setOrderDetailOpen(true)
+                      }}
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium">{item.order_no}</span>
+                        <StatusBadge status={item.status} options={ORDER_STATUS_OPTIONS} />
+                        <span className="ml-auto text-xs text-muted-foreground">
+                          {formatDate(item.order_date)}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                        <span>订单金额：{formatMoney(item.total_amount)}</span>
+                        <span>已收金额：{formatMoney(item.received_amount)}</span>
+                        <span>负责人：{item.owner?.name ?? "-"}</span>
+                        <span>
+                          来源：{item.contract ? `${item.contract.contract_no}` : "手动创建"}
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </TabsContent>
         <TabsContent value="cases">
           <EmptyState title="案件" description="案件管理将在 Phase 5 开放" />
@@ -531,6 +698,42 @@ export default function CustomerDetailPage() {
         onOpenChange={setOpportunityOpen}
         customerId={customer.id}
         customerLabel={customer.name}
+      />
+
+      <ContractFormSheet
+        open={contractOpen}
+        onOpenChange={setContractOpen}
+        customerId={customer.id}
+        customerLabel={customer.name}
+      />
+
+      <ContractDetailSheet
+        open={contractDetailOpen}
+        onOpenChange={setContractDetailOpen}
+        contractId={detailContractId}
+        onGenerateOrder={(contract) => {
+          setContractDetailOpen(false)
+          setOrderContractId(contract.id)
+          setOrderOpen(true)
+        }}
+      />
+
+      <OrderFormSheet
+        open={orderOpen}
+        onOpenChange={(open) => {
+          setOrderOpen(open)
+          if (!open) setOrderContractId(undefined)
+        }}
+        order={null}
+        customerId={orderContractId ? undefined : customer.id}
+        customerLabel={orderContractId ? undefined : customer.name}
+        contractId={orderContractId}
+      />
+
+      <OrderDetailSheet
+        open={orderDetailOpen}
+        onOpenChange={setOrderDetailOpen}
+        orderId={detailOrderId}
       />
 
       <ConfirmDialog

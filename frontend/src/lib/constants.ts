@@ -59,6 +59,38 @@ export const SERVICE_TYPE_OPTIONS: { value: string; label: string }[] = [
   { value: "other", label: "其他" },
 ]
 
+export const SERVICE_CATEGORY_OPTIONS: { value: string; label: string }[] = [
+  { value: "trademark", label: "商标" },
+  { value: "patent", label: "专利" },
+  { value: "copyright", label: "版权" },
+  { value: "other", label: "其他" },
+]
+
+export const CONTRACT_STATUS_OPTIONS = {
+  draft: { label: "草稿", tone: "neutral" as const },
+  pending: { label: "待签署", tone: "info" as const },
+  signed: { label: "已签署", tone: "success" as const },
+  terminated: { label: "已终止", tone: "danger" as const },
+  expired: { label: "已到期", tone: "warning" as const },
+}
+
+export const ORDER_STATUS_OPTIONS = {
+  pending: { label: "待处理", tone: "neutral" as const },
+  in_progress: { label: "进行中", tone: "info" as const },
+  completed: { label: "已完成", tone: "success" as const },
+  cancelled: { label: "已取消", tone: "danger" as const },
+}
+
+export const CASE_STATUS_OPTIONS = {
+  draft: { label: "草稿", tone: "neutral" as const },
+  preparing: { label: "准备中", tone: "info" as const },
+  submitted: { label: "已提交", tone: "primary" as const },
+  in_review: { label: "审查中", tone: "warning" as const },
+  completed: { label: "已完成", tone: "success" as const },
+  rejected: { label: "已驳回", tone: "danger" as const },
+  withdrawn: { label: "已撤回", tone: "neutral" as const },
+}
+
 export const REMINDER_STATUS_OPTIONS = {
   overdue: { label: "已逾期", tone: "danger" as const },
   upcoming: { label: "即将到期", tone: "warning" as const },
@@ -121,6 +153,17 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   "quote.created": "新增报价单",
   "quote.updated": "编辑报价单",
   "quote.status_changed": "变更报价状态",
+  "service_item.created": "新增服务项目",
+  "service_item.updated": "编辑服务项目",
+  "contract.created": "新增合同",
+  "contract.updated": "编辑合同",
+  "contract.status_changed": "变更合同状态",
+  "contract.attachment_uploaded": "上传合同附件",
+  "contract.attachment_deleted": "删除合同附件",
+  "order.created": "新增订单",
+  "order.updated": "编辑订单",
+  "order.status_changed": "变更订单状态",
+  "order.cases_generated": "订单生成案件",
 }
 
 export const AUDIT_ACTION_OPTIONS = Object.entries(AUDIT_ACTION_LABELS).map(([value, label]) => ({
@@ -180,6 +223,13 @@ export const SUBJECT_TYPE_LABELS: Record<string, string> = {
   "App\\Models\\OpportunityStage": "商机阶段",
   "App\\Models\\Quote": "报价单",
   "App\\Models\\QuoteItem": "报价明细",
+  "App\\Models\\ServiceItem": "服务项目",
+  "App\\Models\\Contract": "合同",
+  "App\\Models\\ContractItem": "合同明细",
+  "App\\Models\\ContractAttachment": "合同附件",
+  "App\\Models\\Order": "订单",
+  "App\\Models\\OrderItem": "订单明细",
+  "App\\Models\\IpCase": "案件",
 }
 
 export function subjectTypeLabel(type: string | null): string {

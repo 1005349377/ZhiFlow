@@ -5,38 +5,46 @@
 - Phase 0.5：前端基础框架与共享组件库 —— 已完成。
 - Phase 1：基础框架与权限 —— 已完成。
 - Phase 2：客户与线索 —— 已完成。
-- Phase 3：销售管理（商机、报价、提醒） —— 已完成（后端 API + 前端页面 + 56 个测试通过 + 真实接口与浏览器联调验证）。
-- 下一步：Phase 4 合同与订单，等待用户确认。
+- Phase 3：销售管理（商机、报价、提醒） —— 已完成。
+- Phase 4：合同与订单（服务项目、合同、合同附件、订单、订单生成案件入口） —— 已完成（后端 API + 前端页面 + 65 个测试通过 + 真实接口与浏览器联调验证）。
+- 下一步：Phase 5 知识产权案件，等待用户确认。
 
 ## 当前模块
-- 无进行中业务模块；Phase 3 已交付商机管理、商机阶段配置、报价单与报价明细（后端金额计算与状态流转）、销售跟进提醒，并扩展跟进记录支持商机关联；客户详情商机 Tab 已接入真实数据。
+- 无进行中业务模块；Phase 4 已交付服务项目管理、合同及明细（后端金额计算与状态流转）、合同私有附件（鉴权下载）、订单及明细（合同生成与手动创建）、订单生成待办理案件幂等入口；客户详情合同/订单 Tab 已接入真实数据。
 
 ## 环境（已验证）
 - OS：Ubuntu 22.04.5 LTS（Linux），systemd 可用。
-- PHP 8.3.37 / Composer 2.11.4 / Node 26.15.1 / npm 11.21.3。
+- PHP 8.3.37 / Composer 2.11.4 / Node 26.15.1 / npm 11.21.3（Node 位于 `/home/lizhenyu/.trae-cn/binaries/node/versions/26.15.1/bin`，非登录 Shell 需手动加入 PATH）。
 - MySQL 8.0.46（库 `zhiflow`，账号 `zhiflow@127.0.0.1`，密码在 `backend/.env`）。
 - Redis 6.0.16（本机无密码，仅开发用）。
-- Git 2.34.1，分支 main，尚未提交任何 commit。
+- Git：分支 main，远程 origin 已推送至 GitHub（Phase 3 结束提交 `f4e727d`；Phase 4 改动尚未提交）。
 
 ## 后端现状（backend/，Laravel 12.78.0）
 - 依赖：laravel/sanctum、spatie/laravel-permission 8.6（团队模式，团队键 `tenant_id`）。
-- 迁移：Phase 1 基础表 + Phase 2 客户/线索/跟进表 + Phase 3 `opportunity_stages`、`opportunities`、`quotes`、`quote_items`（已在本地 MySQL 执行 `migrate` 与 `db:seed`）。
-- Phase 3 核心：枚举 `OpportunityStatus` / `QuoteStatus`；模型 `OpportunityStage` / `Opportunity` / `Quote` / `QuoteItem`；服务 `OpportunityService`（阶段变更）与 `QuoteService`（金额计算与状态流转）；Policy `OpportunityPolicy` / `QuotePolicy`；控制器 `OpportunityStageController` / `OpportunityController` / `QuoteController`；`FollowUpController` 新增 `reminders` 并扩展商机关联。
-- 配置：`config/permissions.php` 新增商机/商机阶段/报价权限点；`config/menus.php` 客户中心新增商机管理、报价管理、跟进提醒、商机阶段菜单；`config/permission.php`（teams=true）。
-- Seeder：角色矩阵补充商机/阶段/报价权限（销售经理含阶段维护，销售人员含阶段查看，只读审计含查看）；新增 `service_type` 字典；新增默认商机阶段（初步接洽/需求确认/方案报价/商务谈判/赢单/输单）。
-- 路由：`routes/api.php` 新增 `/opportunity-stages` CRUD、`/opportunities` CRUD + `PATCH /opportunities/{id}/stage`、`/quotes` CRUD + `PATCH /quotes/{id}/status`、`/follow-up-reminders`。
-- 测试：`tests/Feature` 56 个测试 / 553 断言全部通过（SQLite 内存库）；Phase 3 新增 `OpportunityTest`、`QuoteTest`、`FollowUpReminderTest`。
+- 迁移：Phase 1 基础表 + Phase 2 客户/线索/跟进表 + Phase 3 商机/报价表 + Phase 4 `service_items`、`contracts`、`contract_items`、`contract_attachments`、`orders`、`order_items`、`ip_cases`（最小表）；已在本地 MySQL 执行 `migrate` 与 `db:seed`。
+- Phase 4 核心：
+  - 枚举：`ServiceCategory`、`ContractStatus`、`OrderStatus`、`IpCaseStatus`。
+  - 模型：`ServiceItem`、`Contract`、`ContractItem`、`ContractAttachment`、`Order`、`OrderItem`、`IpCase`。
+  - 服务：`ContractService`（金额计算、状态流转、附件私有存储与删除）、`OrderService`（合同/手动创建、金额计算、状态流转、生成案件幂等）。
+  - Policy：`ContractPolicy`、`OrderPolicy`（租户 + 数据范围）。
+  - 控制器：`ServiceItemController`、`ContractController`（含附件上传/删除/下载）、`OrderController`（含 `generateCases`）。
+  - 编号：新增合同 `HT-YYYY-NNNN`、订单 `DD-YYYY-NNNN`、案件 `AJ-YYYY-NNNN`（复用 `NumberSequenceService`）。
+- 配置：`config/permissions.php` 新增合同与订单分组 11 个权限点；`config/menus.php` 新增「合同与订单」菜单组（合同管理、订单管理、服务项目）；`OptionController` 新增 `service_items`。
+- Seeder：角色矩阵补充服务项目/合同/订单权限；新增默认服务项目（商标注册、发明专利申请、软件著作权登记）。
+- 路由：`routes/api.php` 新增 `/service-items`、`/contracts`（含附件上传/删除/下载）、`/orders`（含状态与 `generate-cases`）。
+- 测试：`tests/Feature` 65 个测试 / 748 断言全部通过（SQLite 内存库）；Phase 4 新增 `ContractTest`、`OrderTest`。
 
 ## 前端现状（frontend/，Next.js 16.5.3）
 - 共享组件与登记表见 `docs/frontend/COMPONENT_REGISTRY.md`。
-- Phase 3 新增：`services/{opportunity-stages,opportunities,quotes}.ts`、`services/follow-ups.ts` 提醒接口、`components/opportunities/{opportunity-form-sheet,opportunity-stage-dialog}.tsx`、`components/quotes/{quote-form-sheet,quote-detail-sheet}.tsx`；扩展 `types/api.ts`、`lib/constants.ts`、`FollowUpFormSheet`、`sidebar.tsx` 图标映射。
-- 页面：`/opportunities`（列表/筛选/排序/新增/编辑/变更阶段）、`/opportunities/[id]`（基本信息/跟进记录/报价单 + 新增跟进/报价/阶段变更）、`/quotes`（列表/筛选/排序/新增/详情/编辑/状态流转）、`/opportunity-stages`（阶段 CRUD）、`/follow-up-reminders`（7/14/30 天与状态筛选/快速新增跟进）；`/follow-ups` 与 `/customers/[id]` 支持商机关联与商机列表。
-- 类型检查、ESLint、生产构建均通过；真实接口联调（登录→客户→商机→阶段→报价→发送→商机跟进→提醒）与浏览器页面/表单弹层实测通过。
+- Phase 4 新增：`services/{service-items,contracts,orders}.ts`；`components/service-items/service-item-form-sheet.tsx`；`components/contracts/{contract-form-sheet,contract-detail-sheet}.tsx`；`components/orders/{order-form-sheet,order-detail-sheet}.tsx`；扩展 `types/api.ts`、`lib/constants.ts`、`lib/api.ts`（导出 `API_BASE_URL`）、`sidebar.tsx` 图标映射。
+- 页面：`/service-items`（列表/筛选/新增/编辑）、`/contracts`（列表/筛选/排序/新增/编辑/详情/状态流转/附件管理/生成订单）、`/orders`（列表/筛选/排序/新增/编辑/详情/状态流转/生成案件）；`/customers/[id]` 合同 Tab 与订单 Tab 接入真实列表、新增入口与详情弹层。
+- 类型检查、ESLint、生产构建均通过；真实接口联调（登录→服务项目→合同→签署→附件上传下载→合同生成订单→订单生成案件幂等）与浏览器页面/弹层实测通过。
+- 已修复控制台 hydration 报错：`DashboardShell` 首屏因服务端无法读取 localStorage Token 导致服务端/客户端渲染不一致，改用 `useSyncExternalStore` 检测挂载后统一首屏渲染加载占位；浏览器复验 `/contracts`、`/orders`、`/customers/5` 控制台无 error。
 
 ## 阻塞项 / 待确认
-- 是否进入 Phase 4（合同与订单）。
-- 是否允许执行 Git 提交（当前所有文件未 commit）。
-- 本地开发库中留有 Phase 1–3 联调产生的测试数据（含 `Phase3 联调客户`、商机 `SJ-2026-0001`、报价 `BJ-2026-0001` 等）；需要干净数据可执行 `php artisan migrate:fresh --seed`（仅本地开发库，属破坏性操作，需明确授权）。
+- 是否进入 Phase 5（知识产权案件）。
+- Phase 4 改动尚未执行 Git commit / push，等待用户确认。
+- 本地开发库中留有 Phase 3–4 联调数据（`Phase3 联调客户`、`HT-2026-0001`、`DD-2026-0001`、`AJ-2026-0001/0002` 等）；需要干净数据可执行 `php artisan migrate:fresh --seed`（仅本地开发库，属破坏性操作，需明确授权）。
 
 ## 下一任务
-- Phase 4：合同与订单（详见 `.agent/TASKS.md`）。
+- Phase 5：知识产权案件（详见 `.agent/TASKS.md`）。

@@ -51,6 +51,17 @@
 | `quotes` | 报价单 | `tenant_id`、`quote_no`（唯一 `(tenant_id, quote_no)`，`BJ-YYYY-NNNN`）、`customer_id`、`opportunity_id`（可空）、`quote_date`、`valid_until`（可空）、`subtotal` / `discount_amount` / `total_amount` decimal(12,2)、`status`(draft/sent/accepted/rejected/expired)、`remark`、`created_by`、`updated_by`；索引 `(tenant_id, customer_id)`、`(tenant_id, opportunity_id)`、`(tenant_id, status)`、`(tenant_id, quote_date)`；外键 tenant/customer/opportunity(nullOnDelete) |
 | `quote_items` | 报价明细 | `tenant_id`、`quote_id`、`service_item_id`（可空，Phase 4 服务项目表启用后关联）、`item_name`、`quantity` decimal(10,2)、`unit_price` decimal(12,2)、`discount` decimal(12,2)、`amount` decimal(12,2)、`remark`(255)；外键 `quote_id` 级联删除 |
 
+## 已建表（Phase 4）
+| 表 | 说明 | 关键字段与约束 |
+|---|---|---|
+| `service_items` | 可销售服务项目 | `tenant_id`、`code`(50)、`name`(100)、`category`(trademark/patent/copyright/other)、`description`、`default_price` decimal(12,2)、`status`(active/disabled)、`created_by`、`updated_by`；唯一 `(tenant_id, code)`、`(tenant_id, name)`；索引 `(tenant_id, category)`、`(tenant_id, status)` |
+| `contracts` | 合同 | `tenant_id`、`contract_no`（唯一 `(tenant_id, contract_no)`，`HT-YYYY-NNNN`）、`customer_id`、`quote_id`（可空）、`name`(200)、`sign_date`、`start_date`、`end_date`、`total_amount` decimal(12,2)、`status`(draft/pending/signed/terminated/expired)、`owner_user_id`、`department_id`、`remark`、`created_by`、`updated_by`、软删除 `deleted_at`；索引 customer/quote/status/sign_date/owner/department；外键 tenant/customer/quote(nullOnDelete)/owner/department(nullOnDelete) |
+| `contract_items` | 合同服务明细 | `tenant_id`、`contract_id`、`service_item_id`（可空）、`item_name`(200)、`quantity` decimal(10,2)、`unit_price` decimal(12,2)、`amount` decimal(12,2)、`description`；索引 `(tenant_id, contract_id)`；`contract_id` 级联删除 |
+| `contract_attachments` | 合同附件元数据 | `tenant_id`、`contract_id`、`file_name`(255)、`file_path`(500，私有磁盘相对路径)、`file_size`、`mime_type`、`uploaded_by`；索引 `(tenant_id, contract_id)`；`contract_id` 级联删除；接口不输出 `file_path` |
+| `orders` | 订单 | `tenant_id`、`order_no`（唯一 `(tenant_id, order_no)`，`DD-YYYY-NNNN`）、`customer_id`、`contract_id`（可空）、`order_date`、`total_amount` decimal(12,2)、`received_amount` decimal(12,2)、`status`(pending/in_progress/completed/cancelled)、`owner_user_id`、`department_id`、`remark`、`created_by`、`updated_by`、软删除 `deleted_at`；索引 customer/contract/status/order_date/owner/department；外键 tenant/customer/contract(nullOnDelete)/owner/department(nullOnDelete) |
+| `order_items` | 订单明细 | `tenant_id`、`order_id`、`service_item_id`（可空）、`item_name`(200)、`quantity` decimal(10,2)、`unit_price` decimal(12,2)、`amount` decimal(12,2)、`service_category`(trademark/patent/copyright/other)、`delivery_note`；索引 `(tenant_id, order_id)`；`order_id` 级联删除 |
+| `ip_cases` | 知识产权案件（Phase 4 最小表，Phase 5 完善） | `tenant_id`、`case_no`（唯一 `(tenant_id, case_no)`，`AJ-YYYY-NNNN`）、`case_type`、`customer_id`、`order_id`（可空）、`order_item_id`（可空）、`case_name`(200)、`applicant_name`、`application_no`、`category_or_class`、`jurisdiction`、`filing_date`、`status`(draft/preparing/submitted/in_review/completed/rejected/withdrawn)、`handler_user_id`、`owner_user_id`、`next_deadline_at`、`remark`、`created_by`、`updated_by`、软删除 `deleted_at`；唯一 `(tenant_id, order_item_id)` 保证订单明细生成案件幂等；索引 customer/order/case_type/status/owner；外键 tenant/customer/order(nullOnDelete) |
+
 ## 租户隔离实现
 - 模型层：`App\Models\Concerns\BelongsToTenant` 全局作用域自动追加 `tenant_id` 条件，创建时自动填充 `tenant_id`。
 - 请求层：`SetTenantContext` 中间件在认证后注入租户上下文，并设置 Spatie 团队 ID。
@@ -60,7 +71,8 @@
 | 模块 | 表 | 计划 Phase |
 |---|---|---|
 | CRM 与销售 | opportunities, opportunity_stages, quotes, quote_items | 已完成（Phase 3） |
-| 合同/订单/案件 | service_items, contracts, contract_items, orders, order_items, ip_cases, ip_case_events, ip_case_parties, ip_case_attachments | Phase 4-5 |
+| 合同/订单/案件 | service_items, contracts, contract_items, contract_attachments, orders, order_items, ip_cases | 已完成（Phase 4 最小表） |
+| 案件完善 | ip_case_events, ip_case_parties, ip_case_attachments | Phase 5 |
 | 财务 | payments, refunds | Phase 6 |
 
 ## 关系完整性
@@ -70,3 +82,6 @@
 - 客户负责人变更历史复用 `audit_logs`（`action=customer.owner_changed`，记录变更前后负责人 ID 与姓名），详情接口聚合返回 `owner_histories`。
 - `follow_ups.opportunity_id` 为预留字段，Phase 3 启用商机关联；为避免 SQLite 与 MySQL 的 ALTER 外键差异未添加物理外键，归属一致性由 `StoreFollowUpRequest` 与 `FollowUpController` 服务层校验。
 - 报价明细随报价单整体替换（草稿编辑时删除旧明细后重建）；`quotes` 与 `quote_items` 均保留 `tenant_id`，金额全部由 `QuoteService` 后端计算并保留两位小数。
+- 合同明细、订单明细在各自可编辑状态下整体替换并重算金额；合同附件使用 `local` 私有磁盘，删除附件记录时同步删除文件。
+- 订单明细生成案件通过 `ip_cases.order_item_id` 唯一索引 `(tenant_id, order_item_id)` 保证幂等（该列为空时不受限制，兼容 Phase 5 手动创建案件）。
+- `contracts.quote_id` 使用 `nullOnDelete` 保留合同历史；合同/订单/案件禁止无痕物理删除，统一软删除。

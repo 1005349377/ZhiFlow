@@ -10,9 +10,12 @@ import {
   ChevronDown,
   Circle,
   ClipboardList,
+  FileCheck,
   FileText,
   LayoutDashboard,
   Network,
+  Package,
+  Receipt,
   ScrollText,
   Settings,
   ShieldCheck,
@@ -43,6 +46,9 @@ const ICONS: Record<string, LucideIcon> = {
   FileText,
   BellRing,
   Workflow,
+  FileCheck,
+  Receipt,
+  Package,
 }
 
 function MenuIcon({ name, className }: { name: string; className?: string }) {

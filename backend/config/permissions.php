@@ -11,6 +11,7 @@ return [
         'dashboard' => '工作台',
         'customer' => '客户管理',
         'sales' => '销售管理',
+        'contract' => '合同与订单',
         'system' => '组织与权限',
         'audit' => '操作审计',
         'dictionary' => '数据字典',
@@ -58,6 +59,21 @@ return [
         'quotes.create' => ['label' => '新增报价单', 'group' => 'sales'],
         'quotes.update' => ['label' => '编辑报价单', 'group' => 'sales'],
         'quotes.status' => ['label' => '变更报价状态', 'group' => 'sales'],
+
+        'service-items.view' => ['label' => '查看服务项目', 'group' => 'contract'],
+        'service-items.manage' => ['label' => '维护服务项目', 'group' => 'contract'],
+
+        'contracts.view' => ['label' => '查看合同', 'group' => 'contract'],
+        'contracts.create' => ['label' => '新增合同', 'group' => 'contract'],
+        'contracts.update' => ['label' => '编辑合同', 'group' => 'contract'],
+        'contracts.status' => ['label' => '变更合同状态', 'group' => 'contract'],
+        'contracts.attachments' => ['label' => '管理合同附件', 'group' => 'contract'],
+
+        'orders.view' => ['label' => '查看订单', 'group' => 'contract'],
+        'orders.create' => ['label' => '新增订单', 'group' => 'contract'],
+        'orders.update' => ['label' => '编辑订单', 'group' => 'contract'],
+        'orders.status' => ['label' => '变更订单状态', 'group' => 'contract'],
+        'orders.generate_cases' => ['label' => '订单生成案件', 'group' => 'contract'],
 
         'users.view' => ['label' => '查看员工', 'group' => 'system'],
         'users.create' => ['label' => '新增员工', 'group' => 'system'],

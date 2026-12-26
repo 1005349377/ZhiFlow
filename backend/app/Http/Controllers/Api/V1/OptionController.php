@@ -6,6 +6,7 @@ use App\Enums\CommonStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\Dictionary;
+use App\Models\ServiceItem;
 use App\Models\User;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -44,7 +45,21 @@ class OptionController extends Controller
             ])->values()->all();
         }
 
+        $serviceItems = ServiceItem::query()
+            ->where('status', CommonStatus::Active->value)
+            ->orderBy('id')
+            ->get(['id', 'code', 'name', 'category', 'default_price']);
+
         return ApiResponse::success([
+            'service_items' => $serviceItems->map(fn (ServiceItem $item) => [
+                'id' => $item->id,
+                'code' => $item->code,
+                'name' => $item->name,
+                'category' => $item->category instanceof \App\Enums\ServiceCategory
+                    ? $item->category->value
+                    : (string) $item->category,
+                'default_price' => (string) $item->default_price,
+            ])->values()->all(),
             'users' => $users->map(fn (User $user) => [
                 'id' => $user->id,
                 'name' => $user->name,

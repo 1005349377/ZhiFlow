@@ -115,21 +115,32 @@
 | QuoteFormSheet | `quotes/quote-form-sheet.tsx` | `QuoteFormSheet` | 报价单新增/编辑抽屉（RHF + Zod + useFieldArray）；客户与商机联动、报价日期/有效期 DatePicker、动态明细增删、前端金额预览并提示以后端计算为准；校验明细折扣与整单折扣；支持商机详情页预设客户与商机 |
 | QuoteDetailSheet | `quotes/quote-detail-sheet.tsx` | `QuoteDetailSheet` | 报价单详情抽屉；展示客户/商机关联、明细表格、合计与备注；草稿可进入编辑；按状态与权限展示状态流转按钮（标记已发送/接受/拒绝/标记过期），统一使用 ConfirmDialog 二次确认 |
 
+## 二（补充）、业务组件（Phase 4，`frontend/src/components/{service-items,contracts,orders}/`）
+
+| 组件 | 文件 | 导出 | 说明 |
+|---|---|---|---|
+| ServiceItemFormSheet | `service-items/service-item-form-sheet.tsx` | `ServiceItemFormSheet` | 服务项目新增/编辑抽屉（RHF + Zod）；维护编码、名称、类别、默认价格、状态与服务说明 |
+| ContractFormSheet | `contracts/contract-form-sheet.tsx` | `ContractFormSheet` | 合同新增/编辑抽屉（RHF + Zod + useFieldArray）；客户与关联报价联动、签约/开始/结束日期 DatePicker、明细选择服务项目自动带出名称与默认单价、前端金额预览并提示以后端计算为准；支持客户详情页预设客户 |
+| ContractDetailSheet | `contracts/contract-detail-sheet.tsx` | `ContractDetailSheet` | 合同详情抽屉；展示基本信息、明细表格、合同总额、备注；按状态与权限展示提交待签署/标记已签署/终止/到期按钮（ConfirmDialog）；草稿可编辑、已签署可生成订单；附件区域支持上传、鉴权 blob 下载与删除确认 |
+| OrderFormSheet | `orders/order-form-sheet.tsx` | `OrderFormSheet` | 订单新增/编辑抽屉（RHF + Zod + useFieldArray）；创建时可选择已签署合同（自动带出合同明细与金额并锁定）或手动填写客户与明细；支持客户详情页预设客户、合同详情页预设合同；明细含服务类别与交付说明 |
+| OrderDetailSheet | `orders/order-detail-sheet.tsx` | `OrderDetailSheet` | 订单详情抽屉；展示基本信息、明细表格（含每项已生成案件数）、金额汇总（订单/已收/待收）、已生成案件列表；按状态与权限展示开始处理/完成/取消按钮（ConfirmDialog）与「生成待办理案件」幂等入口；待处理手动订单可编辑 |
+
 ## 三、新增组件流程
 1. 先检索本表与 `src/components/`，确认无同类组件。
 2. 通用 UI 优先用 `npx shadcn@latest add <name>` 引入；业务通用组件放 `src/components/shared/`。
 3. 必须支持加载、空、错误、禁用等必要状态，文案使用简体中文。
 4. 完成后登记到本表（文件、导出、属性、用途）。
 
-## 四、页面与请求约定（Phase 1–3）
-- 请求封装：`src/lib/api.ts`（`request` / `requestData` / `requestPage` / `ApiError`；Token 存 `localStorage` 的 `zhiflow_token`；401 时清 Token 并派发 `zhiflow:unauthorized` 事件）。
+## 四、页面与请求约定（Phase 1–4）
+- 请求封装：`src/lib/api.ts`（`request` / `requestData` / `requestPage` / `ApiError`，并导出 `API_BASE_URL`；Token 存 `localStorage` 的 `zhiflow_token`；401 时清 Token 并派发 `zhiflow:unauthorized` 事件）。
 - 登录态：`src/hooks/use-auth.ts` 的 `useAuth()`（基于 TanStack Query 拉取 `/auth/me`，提供 `user`、`roles`、`permissions`、`menus`、`can(permission)`、`logout()`）。
-- 接口服务：`src/services/*.ts`（auth、users、departments、roles、dictionaries、audit-logs、dashboard；Phase 2 新增 options、customers、contacts、customer-tags、leads、follow-ups；Phase 3 新增 opportunity-stages、opportunities、quotes，并在 follow-ups 中增加提醒接口 `fetchFollowUpReminders`）。
-- 页面：`/login`、`/dashboard`、`/system/{users,departments,roles,dictionaries,audit-logs}`；Phase 2 新增 `/customers`、`/customers/[id]`、`/leads`、`/follow-ups`、`/customer-tags`；Phase 3 新增 `/opportunities`、`/opportunities/[id]`、`/quotes`、`/opportunity-stages`、`/follow-up-reminders`，并将 `/customers/[id]` 商机 Tab 替换为真实商机列表与新增入口。
+- 接口服务：`src/services/*.ts`（auth、users、departments、roles、dictionaries、audit-logs、dashboard；Phase 2 新增 options、customers、contacts、customer-tags、leads、follow-ups；Phase 3 新增 opportunity-stages、opportunities、quotes，并在 follow-ups 中增加提醒接口 `fetchFollowUpReminders`；Phase 4 新增 service-items、contracts（含附件上传/删除/鉴权 blob 下载）、orders（含 `generateOrderCases`），并在 options 增加 `service_items`）。
+- 页面：`/login`、`/dashboard`、`/system/{users,departments,roles,dictionaries,audit-logs}`；Phase 2 新增 `/customers`、`/customers/[id]`、`/leads`、`/follow-ups`、`/customer-tags`；Phase 3 新增 `/opportunities`、`/opportunities/[id]`、`/quotes`、`/opportunity-stages`、`/follow-up-reminders`，并将 `/customers/[id]` 商机 Tab 替换为真实商机列表与新增入口；Phase 4 新增 `/contracts`、`/orders`、`/service-items`，并将 `/customers/[id]` 合同 Tab、订单 Tab 替换为真实列表、新增入口与详情弹层。
 - 表单统一使用 React Hook Form + Zod，弹层新增/编辑使用 Sheet，二次确认使用 ConfirmDialog，状态标签使用 StatusBadge + 常量映射（`src/lib/constants.ts`）。
-- 业务枚举与颜色映射集中在 `src/lib/constants.ts`：`CUSTOMER_STATUS_OPTIONS`、`CUSTOMER_TYPE_OPTIONS`、`LEAD_STATUS_OPTIONS`、`FOLLOW_UP_TYPE_OPTIONS`、`OPPORTUNITY_STATUS_OPTIONS`、`QUOTE_STATUS_OPTIONS`、`REMINDER_STATUS_OPTIONS`、`SERVICE_TYPE_OPTIONS`、`TAG_COLOR_OPTIONS` / `tagTone`、`formatMoney`，并补充审计动作与主体类型中文映射。
-- 业务表单的负责人/部门/字典选项统一来自 `GET /options`（`services/options.ts`），避免依赖系统管理权限。
-- 前端金额仅做预览展示，报价最终金额始终以后端返回为准；报价状态流转与阶段变更均有二次确认或明确校验提示。
+- 业务枚举与颜色映射集中在 `src/lib/constants.ts`：`CUSTOMER_STATUS_OPTIONS`、`CUSTOMER_TYPE_OPTIONS`、`LEAD_STATUS_OPTIONS`、`FOLLOW_UP_TYPE_OPTIONS`、`OPPORTUNITY_STATUS_OPTIONS`、`QUOTE_STATUS_OPTIONS`、`SERVICE_CATEGORY_OPTIONS`、`CONTRACT_STATUS_OPTIONS`、`ORDER_STATUS_OPTIONS`、`CASE_STATUS_OPTIONS`、`REMINDER_STATUS_OPTIONS`、`SERVICE_TYPE_OPTIONS`、`TAG_COLOR_OPTIONS` / `tagTone`、`formatMoney`，并补充审计动作与主体类型中文映射。
+- 业务表单的负责人/部门/字典/服务项目选项统一来自 `GET /options`（`services/options.ts`），避免依赖系统管理权限。
+- 前端金额仅做预览展示，报价、合同、订单最终金额始终以后端返回为准；状态流转均有二次确认或明确校验提示。
+- 合同附件下载通过 `downloadContractAttachment` 携带 Bearer Token 请求 blob 后触发浏览器下载，不直接使用公开文件 URL。
 
 ## 五、已知约定与注意事项
 - `next.config.ts` 已关闭 `cacheComponents` / `partialPrefetching`：TanStack Table v8 内部在渲染期调用 `Date.now()`，与 Cache Components 预渲染检查冲突；如后续启用需重新评估。

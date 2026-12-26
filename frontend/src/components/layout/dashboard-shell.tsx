@@ -11,12 +11,22 @@ import { UNAUTHORIZED_EVENT, hasToken } from "@/lib/api"
 import { Sidebar } from "./sidebar"
 import { Topbar } from "./topbar"
 
+const emptySubscribe = () => () => {}
+const getClientSnapshot = () => true
+const getServerSnapshot = () => false
+
 /** 后台整体布局：侧边导航 + 顶部栏 + 内容区，并负责登录态守卫 */
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const { user, roles, menus, isLoading, isError, logout } = useAuth()
   const [collapsed, setCollapsed] = React.useState(false)
   const [mobileOpen, setMobileOpen] = React.useState(false)
+  // 服务端无法读取 localStorage 中的登录 Token，首屏统一渲染加载占位，避免 hydration 不一致
+  const mounted = React.useSyncExternalStore(
+    emptySubscribe,
+    getClientSnapshot,
+    getServerSnapshot
+  )
 
   React.useEffect(() => {
     if (!hasToken() || isError) {
@@ -32,7 +42,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, handleUnauthorized)
   }, [router])
 
-  if (isLoading) {
+  if (!mounted || isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <LoadingState text="正在加载用户信息..." />

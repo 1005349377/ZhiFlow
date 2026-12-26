@@ -189,16 +189,46 @@
 | PUT | `/quotes/{id}` | `quotes.update` | 编辑报价单；仅 `draft` 可编辑（否则 422 `QUOTE_NOT_EDITABLE`），明细整体替换并重新计算金额 |
 | PATCH | `/quotes/{id}/status` | `quotes.status` | 状态流转：`draft → sent`，`sent → accepted / rejected / expired`；其他流转返回 422 `QUOTE_STATUS_INVALID` |
 
+## Phase 4 已实现端点
+
+### 服务项目
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/service-items` | `service-items.view` | 分页列表；筛选 `keyword`（编码/名称）、`category`、`status`；按 `id` 倒序 |
+| POST | `/service-items` | `service-items.manage` | 新增服务项目；`code`、`name` 租户内唯一；`category` 为 trademark/patent/copyright/other；`default_price` ≥ 0；默认 `status=active` |
+| PUT | `/service-items/{id}` | `service-items.manage` | 编辑服务项目；跨租户 404 |
+
+### 合同与附件
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/contracts` | `contracts.view` | 分页列表（数据范围过滤）；筛选 `keyword`（编号/名称/客户）、`status`、`customer_id`、`quote_id`、`owner_user_id`、`department_id`、`sign_date_from/to`、`created_from/to`；排序 `sort_by`（created_at/updated_at/sign_date/total_amount） |
+| POST | `/contracts` | `contracts.create` | 新增合同；自动生成 `contract_no`（`HT-YYYY-NNNN`）；后端计算明细与总额（忽略前端合计）；校验客户/报价可见且报价属于客户；明细至少 1 条 |
+| GET | `/contracts/{id}` | `contracts.view` | 详情（含明细 `items`、附件 `attachments`、客户、报价、负责人、部门、创建人） |
+| PUT | `/contracts/{id}` | `contracts.update` | 编辑合同；仅 `draft` 可编辑（422 `CONTRACT_NOT_EDITABLE`），明细整体替换并重算金额 |
+| PATCH | `/contracts/{id}/status` | `contracts.status` | 状态流转：`draft→pending`，`pending→signed/expired`，`signed→terminated/expired`；非法流转 422 `CONTRACT_STATUS_INVALID` |
+| POST | `/contracts/{id}/attachments` | `contracts.attachments` | 上传合同附件（multipart `file`，≤10MB，pdf/office/图片/zip）；私有 `local` 磁盘存储 |
+| DELETE | `/contracts/{id}/attachments/{attachmentId}` | `contracts.attachments` | 删除附件并清理私有文件 |
+| GET | `/contracts/{id}/attachments/{attachmentId}/download` | `contracts.view` | 鉴权下载附件（流式响应，不暴露存储路径） |
+
+### 订单与案件生成
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/orders` | `orders.view` | 分页列表（数据范围过滤）；筛选 `keyword`（订单号/客户/合同）、`status`、`customer_id`、`contract_id`、`owner_user_id`、`department_id`、`order_date_from/to`、`created_from/to`；排序 `sort_by`（created_at/updated_at/order_date/total_amount） |
+| POST | `/orders` | `orders.create` | 新增订单；自动生成 `order_no`（`DD-YYYY-NNNN`）；传 `contract_id` 时须为已签署合同（422 `CONTRACT_NOT_SIGNED`）并由合同带出客户/明细/金额，否则手动创建需 `customer_id` + `items`；`received_amount` 初始化为 0 |
+| GET | `/orders/{id}` | `orders.view` | 详情（含明细 `items`（带 `cases_count`）、已生成案件 `cases`、客户、合同、负责人、部门、创建人） |
+| PUT | `/orders/{id}` | `orders.update` | 编辑订单；仅 `pending` 且非合同生成的手动订单可编辑（422 `ORDER_NOT_EDITABLE`），明细整体替换并重算金额 |
+| PATCH | `/orders/{id}/status` | `orders.status` | 状态流转：`pending→in_progress/cancelled`，`in_progress→completed/cancelled`；非法流转 422 `ORDER_STATUS_INVALID` |
+| POST | `/orders/{id}/generate-cases` | `orders.generate_cases` | 按订单明细生成待办理案件（幂等，已生成明细跳过；已取消订单 422 `ORDER_CANCELLED`）；返回 `generated_count`、`skipped_count`、`cases` |
+
+### 通用选项扩展
+- `GET /options` 新增返回当前租户启用状态的服务项目 `service_items`（id/code/name/category/default_price），供合同、订单表单使用。
+
 ## 后续 Phase 端点（规划）
 ```
-/api/v1/service-items
-/api/v1/contracts
-/api/v1/orders
 /api/v1/ip-cases
 /api/v1/ip-cases/{id}/events
 /api/v1/payments
 /api/v1/refunds
-/api/v1/attachments
 /api/v1/reports
 ```
 按 Phase 落地后逐个补充。

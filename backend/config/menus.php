@@ -79,6 +79,36 @@ return [
         ],
     ],
     [
+        'key' => 'contracts',
+        'label' => '合同与订单',
+        'icon' => 'FileCheck',
+        'path' => null,
+        'permission' => null,
+        'children' => [
+            [
+                'key' => 'contracts',
+                'label' => '合同管理',
+                'icon' => 'FileCheck',
+                'path' => '/contracts',
+                'permission' => 'contracts.view',
+            ],
+            [
+                'key' => 'orders',
+                'label' => '订单管理',
+                'icon' => 'Receipt',
+                'path' => '/orders',
+                'permission' => 'orders.view',
+            ],
+            [
+                'key' => 'service-items',
+                'label' => '服务项目',
+                'icon' => 'Package',
+                'path' => '/service-items',
+                'permission' => 'service-items.view',
+            ],
+        ],
+    ],
+    [
         'key' => 'system',
         'label' => '系统设置',
         'icon' => 'Settings',

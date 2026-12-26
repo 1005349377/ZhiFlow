@@ -139,6 +139,13 @@ export interface DashboardSummary {
 }
 
 export interface CommonOptions {
+  service_items: {
+    id: number
+    code: string
+    name: string
+    category: string
+    default_price: string
+  }[]
   users: { id: number; name: string; department_id: number | null }[]
   departments: { id: number; name: string; parent_id: number | null }[]
   dictionaries: Record<string, { value: string; label: string }[]>
@@ -374,6 +381,128 @@ export interface Quote {
   remark: string | null
   creator?: { id: number; name: string } | null
   items?: QuoteItem[]
+  created_at: string | null
+  updated_at: string | null
+}
+
+export interface ServiceItem {
+  id: number
+  tenant_id: number
+  code: string
+  name: string
+  category: string
+  category_label: string
+  description: string | null
+  default_price: string
+  status: "active" | "disabled"
+  status_label: string
+  created_at: string | null
+  updated_at: string | null
+}
+
+export type ContractStatus = "draft" | "pending" | "signed" | "terminated" | "expired"
+
+export interface ContractItem {
+  id: number
+  service_item_id: number | null
+  item_name: string
+  quantity: string
+  unit_price: string
+  amount: string
+  description: string | null
+}
+
+export interface ContractAttachment {
+  id: number
+  contract_id: number
+  file_name: string
+  file_size: number
+  mime_type: string | null
+  uploader?: { id: number; name: string } | null
+  created_at: string | null
+}
+
+export interface Contract {
+  id: number
+  tenant_id: number
+  contract_no: string
+  customer_id: number
+  customer?: { id: number; name: string; customer_no: string } | null
+  quote_id: number | null
+  quote?: { id: number; quote_no: string } | null
+  name: string
+  sign_date: string | null
+  start_date: string | null
+  end_date: string | null
+  total_amount: string
+  status: ContractStatus
+  status_label: string
+  owner_user_id: number
+  owner?: { id: number; name: string } | null
+  department_id: number | null
+  department?: { id: number; name: string } | null
+  remark: string | null
+  creator?: { id: number; name: string } | null
+  items?: ContractItem[]
+  attachments?: ContractAttachment[]
+  created_at: string | null
+  updated_at: string | null
+}
+
+export type OrderStatus = "pending" | "in_progress" | "completed" | "cancelled"
+
+export interface OrderItem {
+  id: number
+  service_item_id: number | null
+  item_name: string
+  quantity: string
+  unit_price: string
+  amount: string
+  service_category: string
+  service_category_label: string
+  delivery_note: string | null
+  cases_count?: number
+}
+
+export interface IpCase {
+  id: number
+  case_no: string
+  case_type: string
+  case_type_label: string
+  customer_id: number
+  order_id: number | null
+  order_item_id: number | null
+  case_name: string
+  applicant_name: string | null
+  status: string
+  status_label: string
+  handler_user_id: number | null
+  owner_user_id: number | null
+  next_deadline_at: string | null
+  created_at: string | null
+}
+
+export interface Order {
+  id: number
+  tenant_id: number
+  order_no: string
+  customer_id: number
+  customer?: { id: number; name: string; customer_no: string } | null
+  contract_id: number | null
+  contract?: { id: number; contract_no: string; name: string } | null
+  order_date: string
+  total_amount: string
+  received_amount: string
+  status: OrderStatus
+  status_label: string
+  owner_user_id: number
+  owner?: { id: number; name: string } | null
+  department_id: number | null
+  department?: { id: number; name: string } | null
+  remark: string | null
+  creator?: { id: number; name: string } | null
+  items?: OrderItem[]
+  cases?: IpCase[]
   created_at: string | null
   updated_at: string | null
 }
