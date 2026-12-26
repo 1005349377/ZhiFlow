@@ -11,7 +11,7 @@
 - Phase 6：财务与报表（收款登记、退款申请与审批、收款退款汇总、经营统计、权限范围内 CSV 导出） —— 已完成并已提交推送（`5ac66de`、`fdf2b40`）。
 - Phase 7：稳定性与部署（测试补齐、索引检查、生产配置与部署文档、备份恢复演练、发布检查清单） —— 已完成并已提交推送（`7e1f957`，与多标签页合并提交）。
 - 增量功能：后台多标签页 —— 已完成并已提交推送（`7e1f957`；标签列表会话持久化、快速切换、单独关闭、滚动位置恢复、列表筛选/分页/排序与详情 Tab 状态保留、退出登录清理）。
-- 增量功能：业务列表导入导出 —— 已完成，待用户确认后提交推送（14 个业务列表导出、8 个模块 CSV 导入、模板下载、全量校验事务写入、权限/租户/数据范围/审计、前后端联调验证）。
+- 增量功能：业务列表导入导出 —— 已完成并已提交推送（`787c1c1`；14 个业务列表导出、8 个模块 CSV 导入、模板下载、全量校验事务写入、独立 `*.export` / `*.import` 权限、租户/数据范围/审计、前后端联调验证）。
 
 ## 当前模块
 - Phase 1–6 业务模块保持稳定：组织权限、客户与线索、商机/报价/提醒、服务项目/合同/订单/案件、收款/退款/报表。
@@ -61,9 +61,9 @@
 - 文档：`docs/ops/DEPLOYMENT.md`、`docs/ops/BACKUP_RESTORE.md`、`docs/ops/PERFORMANCE.md`、`docs/ops/RELEASE_CHECKLIST.md`；同步更新 README、API、DATABASE、ARCHITECTURE、DECISIONS（D-022）。
 
 ## 阻塞项 / 待确认
-- 业务列表导入导出（增量）尚未提交 Git；待用户确认后执行 commit + push。
+- 暂无代码阻塞项；生产上线前需按 `docs/ops/DEPLOYMENT.md` 与 `docs/ops/RELEASE_CHECKLIST.md` 准备服务器、域名、HTTPS、环境变量，并在新增权限点后执行 Seeder 同步权限。
 - 本地开发库中留有 Phase 3–6 联调数据（`Phase3 联调客户`、`HT-2026-0001`、`DD-2026-0001`、`AJ-2026-0001/0002/0003`、`SK-2026-0001`、`TK-2026-0001` 等）；需要干净数据可执行 `php artisan migrate:fresh --seed`（仅本地开发库，属破坏性操作，需明确授权）。
 - 生产上线前需按 `docs/ops/DEPLOYMENT.md` 配置真实域名、HTTPS、强密码、`INITIAL_ADMIN_PASSWORD`、Nginx/systemd，并按 `docs/ops/RELEASE_CHECKLIST.md` 执行发布检查。
 
 ## 下一任务
-- 提交并推送业务列表导入导出增量功能；随后按 `docs/ops/DEPLOYMENT.md` 与 `docs/ops/RELEASE_CHECKLIST.md` 准备生产环境上线。
+- 按 `docs/ops/DEPLOYMENT.md` 与 `docs/ops/RELEASE_CHECKLIST.md` 准备生产环境上线；部署时执行 `php artisan migrate --force` 与 `php artisan db:seed --force`（同步新增权限点）。

@@ -31,13 +31,13 @@
 - 文档：更新 API.md、COMPONENT_REGISTRY.md、CURRENT.md、TASKS.md、SESSION.md。
 
 ## Known Issues
-- 业务列表导入导出增量功能尚未提交推送，等待用户确认；Phase 7 与多标签页已于 `7e1f957` 提交推送。
+- 暂无代码阻塞项；Phase 7 与多标签页已于 `7e1f957` 提交推送，业务列表导入导出与独立权限控制已于 `787c1c1` 提交推送；生产上线前需同步执行 Seeder 以写入新增权限点。
 - 本地开发库保留 Phase 3–6 联调数据；清理需明确授权执行 `migrate:fresh --seed`。
 - 生产恢复账号需具备目标库创建/恢复权限，或由 DBA 预建目标库并授权（本地开发账号无 `CREATE DATABASE` 权限）。
 - 本地数据量小，部分报表聚合查询优化器仍可能选择 `tenant_id` 前缀；生产需开启慢查询日志并按 `docs/ops/PERFORMANCE.md` 复核。
 
 ## Next Task
-- 提交并推送业务列表导入导出增量功能；随后按 `docs/ops/DEPLOYMENT.md` 与 `docs/ops/RELEASE_CHECKLIST.md` 准备生产环境上线。
+- 按 `docs/ops/DEPLOYMENT.md` 与 `docs/ops/RELEASE_CHECKLIST.md` 准备生产环境上线；部署时执行 `php artisan migrate --force` 与 `php artisan db:seed --force`（同步新增权限点）。
 
 ## Context To Load
 - `AGENTS.md`、`.agent/CURRENT.md`、`.agent/TASKS.md`
