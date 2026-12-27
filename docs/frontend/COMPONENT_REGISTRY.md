@@ -72,6 +72,43 @@
 | EmptyState | `shared/empty-state.tsx` | `EmptyState` | 统一空状态（图标 + 标题 + 描述 + 操作）。属性：`icon`、`title`、`description`、`action` |
 | LoadingState | `shared/loading-state.tsx` | `LoadingState` | 统一加载状态，`variant: "spinner" \| "skeleton"`，`text`、`rows` |
 | ImportExportActions | `shared/import-export-actions.tsx` | `ImportExportActions`, `ImportExportActionsProps` | 列表导入导出操作组：按当前筛选条件导出 CSV、下载导入模板、弹窗上传 CSV 导入并展示行级错误，成功后自动失效查询缓存。属性：`module`、`query`（当前筛选/排序参数）、`canExport`（传入 `*.export` 权限结果）、`canImport`（传入 `*.import` 权限结果）、`label`；已接入客户、联系人（客户详情 Tab）、客户标签、线索、跟进、商机、商机阶段、服务项目及报价/合同/订单/案件/收款/退款列表 |
+| RegionCascader | `shared/region-cascader.tsx` | `RegionCascader`, `RegionCascaderProps`, `RegionCascaderValue`, `RegionCascaderFallbackNames` | 省市区三级联动受控组件：基于 `GET /regions` 按省→市→区逐级加载，切换上级自动清空下级；内置加载禁用、加载失败、空数据与历史名称提示状态。属性：`value`（`{ province_code, city_code, district_code }`，编码或 `null`）、`onChange(next)`、`active`（是否启用查询，默认 `true`）、`disabled`、`idPrefix`（默认 `region`）、`fallbackNames`（历史仅有名称无编码时的提示）、`className` |
+
+### RegionCascader 省市区三级联动组件
+
+**数据依赖**
+- 区域字典来自后端 `GET /api/v1/regions`：不传参数返回省份列表，传 `parent_code` 返回下级城市/区县列表。
+- 全国数据由后端命令 `php artisan regions:sync` 从高德行政区划 API 同步到 `regions` 表；前端只提交编码，后端负责校验层级并回写标准名称。
+
+**受控用法（React Hook Form）**
+```tsx
+const provinceCode = useWatch({ control, name: "province_code" })
+const cityCode = useWatch({ control, name: "city_code" })
+const districtCode = useWatch({ control, name: "district_code" })
+
+<RegionCascader
+  active={open}
+  idPrefix="customer"
+  value={{
+    province_code: provinceCode === "none" ? null : provinceCode,
+    city_code: cityCode === "none" ? null : cityCode,
+    district_code: districtCode === "none" ? null : districtCode,
+  }}
+  onChange={(next) => {
+    setValue("province_code", next.province_code ?? "none")
+    setValue("city_code", next.city_code ?? "none")
+    setValue("district_code", next.district_code ?? "none")
+  }}
+  fallbackNames={legacyRegionNames}
+/>
+```
+
+**行为约定**
+- 选择省份时清空城市与区县；选择城市时清空区县；选择「请选择…」选项时清空对应编码。
+- 查询缓存键：省份 `["regions", "provinces"]`，下级 `["regions", "children", parentCode]`，缓存时间 10 分钟。
+- 城市/区县在父级未选或下级加载中时禁用；省份加载中时禁用。
+- 历史客户仅有省市区名称、无编码时，可通过 `fallbackNames` 展示原地址提示；未重新选择时不覆盖原名称。
+- 当前已接入：`customers/customer-form-sheet.tsx`（客户新增/编辑）。
 
 ### 使用示例（列表页标准组合）
 ```tsx
@@ -159,7 +196,7 @@
 ## 四、页面与请求约定（Phase 1–6）
 - 请求封装：`src/lib/api.ts`（`request` / `requestData` / `requestPage` / `ApiError`，并导出 `API_BASE_URL`；Token 存 `localStorage` 的 `zhiflow_token`；401 时清 Token 并派发 `zhiflow:unauthorized` 事件）。
 - 登录态：`src/hooks/use-auth.ts` 的 `useAuth()`（基于 TanStack Query 拉取 `/auth/me`，提供 `user`、`roles`、`permissions`、`menus`、`can(permission)`、`logout()`）。
-- 接口服务：`src/services/*.ts`（auth、users、departments、roles、dictionaries、audit-logs、dashboard；Phase 2 新增 options、customers、contacts、customer-tags、leads、follow-ups；Phase 3 新增 opportunity-stages、opportunities、quotes，并在 follow-ups 中增加提醒接口 `fetchFollowUpReminders`；Phase 4 新增 service-items、contracts（含附件上传/删除/鉴权 blob 下载）、orders（含 `generateOrderCases`），并在 options 增加 `service_items`；Phase 5 新增 `ip-cases`（案件 CRUD、状态、期限、主体、进度事件、附件上传/删除/鉴权 blob 下载、期限提醒 `fetchIpCaseDeadlines`）；Phase 6 新增 `payments`（列表/详情/登记/作废/表单选项）、`refunds`（列表/详情/申请/审批/退款完成）、`reports`（统计汇总 `fetchReportSummary`、鉴权 blob CSV 导出 `downloadReportExport`））。
+- 接口服务：`src/services/*.ts`（auth、users、departments、roles、dictionaries、audit-logs、dashboard；Phase 2 新增 options、customers、contacts、customer-tags、leads、follow-ups；Phase 3 新增 opportunity-stages、opportunities、quotes，并在 follow-ups 中增加提醒接口 `fetchFollowUpReminders`；Phase 4 新增 service-items、contracts（含附件上传/删除/鉴权 blob 下载）、orders（含 `generateOrderCases`），并在 options 增加 `service_items`；Phase 5 新增 `ip-cases`（案件 CRUD、状态、期限、主体、进度事件、附件上传/删除/鉴权 blob 下载、期限提醒 `fetchIpCaseDeadlines`）；Phase 6 新增 `payments`（列表/详情/登记/作废/表单选项）、`refunds`（列表/详情/申请/审批/退款完成）、`reports`（统计汇总 `fetchReportSummary`、鉴权 blob CSV 导出 `downloadReportExport`）；增量新增 `regions`（省市区字典 `fetchRegions(parentCode?)`））。
 - 页面：`/login`、`/dashboard`、`/system/{users,departments,roles,dictionaries,audit-logs}`；Phase 2 新增 `/customers`、`/customers/[id]`、`/leads`、`/follow-ups`、`/customer-tags`；Phase 3 新增 `/opportunities`、`/opportunities/[id]`、`/quotes`、`/opportunity-stages`、`/follow-up-reminders`，并将 `/customers/[id]` 商机 Tab 替换为真实商机列表与新增入口；Phase 4 新增 `/contracts`、`/orders`、`/service-items`，并将 `/customers/[id]` 合同 Tab、订单 Tab 替换为真实列表、新增入口与详情弹层；Phase 5 新增 `/cases`（列表/筛选/排序/详情/新增编辑）、`/case-deadlines`（期限提醒统计与卡片列表），并将 `/customers/[id]` 案件 Tab 替换为真实列表、新增入口与详情弹层；Phase 6 新增 `/payments`（收款列表/筛选/登记/详情/作废/申请退款）、`/refunds`（退款列表/筛选/申请/详情/审批/登记退款完成）、`/reports`（经营统计卡片、客户新增趋势、收款退款月度汇总、商机/订单/案件分布、员工与部门业绩、日期筛选与 CSV 导出）。
 - 表单统一使用 React Hook Form + Zod，弹层新增/编辑使用 Sheet，二次确认使用 ConfirmDialog，状态标签使用 StatusBadge + 常量映射（`src/lib/constants.ts`）。
 - 业务枚举与颜色映射集中在 `src/lib/constants.ts`：`CUSTOMER_STATUS_OPTIONS`、`CUSTOMER_TYPE_OPTIONS`、`LEAD_STATUS_OPTIONS`、`FOLLOW_UP_TYPE_OPTIONS`、`OPPORTUNITY_STATUS_OPTIONS`、`QUOTE_STATUS_OPTIONS`、`SERVICE_CATEGORY_OPTIONS`、`CONTRACT_STATUS_OPTIONS`、`ORDER_STATUS_OPTIONS`、`CASE_STATUS_OPTIONS`、`REMINDER_STATUS_OPTIONS`、`PAYMENT_STATUS_OPTIONS`、`PAYMENT_METHOD_OPTIONS`、`REFUND_STATUS_OPTIONS`、`SERVICE_TYPE_OPTIONS`、`PARTY_TYPE_OPTIONS`、`EVENT_TYPE_OPTIONS`、`caseTypeFieldLabels`、`TAG_COLOR_OPTIONS` / `tagTone`、`formatMoney`，并补充审计动作（含 Phase 6 收款/退款/导出）与主体类型中文映射。

@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\QuoteController;
 use App\Http\Controllers\Api\V1\RefundController;
+use App\Http\Controllers\Api\V1\RegionController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\ServiceItemController;
@@ -42,6 +43,7 @@ Route::prefix('v1')->group(function () {
 
         // 通用选项（业务表单与筛选用，登录即可访问）
         Route::get('options', [OptionController::class, 'index']);
+        Route::get('regions', [RegionController::class, 'index']);
 
         // 业务列表导入导出（需置于具体资源路由之前，避免与 {id} 冲突）
         Route::get('{module}/export', [ListTransferController::class, 'export'])

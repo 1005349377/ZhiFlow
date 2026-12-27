@@ -122,3 +122,13 @@
 | `refunds` | `(tenant_id, status, refunded_at)` | 报表已退款月度汇总 |
 
 检查方法、EXPLAIN 结果与生产慢查询监控建议见 `docs/ops/PERFORMANCE.md`。
+
+## 增量功能：客户省市区联动
+迁移：`2026_12_26_000015_create_regions_table`，仅新增表与可空字段。
+
+| 表/字段 | 说明 | 关键字段与约束 |
+|---|---|---|
+| `regions` | 全国省市区行政区划字典（全局共享，非租户表） | `code`（唯一，高德 adcode）、`name`、`parent_code`（可空，顶级省份为空）、`level`（province/city/district）、`center_lng`、`center_lat`、timestamps；索引 `(level, parent_code)`、`parent_code` |
+| `customers`（扩展） | 客户省市区编码 | 新增 `province_code`、`city_code`、`district_code`（可空 string(20)），与原有 `province`/`city`/`district` 名称字段并存 |
+
+说明：区域数据由 `php artisan regions:sync` 从高德行政区划 API 拉取并 upsert（`--fresh` 先清空再写入）；客户保存时由 `RegionService` 校验编码层级并回写标准名称。

@@ -66,6 +66,15 @@ cd backend && php artisan test
 cd frontend && npx tsc --noEmit && npm run lint && npm run build
 ```
 
+### 省市区数据同步
+客户管理省市区联动依赖 `regions` 表数据。在 `backend/.env` 配置高德开放平台「Web 服务」类型的 `AMAP_WEB_KEY` 后执行：
+
+```bash
+cd backend && php artisan regions:sync
+# 需要清空后重新同步时（仅影响 regions 字典表）
+cd backend && php artisan regions:sync --fresh
+```
+
 ### 权限同步说明
 新增权限点（如列表导入导出的 `*.export` / `*.import`）后，需重新执行 `cd backend && php artisan db:seed --force` 将权限同步到 `permissions` 表并更新默认角色；已有自定义角色需在「角色权限」页面手动勾选新权限。
 

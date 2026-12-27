@@ -13,6 +13,7 @@
 - 增量功能：后台多标签页 —— 已完成并已提交推送（`7e1f957`；标签列表会话持久化、快速切换、单独关闭、滚动位置恢复、列表筛选/分页/排序与详情 Tab 状态保留、退出登录清理）。
 - 增量功能：业务列表导入导出 —— 已完成并已提交推送（`787c1c1`；14 个业务列表导出、8 个模块 CSV 导入、模板下载、全量校验事务写入、独立 `*.export` / `*.import` 权限、租户/数据范围/审计、前后端联调验证）。
 - 增量功能：工作台经营看板 —— 已完成并已提交推送（`4268003`；权限感知：经营概览 8 项指标、近 7 天跟进提醒与案件期限、近 6 个月回款趋势、最近跟进与最近案件；复用现有接口与数据范围过滤；前端类型检查/lint/构建与浏览器验证通过）。
+- 增量功能：客户管理省市区联动 —— 已完成并通过测试/构建与浏览器联调；本地已配置高德 Key 并执行 `regions:sync`（34 省 / 390 市 / 3213 区县）；客户详情页补充「所在地区」展示。
 
 ## 当前模块
 - Phase 1–6 业务模块保持稳定：组织权限、客户与线索、商机/报价/提醒、服务项目/合同/订单/案件、收款/退款/报表。
@@ -61,6 +62,13 @@
 - 备份恢复：`deploy/scripts/backup.sh`（mysqldump 单事务 + 私有附件归档 + 保留天数清理）与 `restore.sh`（覆盖保护、确认、归档路径校验）。
 - 备份恢复演练（2026-12-26）：临时独立 MySQL 实例恢复后逐表对比 44 张表 / 564 行 `CHECKSUM` 与行数 0 差异，附件 2/2 文件 SHA 一致，临时库/实例/目录已清理；本地开发库未被修改。
 - 文档：`docs/ops/DEPLOYMENT.md`、`docs/ops/BACKUP_RESTORE.md`、`docs/ops/PERFORMANCE.md`、`docs/ops/RELEASE_CHECKLIST.md`；同步更新 README、API、DATABASE、ARCHITECTURE、DECISIONS（D-022）。
+
+## 客户省市区联动（增量）
+- 后端：迁移 `2026_12_26_000015_create_regions_table` 已执行（新增 `regions` 表与 `customers.province_code/city_code/district_code`）；新增 `Region` 模型、`RegionController`（`GET /api/v1/regions`）、`RegionResource`、`RegionService`、`SyncRegions` 命令（`regions:sync [--fresh]`）；客户新增/编辑校验区域编码层级并回写标准名称；新增 `RegionTest` 5 个测试。
+- 配置：`backend/config/services.php` 增加 `services.amap.key`（`AMAP_WEB_KEY`）与 `district_url`；`backend/.env.example` 已补充。
+- 前端：`types/api.ts` 增加 `RegionOption` 与客户编码字段；新增 `services/regions.ts`；新增可复用共享组件 `components/shared/region-cascader.tsx`（受控省市区三级联动，内置加载/空/错误/历史名称提示），并接入 `customer-form-sheet.tsx`。
+- 验证：后端全量 97 个测试通过（1541 assertions）；前端 `tsc --noEmit`、`lint`、`build` 通过；本地 `regions:sync` 成功同步 3637 条（34 省 / 390 市 / 3213 区县）；浏览器实测新增客户选择广东省/深圳市/南山区保存成功，编辑回填正常，详情页「所在地区」显示正确。
+- 数据：本地开发库新增联调客户「省市区联调客户」（KH-2026-0006）。
 
 ## 阻塞项 / 待确认
 - 暂无代码阻塞项；生产上线前需按 `docs/ops/DEPLOYMENT.md` 与 `docs/ops/RELEASE_CHECKLIST.md` 准备服务器、域名、HTTPS、环境变量，并在新增权限点后执行 Seeder 同步权限。

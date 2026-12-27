@@ -13,6 +13,7 @@ use App\Http\Resources\CustomerResource;
 use App\Models\Customer;
 use App\Models\User;
 use App\Services\NumberSequenceService;
+use App\Services\RegionService;
 use App\Support\ApiResponse;
 use App\Support\AuditLogger;
 use App\Support\TenantContext;
@@ -22,8 +23,10 @@ use Illuminate\Support\Facades\DB;
 
 class CustomerController extends Controller
 {
-    public function __construct(private readonly NumberSequenceService $numberSequence)
-    {
+    public function __construct(
+        private readonly NumberSequenceService $numberSequence,
+        private readonly RegionService $regionService
+    ) {
     }
 
     public function index(Request $request): JsonResponse
@@ -95,7 +98,7 @@ class CustomerController extends Controller
 
     public function store(StoreCustomerRequest $request): JsonResponse
     {
-        $data = $request->validated();
+        $data = $this->regionService->resolveCustomerSelection($request->validated());
         $tagIds = $data['tag_ids'] ?? [];
         unset($data['tag_ids']);
 
@@ -147,7 +150,7 @@ class CustomerController extends Controller
         $this->ensureTenant($customer);
         $this->authorize('update', $customer);
 
-        $data = $request->validated();
+        $data = $this->regionService->resolveCustomerSelection($request->validated());
         $tagIds = $data['tag_ids'] ?? null;
         unset($data['tag_ids']);
 

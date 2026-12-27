@@ -36,6 +36,13 @@
 - 验证：`npx tsc --noEmit`、`npm run lint`、`npm run build` 通过；浏览器实测管理员工作台 8 张经营概览卡片、跟进提醒（已逾期 0 / 即将到期 2）、案件期限（已逾期 0 / 即将到期 1）、回款趋势、最近跟进与最近案件均正常渲染，控制台无错误。
 - 文档：更新 README.md、CURRENT.md、TASKS.md、SESSION.md；已提交推送（`4268003`）。
 
+## 增量功能：客户管理省市区联动（2026-12-27）
+- 后端：新增 `regions` 字典表迁移 `2026_12_26_000015_create_regions_table`（已执行本地 MySQL）；新增 `Region`、`RegionResource`、`RegionController`（`GET /api/v1/regions`）、`RegionService`、`SyncRegions`（`php artisan regions:sync [--fresh]`）；`customers` 新增 `province_code`/`city_code`/`district_code`；客户新增/编辑校验编码存在性与父子层级并回写标准名称，子级编码缺父级时自动补全；`config/services.php` 增加 `services.amap`，`.env.example` 增加 `AMAP_WEB_KEY`。
+- 前端：新增 `services/regions.ts`；`types/api.ts` 增加 `RegionOption` 与客户编码字段；新增共享组件 `components/shared/region-cascader.tsx`（受控省市区三级联动，含加载/空/错误/历史名称提示）并接入 `customer-form-sheet.tsx`；组件文档已登记到 `docs/frontend/COMPONENT_REGISTRY.md`。
+- 测试：`php artisan test` → 97 passed（1541 assertions，新增 `RegionTest` 5 个）；前端 `npx tsc --noEmit`、`npm run lint`、`npm run build` 通过。
+- 文档：更新 API.md、CUSTOMER.md、DATABASE.md、DEPLOYMENT.md、README.md、CURRENT.md、TASKS.md、SESSION.md。
+- 联调：本地 `backend/.env` 已配置高德 Web 服务 Key（不写入文档/提交），执行 `php artisan regions:sync` 成功同步 3637 条（34 省 / 390 市 / 3213 区县）；浏览器实测新增客户选择广东省/深圳市/南山区保存成功、编辑回填正常；客户详情页补充「所在地区」展示并验证通过（`广东省 / 深圳市 / 南山区`）。本地开发库新增联调客户「省市区联调客户」（KH-2026-0006）。
+
 ## Known Issues
 - 暂无代码阻塞项；Phase 7 与多标签页已于 `7e1f957` 提交推送，业务列表导入导出与独立权限控制已于 `787c1c1` 提交推送；生产上线前需同步执行 Seeder 以写入新增权限点。
 - 本地开发库保留 Phase 3–6 联调数据；清理需明确授权执行 `migrate:fresh --seed`。

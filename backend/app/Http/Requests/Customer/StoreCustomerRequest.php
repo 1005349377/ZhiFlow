@@ -31,6 +31,9 @@ class StoreCustomerRequest extends FormRequest
             'province' => ['nullable', 'string', 'max:80'],
             'city' => ['nullable', 'string', 'max:80'],
             'district' => ['nullable', 'string', 'max:80'],
+            'province_code' => ['nullable', 'string', 'max:20', Rule::exists('regions', 'code')->where('level', 'province')],
+            'city_code' => ['nullable', 'string', 'max:20', Rule::exists('regions', 'code')->where('level', 'city')],
+            'district_code' => ['nullable', 'string', 'max:20', Rule::exists('regions', 'code')->where('level', 'district')],
             'address' => ['nullable', 'string', 'max:255'],
             'owner_user_id' => [
                 'nullable', 'integer',

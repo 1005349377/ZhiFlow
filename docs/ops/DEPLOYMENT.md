@@ -93,6 +93,9 @@ php artisan migrate --force
 # 已有环境新增权限点（如列表导入导出的 *.export / *.import）后也需重新执行以同步权限与默认角色
 php artisan db:seed --force
 
+# 3.5) 同步全国省市区字典（需先在 .env 配置 AMAP_WEB_KEY）
+php artisan regions:sync
+
 # 4) 生成缓存
 php artisan optimize
 
@@ -145,6 +148,9 @@ FILESYSTEM_DISK=local
 
 # 首次 db:seed 前设置强密码；首次登录后立即修改
 INITIAL_ADMIN_PASSWORD=<首次管理员强密码>
+
+# 高德地图 Web 服务 API Key（用于 php artisan regions:sync 同步全国省市区数据）
+AMAP_WEB_KEY=<高德 Web 服务 Key>
 ```
 
 说明：

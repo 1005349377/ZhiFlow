@@ -4,10 +4,11 @@ import * as React from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Loader2Icon } from "lucide-react"
-import { Controller, useForm } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 
+import { RegionCascader } from "@/components/shared/region-cascader"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
@@ -47,6 +48,9 @@ const customerSchema = z.object({
   credit_code: z.string(),
   owner_user_id: z.string(),
   department_id: z.string(),
+  province_code: z.string(),
+  city_code: z.string(),
+  district_code: z.string(),
   address: z.string(),
   remark: z.string(),
   tag_ids: z.array(z.number()),
@@ -82,6 +86,7 @@ export function CustomerFormSheet({
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<CustomerFormValues>({
     resolver: zodResolver(customerSchema),
@@ -96,6 +101,9 @@ export function CustomerFormSheet({
       credit_code: "",
       owner_user_id: "none",
       department_id: "none",
+      province_code: "none",
+      city_code: "none",
+      district_code: "none",
       address: "",
       remark: "",
       tag_ids: [],
@@ -121,6 +129,9 @@ export function CustomerFormSheet({
             ? String(user.id)
             : "none",
       department_id: customer?.department_id ? String(customer.department_id) : "none",
+      province_code: customer?.province_code ?? "none",
+      city_code: customer?.city_code ?? "none",
+      district_code: customer?.district_code ?? "none",
       address: customer?.address ?? "",
       remark: customer?.remark ?? "",
       tag_ids: customer?.tags?.map((tag) => tag.id) ?? [],
@@ -139,8 +150,30 @@ export function CustomerFormSheet({
     enabled: open && can("customer-tags.view"),
   })
 
+  const provinceCode = useWatch({ control, name: "province_code" })
+  const cityCode = useWatch({ control, name: "city_code" })
+  const districtCode = useWatch({ control, name: "district_code" })
+
   const mutation = useMutation({
     mutationFn: async (values: CustomerFormValues) => {
+      const hasRegionCodes = Boolean(
+        customer?.province_code || customer?.city_code || customer?.district_code
+      )
+      const hasRegionSelection = [
+        values.province_code,
+        values.city_code,
+        values.district_code,
+      ].some((value) => value !== "none")
+      const regionPayload =
+        hasRegionCodes || hasRegionSelection
+          ? {
+              province_code: values.province_code === "none" ? null : values.province_code,
+              city_code: values.city_code === "none" ? null : values.city_code,
+              district_code:
+                values.district_code === "none" ? null : values.district_code,
+            }
+          : {}
+
       const payload: CustomerPayload = {
         name: values.name,
         customer_type: values.customer_type,
@@ -157,6 +190,7 @@ export function CustomerFormSheet({
         department_id:
           values.department_id === "none" ? null : Number(values.department_id),
         tag_ids: values.tag_ids,
+        ...regionPayload,
       }
 
       if (customer) {
@@ -193,6 +227,17 @@ export function CustomerFormSheet({
   const sourceOptions = options?.dictionaries.customer_source ?? []
   const tags = (tagsQuery.data ?? []).filter((tag) => tag.status === "active")
   const canAssign = can("customers.assign")
+  const legacyRegionNames =
+    customer &&
+    !customer.province_code &&
+    !customer.city_code &&
+    !customer.district_code
+      ? {
+          province: customer.province,
+          city: customer.city,
+          district: customer.district,
+        }
+      : undefined
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -366,6 +411,22 @@ export function CustomerFormSheet({
               <FieldError errors={[errors.email]} />
             </Field>
           </div>
+
+          <RegionCascader
+            active={open}
+            idPrefix="customer"
+            value={{
+              province_code: provinceCode === "none" ? null : provinceCode,
+              city_code: cityCode === "none" ? null : cityCode,
+              district_code: districtCode === "none" ? null : districtCode,
+            }}
+            onChange={(next) => {
+              setValue("province_code", next.province_code ?? "none")
+              setValue("city_code", next.city_code ?? "none")
+              setValue("district_code", next.district_code ?? "none")
+            }}
+            fallbackNames={legacyRegionNames}
+          />
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field>

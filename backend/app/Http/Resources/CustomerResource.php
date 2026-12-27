@@ -42,6 +42,9 @@ class CustomerResource extends JsonResource
             'province' => $this->province,
             'city' => $this->city,
             'district' => $this->district,
+            'province_code' => $this->province_code,
+            'city_code' => $this->city_code,
+            'district_code' => $this->district_code,
             'address' => $this->address,
             'owner_user_id' => $this->owner_user_id,
             'owner' => $this->whenLoaded('owner', fn () => $this->owner ? [

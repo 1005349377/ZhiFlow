@@ -185,6 +185,13 @@ export interface CustomerOwnerHistory {
   created_at: string | null
 }
 
+export interface RegionOption {
+  code: string
+  name: string
+  parent_code: string | null
+  level: "province" | "city" | "district"
+}
+
 export interface Customer {
   id: number
   tenant_id: number
@@ -200,6 +207,9 @@ export interface Customer {
   province: string | null
   city: string | null
   district: string | null
+  province_code: string | null
+  city_code: string | null
+  district_code: string | null
   address: string | null
   owner_user_id: number | null
   owner?: { id: number; name: string } | null

@@ -28,6 +28,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'amap' => [
+        'key' => env('AMAP_WEB_KEY'),
+        'district_url' => env('AMAP_DISTRICT_URL', 'https://restapi.amap.com/v3/config/district'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

@@ -110,13 +110,18 @@
 |---|---|---|---|
 | GET | `/options` | 登录 | 返回当前租户启用的 `users`（id/name/department_id）、`departments`（id/name/parent_id）、`dictionaries`（code → [{value,label}]），供业务表单与筛选项使用 |
 
+### 行政区划
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/regions` | 登录 | 查询行政区划字典；不传参数返回省份列表，传 `parent_code` 返回下级城市/区县列表，传 `level`（province/city/district）按级别查询；返回 `code`、`name`、`parent_code`、`level` |
+
 ### 客户
 | 方法 | 路径 | 权限 | 说明 |
 |---|---|---|---|
 | GET | `/customers` | `customers.view` | 分页列表（数据范围过滤）；筛选 `keyword`（名称/编号/电话/联系人）、`customer_type`、`source`、`level`、`status`、`owner_user_id`、`department_id`、`created_from`、`created_to`；排序 `sort_by`（created_at/updated_at/name/customer_no）、`sort_dir` |
-| POST | `/customers` | `customers.create` | 新增客户；自动生成 `customer_no`（`KH-YYYY-NNNN`）；同名客户不阻止创建，`meta.duplicate_name` / `meta.duplicate_count` 返回重复提醒；支持 `tag_ids` |
+| POST | `/customers` | `customers.create` | 新增客户；自动生成 `customer_no`（`KH-YYYY-NNNN`）；同名客户不阻止创建，`meta.duplicate_name` / `meta.duplicate_count` 返回重复提醒；支持 `tag_ids`；省市区支持 `province_code`/`city_code`/`district_code`，后端校验层级并回写标准名称 |
 | GET | `/customers/{id}` | `customers.view` | 详情（含联系人、标签、最近跟进时间、负责人变更历史 `owner_histories`）；无权数据范围返回 403，跨租户 404 |
-| PUT | `/customers/{id}` | `customers.update` | 编辑客户；变更负责人需额外具备 `customers.assign`，并写入 `customer.owner_changed` 历史 |
+| PUT | `/customers/{id}` | `customers.update` | 编辑客户；变更负责人需额外具备 `customers.assign`，并写入 `customer.owner_changed` 历史；省市区编码同新增规则 |
 | PATCH | `/customers/{id}/status` | `customers.status` | 启用/停用（`active` / `inactive`） |
 | PUT | `/customers/{id}/tags` | `customers.update` | 全量同步客户标签 `tag_ids` |
 

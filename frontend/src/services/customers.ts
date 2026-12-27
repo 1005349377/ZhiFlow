@@ -28,6 +28,9 @@ export interface CustomerPayload {
   province?: string | null
   city?: string | null
   district?: string | null
+  province_code?: string | null
+  city_code?: string | null
+  district_code?: string | null
   address?: string | null
   owner_user_id?: number | null
   department_id?: number | null
