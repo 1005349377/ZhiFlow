@@ -42,6 +42,9 @@
 - 测试：`php artisan test` → 97 passed（1541 assertions，新增 `RegionTest` 5 个）；前端 `npx tsc --noEmit`、`npm run lint`、`npm run build` 通过。
 - 文档：更新 API.md、CUSTOMER.md、DATABASE.md、DEPLOYMENT.md、README.md、CURRENT.md、TASKS.md、SESSION.md。
 - 联调：本地 `backend/.env` 已配置高德 Web 服务 Key（不写入文档/提交），执行 `php artisan regions:sync` 成功同步 3637 条（34 省 / 390 市 / 3213 区县）；浏览器实测新增客户选择广东省/深圳市/南山区保存成功、编辑回填正常；客户详情页补充「所在地区」展示并验证通过（`广东省 / 深圳市 / 南山区`）。本地开发库新增联调客户「省市区联调客户」（KH-2026-0006）。
+- BUG 修复（无城市/无区县层级）：`RegionCascader` 根据下级 `level` 识别非标准三级结构；香港/澳门特别行政区城市选择禁用并显示「无城市层级」、区县直接从省下级加载，东莞/中山等无区县城市显示「无区县」；缺失层级提交 `null`，后端 `RegionService` 已兼容。新增 2 个后端测试，`RegionTest` 7 个、全量 99 个测试通过（1555 assertions）；前端类型检查/Lint/构建通过；浏览器实测澳门特别行政区→花王堂区保存成功（新增联调客户「澳门联调客户」KH-2026-0008）。
+- 展示调整：客户列表新增「省市区」列（省 / 市 / 区拼接）；客户详情基本信息拆分为「省份」「城市」「区县」三项。前端类型检查/Lint/构建通过，浏览器验证列表与详情展示正确。
+- README：新增 `docs/images/` 6 张桌面端界面截图（工作台、客户管理、客户详情、合同管理、案件管理、统计报表）；补充功能概览、项目结构、从 clone 到本地运行的快速开始、数据库是否随仓库提交说明（仅迁移与 Seeder 入库，本地数据/`.sql`/`.env` 不入库）、省市区同步与生产部署入口。
 
 ## Known Issues
 - 暂无代码阻塞项；Phase 7 与多标签页已于 `7e1f957` 提交推送，业务列表导入导出与独立权限控制已于 `787c1c1` 提交推送；生产上线前需同步执行 Seeder 以写入新增权限点。
