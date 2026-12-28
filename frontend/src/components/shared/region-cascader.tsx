@@ -78,21 +78,35 @@ export function RegionCascader({
     staleTime: 10 * 60 * 1000,
   })
 
+  const provinces = provincesQuery.data ?? []
+  const cities = citiesQuery.data ?? []
+  // 港澳等特别行政区在高德数据中为「省 → 区县」，没有城市层级
+  const hasCityLevel = cities.some((item) => item.level === "city")
+  const noCityLevel = citiesQuery.isSuccess && !hasCityLevel
+  const districtParentCode =
+    cityCode !== NONE
+      ? cityCode
+      : provinceCode !== NONE && noCityLevel
+        ? provinceCode
+        : NONE
+
   const districtsQuery = useQuery({
-    queryKey: ["regions", "children", cityCode],
-    queryFn: () => fetchRegions(cityCode),
-    enabled: active && cityCode !== NONE,
+    queryKey: ["regions", "children", districtParentCode],
+    queryFn: () => fetchRegions(districtParentCode),
+    enabled: active && districtParentCode !== NONE,
     staleTime: 10 * 60 * 1000,
   })
 
-  const provinces = provincesQuery.data ?? []
-  const cities = citiesQuery.data ?? []
   const districts = districtsQuery.data ?? []
+  const noDistrictLevel =
+    districtParentCode !== NONE &&
+    districtsQuery.isSuccess &&
+    districts.length === 0
 
   const regionError =
     provincesQuery.isError ||
     (provinceCode !== NONE && citiesQuery.isError) ||
-    (cityCode !== NONE && districtsQuery.isError)
+    (districtParentCode !== NONE && districtsQuery.isError)
   const regionEmpty = provincesQuery.isSuccess && provinces.length === 0
 
   const fallbackText = [
@@ -162,19 +176,27 @@ export function RegionCascader({
             value={cityCode}
             onValueChange={handleCityChange}
             disabled={
-              disabled || !active || provinceCode === NONE || citiesQuery.isFetching
+              disabled ||
+              !active ||
+              provinceCode === NONE ||
+              citiesQuery.isFetching ||
+              noCityLevel
             }
           >
             <SelectTrigger id={`${idPrefix}-city`} className="w-full">
-              <SelectValue placeholder="请选择城市" />
+              <SelectValue placeholder={noCityLevel ? "无城市层级" : "请选择城市"} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={NONE}>请选择城市</SelectItem>
-              {cities.map((city) => (
-                <SelectItem key={city.code} value={city.code}>
-                  {city.name}
-                </SelectItem>
-              ))}
+              <SelectItem value={NONE}>
+                {noCityLevel ? "无城市层级" : "请选择城市"}
+              </SelectItem>
+              {cities
+                .filter((city) => city.level === "city")
+                .map((city) => (
+                  <SelectItem key={city.code} value={city.code}>
+                    {city.name}
+                  </SelectItem>
+                ))}
             </SelectContent>
           </Select>
         </Field>
@@ -185,19 +207,27 @@ export function RegionCascader({
             value={districtCode}
             onValueChange={handleDistrictChange}
             disabled={
-              disabled || !active || cityCode === NONE || districtsQuery.isFetching
+              disabled ||
+              !active ||
+              districtParentCode === NONE ||
+              districtsQuery.isFetching ||
+              noDistrictLevel
             }
           >
             <SelectTrigger id={`${idPrefix}-district`} className="w-full">
-              <SelectValue placeholder="请选择区县" />
+              <SelectValue placeholder={noDistrictLevel ? "无区县" : "请选择区县"} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={NONE}>请选择区县</SelectItem>
-              {districts.map((district) => (
-                <SelectItem key={district.code} value={district.code}>
-                  {district.name}
-                </SelectItem>
-              ))}
+              <SelectItem value={NONE}>
+                {noDistrictLevel ? "无区县" : "请选择区县"}
+              </SelectItem>
+              {districts
+                .filter((district) => district.level === "district")
+                .map((district) => (
+                  <SelectItem key={district.code} value={district.code}>
+                    {district.name}
+                  </SelectItem>
+                ))}
             </SelectContent>
           </Select>
         </Field>

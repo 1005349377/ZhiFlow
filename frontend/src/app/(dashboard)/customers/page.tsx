@@ -120,6 +120,15 @@ export default function CustomersPage() {
         ),
       },
       {
+        id: "region",
+        header: "省市区",
+        enableSorting: false,
+        cell: ({ row }) =>
+          [row.original.province, row.original.city, row.original.district]
+            .filter(Boolean)
+            .join(" / ") || "-",
+      },
+      {
         id: "level",
         header: "客户等级",
         enableSorting: false,

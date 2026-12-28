@@ -257,4 +257,62 @@ class RegionTest extends TestCase
             ->assertJsonPath('code', 'VALIDATION_ERROR')
             ->assertJsonPath('errors.city_code.0', '所选城市不属于该省份');
     }
+
+    public function test_customer_saves_special_region_without_city_level(): void
+    {
+        $tenant = $this->makeTenant('t1');
+        $user = $this->makeUserWithPermissions($tenant, [
+            'customers.view', 'customers.create',
+        ], ['data_scope' => DataScope::Company]);
+
+        Region::query()->insert([
+            ['code' => '820000', 'name' => '澳门特别行政区', 'parent_code' => null, 'level' => 'province', 'created_at' => now(), 'updated_at' => now()],
+            ['code' => '820002', 'name' => '花王堂区', 'parent_code' => '820000', 'level' => 'district', 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
+        $this->actingAsUser($user);
+
+        $this->postJson('/api/v1/customers', [
+            'name' => '澳门客户',
+            'customer_type' => 'company',
+            'province_code' => '820000',
+            'city_code' => null,
+            'district_code' => '820002',
+        ])->assertStatus(201)
+            ->assertJsonPath('data.province', '澳门特别行政区')
+            ->assertJsonPath('data.city', null)
+            ->assertJsonPath('data.district', '花王堂区')
+            ->assertJsonPath('data.province_code', '820000')
+            ->assertJsonPath('data.city_code', null)
+            ->assertJsonPath('data.district_code', '820002');
+    }
+
+    public function test_customer_saves_city_without_district_level(): void
+    {
+        $tenant = $this->makeTenant('t1');
+        $user = $this->makeUserWithPermissions($tenant, [
+            'customers.view', 'customers.create',
+        ], ['data_scope' => DataScope::Company]);
+
+        Region::query()->insert([
+            ['code' => '440000', 'name' => '广东省', 'parent_code' => null, 'level' => 'province', 'created_at' => now(), 'updated_at' => now()],
+            ['code' => '441900', 'name' => '东莞市', 'parent_code' => '440000', 'level' => 'city', 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
+        $this->actingAsUser($user);
+
+        $this->postJson('/api/v1/customers', [
+            'name' => '东莞客户',
+            'customer_type' => 'company',
+            'province_code' => '440000',
+            'city_code' => '441900',
+            'district_code' => null,
+        ])->assertStatus(201)
+            ->assertJsonPath('data.province', '广东省')
+            ->assertJsonPath('data.city', '东莞市')
+            ->assertJsonPath('data.district', null)
+            ->assertJsonPath('data.province_code', '440000')
+            ->assertJsonPath('data.city_code', '441900')
+            ->assertJsonPath('data.district_code', null);
+    }
 }

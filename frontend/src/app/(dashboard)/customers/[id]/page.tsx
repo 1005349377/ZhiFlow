@@ -329,12 +329,9 @@ export default function CustomerDetailPage() {
               <InfoItem label="联系电话" value={customer.phone} />
               <InfoItem label="邮箱" value={customer.email} />
               <InfoItem label="统一社会信用代码" value={customer.credit_code} />
-              <InfoItem
-                label="所在地区"
-                value={[customer.province, customer.city, customer.district]
-                  .filter(Boolean)
-                  .join(" / ")}
-              />
+              <InfoItem label="省份" value={customer.province} />
+              <InfoItem label="城市" value={customer.city} />
+              <InfoItem label="区县" value={customer.district} />
               <InfoItem label="联系地址" value={customer.address} />
               <InfoItem label="创建时间" value={formatDateTime(customer.created_at)} />
               <InfoItem label="最近跟进" value={formatDateTime(customer.last_follow_up_at)} />
